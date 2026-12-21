@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, ChevronDown, Copy, ExternalLink, Loader2, Music2, Trash2, X } from 'lucide-react';
 import type { DiscoveryRequestDraft, MoodRegulationMode } from '@afterhours/shared';
@@ -38,6 +38,9 @@ export function ResultsView() {
   const [removedIds, setRemovedIds] = useState<Set<string>>(new Set());
   const [activeTrackId, setActiveTrackId] = useState<string | null>(null);
   const [explanations, setExplanations] = useState<Record<string, { text: string; loading: boolean }>>({});
+  const inFlightNotesRef = useRef<Set<string>>(new Set());
+  const explanationsRef = useRef<Record<string, { text: string; loading: boolean }>>({});
+  explanationsRef.current = explanations;
   const [resequencing, setResequencing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [cleared, setCleared] = useState(false);
@@ -150,16 +153,28 @@ export function ResultsView() {
   const activeConstraints = liveRec ? liveRec.constraintsActive : result.constraintsActive;
   const activeTitle = liveRec?.referenceTrack?.title ?? result.referenceTrack.title;
 
+  const activeTrack = activeTrackId
+    ? activeTracks.find((t) => t.id === activeTrackId) ?? null
+    : null;
+  const activeExplainKey = activeTrack
+    ? `${activeTrack.id}:${draft.regulationMode}:${draft.constraints.avoidExcessiveSadness}:${draft.prompt}`
+    : null;
+
   // Synthesize a brief plain-language writeup using the on-browser model when a user expands a track.
   useEffect(() => {
-    if (!hydrated || !activeTrackId) return;
-    const track = activeTracks.find((t) => t.id === activeTrackId);
-    if (!track) return;
+    if (!hydrated || !activeTrack || !activeExplainKey) return;
+    if (
+      explanationsRef.current[activeExplainKey] ||
+      inFlightNotesRef.current.has(activeExplainKey)
+    ) {
+      return;
+    }
 
-    const cacheKey = `${track.id}:${draft.regulationMode}:${draft.constraints.avoidExcessiveSadness}:${draft.prompt}`;
-    if (explanations[cacheKey]) return;
+    inFlightNotesRef.current.add(activeExplainKey);
+    const cacheKey = activeExplainKey;
+    const trackSnapshot = activeTrack;
+    const totalCount = activeTracks.length;
 
-    let cancelled = false;
     setExplanations((prev) => ({
       ...prev,
       [cacheKey]: { text: '', loading: true },
@@ -172,51 +187,46 @@ export function ResultsView() {
       avoidExcessiveSadness: draft.constraints.avoidExcessiveSadness,
       referenceTrack: liveRec?.referenceTrack ?? extraction?.profile?.reference_track ?? null,
       track: {
-        title: track.title,
-        artist: track.artist,
-        position: track.position,
-        totalTracks: activeTracks.length,
-        tempoBpm: track.tempoBpm,
-        valence: track.valence,
-        arousal: track.arousal,
-        nostalgia: track.nostalgia,
-        sadness: track.sadness,
-        acousticness: track.acousticness,
-        matchReason: track.matchReason,
-        transitionNote: track.transitionNote,
+        title: trackSnapshot.title,
+        artist: trackSnapshot.artist,
+        position: trackSnapshot.position,
+        totalTracks: totalCount,
+        tempoBpm: trackSnapshot.tempoBpm,
+        valence: trackSnapshot.valence,
+        arousal: trackSnapshot.arousal,
+        nostalgia: trackSnapshot.nostalgia,
+        sadness: trackSnapshot.sadness,
+        acousticness: trackSnapshot.acousticness,
+        matchReason: trackSnapshot.matchReason,
+        transitionNote: trackSnapshot.transitionNote,
       },
     })
       .then((res) => {
-        if (!cancelled) {
-          setExplanations((prev) => ({
-            ...prev,
-            [cacheKey]: { text: res.text, loading: false },
-          }));
-        }
+        setExplanations((prev) => ({
+          ...prev,
+          [cacheKey]: { text: res.text, loading: false },
+        }));
       })
       .catch(() => {
-        if (!cancelled) {
-          setExplanations((prev) => ({
-            ...prev,
-            [cacheKey]: { text: track.matchReason, loading: false },
-          }));
-        }
+        setExplanations((prev) => ({
+          ...prev,
+          [cacheKey]: { text: trackSnapshot.matchReason, loading: false },
+        }));
+      })
+      .finally(() => {
+        inFlightNotesRef.current.delete(cacheKey);
       });
-
-    return () => {
-      cancelled = true;
-    };
   }, [
     hydrated,
-    activeTrackId,
-    activeTracks,
+    activeExplainKey,
+    activeTrack,
+    activeTracks.length,
     draft.prompt,
     draft.moodTags,
     draft.regulationMode,
     draft.constraints.avoidExcessiveSadness,
     liveRec,
     extraction,
-    explanations,
   ]);
 
   const avgVal =
