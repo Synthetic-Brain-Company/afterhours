@@ -8,7 +8,7 @@ Non-commercial research and portfolio web application that maps a listener's nat
 
 - **Frontend:** Minimal editorial studio UI (`/`, `/how-it-works`, `/results`), sage-mint palette, responsive mobile-first.
 - **In-Browser AI:** `apps/web/lib/browser-ai/` — `MusicUnderstandingProvider` abstraction, lazy-loaded `Xenova/all-MiniLM-L6-v2`, WebGPU detection, WASM fallback, low-memory/timeout protection, deterministic rule fallback, strict Zod validation.
-- **Music Intelligence & Catalogue:** Neon PostgreSQL + `pgvector` HNSW with **560 active tracks** (`548` CC0 AcousticBrainz Essentia features + `12` curated dev-seed anchors), MusicBrainz 1 req/s client, ambiguity-safe resolver, offline Python importers (`services/music-engine/`).
+- **Music Intelligence & Catalogue:** Neon PostgreSQL + `pgvector` HNSW with **940 active tracks** (`928` CC0 AcousticBrainz Essentia features + `12` curated dev-seed anchors), MusicBrainz 1 req/s client, ambiguity-safe resolver, offline Python importers (`services/music-engine/`).
 - **Recommendation Engine:** Hybrid deterministic scoring (`0.35` emotional / `0.30` musical / `0.20` lyrical / `0.15` discovery), artist diversity caps, Saarikallio mood-regulation sequencing, non-identifying `recommendation_runs` telemetry.
 - **Spotify Integration:** Honest fallback to verified `open.spotify.com/search/...` links when no Premium-backed developer account is configured; server-side `POST /me/playlists` + `/items` when enabled.
 - **Deployment:** Vercel Hobby (`https://afterhours-nine-omega.vercel.app`).

@@ -160,15 +160,9 @@ export function CircumplexPlot({
   const accent = '#7fb896';
 
   return (
-    <div
-      className="relative rounded-2xl border p-4 sm:p-5"
-      style={{
-        borderColor: 'var(--line)',
-        backgroundColor: 'rgba(18, 20, 18, 0.86)',
-      }}
-    >
+    <div className="relative py-2">
       <div
-        className="ah-mono mb-1 flex min-h-[18px] items-center justify-between text-[11px]"
+        className="ah-mono mb-2 flex min-h-[18px] items-center justify-between text-[11px]"
         style={{ color: 'var(--accent)' }}
       >
         <span>{hovered ? (hovered.detail ?? hovered.label) : ''}</span>

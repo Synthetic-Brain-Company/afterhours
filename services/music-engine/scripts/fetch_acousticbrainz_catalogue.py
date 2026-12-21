@@ -26,6 +26,10 @@ MB_BASE = "https://musicbrainz.org/ws/2/recording/"
 AB_BASE = "https://acousticbrainz.org/api/v1"
 
 SEED_QUERIES: list[tuple[str, str]] = [
+    ("tag:\"metal\"", "metal"),
+    ("tag:\"heavy metal\"", "heavy metal"),
+    ("tag:\"hard rock\"", "hard rock"),
+    ("tag:\"punk\"", "punk"),
     ("tag:\"indie folk\"", "indie folk"),
     ("tag:\"ambient\"", "ambient"),
     ("tag:\"dream pop\"", "dream pop"),
@@ -43,6 +47,8 @@ SEED_QUERIES: list[tuple[str, str]] = [
     ("tag:\"neo-classical\"", "modern classical"),
     ("tag:\"indie rock\"", "indie rock"),
     ("tag:\"electronic\"", "electronic"),
+    ("tag:\"synthpop\"", "synthpop"),
+    ("tag:\"hip hop\"", "hip hop"),
     ("tag:\"r&b\"", "r&b"),
     ("tag:\"blues\"", "blues"),
     ("tag:\"alt-country\"", "alt-country"),
@@ -298,27 +304,38 @@ def map_acousticbrainz_record(
     }
 
 
-def fetch_candidates(client: httpx.Client, max_candidates: int = 2200) -> list[dict[str, Any]]:
-    seen_keys: set[tuple[str, str]] = set()
-    seen_mbids: set[str] = set()
+def fetch_candidates(
+    client: httpx.Client,
+    existing_keys: set[tuple[str, str]],
+    existing_mbids: set[str],
+    max_candidates: int = 2400,
+) -> list[dict[str, Any]]:
+    seen_keys = set(existing_keys)
+    seen_mbids = set(existing_mbids)
     candidates: list[dict[str, Any]] = []
 
     for query, seed_genre in SEED_QUERIES:
         if len(candidates) >= max_candidates:
             break
-        time.sleep(1.08)  # MusicBrainz strict 1 req/s rate limit.
-        try:
-            r = client.get(
-                MB_BASE,
-                params={"query": query, "fmt": "json", "limit": 100},
-                timeout=15.0,
-            )
-            if r.status_code != 200:
-                print(f"[MB] {seed_genre}: HTTP {r.status_code}")
-                continue
-            recordings = r.json().get("recordings") or []
-        except Exception as exc:
-            print(f"[MB] {seed_genre}: error {exc}")
+        recordings = []
+        for attempt in range(2):
+            time.sleep(1.15 if attempt == 0 else 2.2)
+            try:
+                r = client.get(
+                    MB_BASE,
+                    params={"query": query, "fmt": "json", "limit": 100},
+                    timeout=15.0,
+                )
+                if r.status_code == 200:
+                    recordings = r.json().get("recordings") or []
+                    break
+                if r.status_code != 503:
+                    print(f"[MB] {seed_genre}: HTTP {r.status_code}")
+                    break
+            except Exception as exc:
+                print(f"[MB] {seed_genre}: error {exc}")
+        if not recordings:
+            print(f"[MB] {seed_genre}: skipped after retry")
             continue
 
         added = 0
@@ -439,7 +456,8 @@ def enrich_with_acousticbrainz(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", type=int, default=550)
+    parser.add_argument("--target", type=int, default=400)
+    parser.add_argument("--append", action="store_true")
     parser.add_argument(
         "--out",
         type=Path,
@@ -447,14 +465,25 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    existing: list[dict[str, Any]] = []
+    existing_keys: set[tuple[str, str]] = set()
+    existing_mbids: set[str] = set()
+    if args.append and args.out.exists():
+        existing = json.loads(args.out.read_text(encoding="utf-8"))
+        for r in existing:
+            existing_mbids.add(r["mbid"])
+            existing_keys.add((normalize_text(r["artist"]), normalize_text(r["title"])))
+        print(f"Loaded {len(existing)} existing tracks for incremental expansion.")
+
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     with httpx.Client(headers=headers, follow_redirects=True) as client:
-        candidates = fetch_candidates(client, max_candidates=2400)
+        candidates = fetch_candidates(client, existing_keys, existing_mbids, max_candidates=2400)
         records = enrich_with_acousticbrainz(client, candidates, target=args.target)
 
+    combined = existing + records
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Wrote {len(records)} verified CC0 AcousticBrainz tracks -> {args.out}")
+    args.out.write_text(json.dumps(combined, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Wrote {len(combined)} total CC0 AcousticBrainz tracks (+{len(records)} new) -> {args.out}")
 
 
 if __name__ == "__main__":

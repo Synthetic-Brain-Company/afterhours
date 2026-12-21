@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, Copy, ExternalLink, Info, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, Copy, ExternalLink, Loader2, Music2, Trash2, X } from 'lucide-react';
 import type { DiscoveryRequestDraft, MoodRegulationMode } from '@afterhours/shared';
 import {
   EPHEMERAL_EXTRACTION_KEY,
@@ -23,12 +23,29 @@ const FALLBACK_DRAFT: DiscoveryRequestDraft = {
   constraints: { ...EXAMPLE_PROMPTS[0].constraints },
 };
 
+function friendlySourceLabel(license: string): string {
+  if (license === 'cc0-metadata-acousticbrainz') return 'AcousticBrainz archive';
+  if (license === 'dev-seed') return 'Curated studio reference';
+  if (license === 'sample') return 'Sample preview';
+  return license;
+}
+
 export function ResultsView() {
   const [draft, setDraft] = useState<DiscoveryRequestDraft>(FALLBACK_DRAFT);
   const [extraction, setExtraction] = useState<SessionExtractionPayload | null>(null);
+  const [removedIds, setRemovedIds] = useState<Set<string>>(new Set());
   const [activeTrackId, setActiveTrackId] = useState<string | null>(null);
+  const [resequencing, setResequencing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [cleared, setCleared] = useState(false);
+
+  // Connected Spotify status & direct playlist export state
+  const [spotifyConnected, setSpotifyConnected] = useState(false);
+  const [spotifyAccountName, setSpotifyAccountName] = useState<string | null>(null);
+  const [playlistPublic, setPlaylistPublic] = useState(false);
+  const [savingPlaylist, setSavingPlaylist] = useState(false);
+  const [savedPlaylistUrl, setSavedPlaylistUrl] = useState<string | null>(null);
+  const [playlistError, setPlaylistError] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -50,14 +67,31 @@ export function ResultsView() {
         }
       }
     } catch {
-      // Ignore storage access issues; display default preview safely.
+      // Ignore storage access issues; display default sample safely.
     }
+
+    // Check quietly if the signed-in visitor has linked Spotify in /account.
+    fetch('/api/spotify/status')
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          connected?: boolean;
+          account?: { providerDisplayName?: string | null; providerEmail?: string | null } | null;
+        };
+        if (data.connected) {
+          setSpotifyConnected(true);
+          setSpotifyAccountName(
+            data.account?.providerDisplayName ?? data.account?.providerEmail ?? 'Spotify'
+          );
+        }
+      })
+      .catch(() => undefined);
   }, []);
 
   const liveRec = extraction?.recommendations ?? null;
   const result = useMemo(() => buildPreviewResult(draft, extraction), [draft, extraction]);
 
-  const activeTracks = liveRec
+  const rawTracks = liveRec
     ? liveRec.tracks.map((t) => ({
         id: t.id,
         position: t.position,
@@ -76,6 +110,7 @@ export function ResultsView() {
         transitionNote: t.transitionNote,
         spotifySearchUrl: t.spotifySearchUrl,
         score: t.score as number | null,
+        dataLicense: t.dataLicense,
       }))
     : result.tracks.map((t) => ({
         id: t.id,
@@ -95,14 +130,101 @@ export function ResultsView() {
         transitionNote: t.transitionNote,
         spotifySearchUrl: t.spotifySearchUrl,
         score: null as number | null,
+        dataLicense: 'sample',
       }));
+
+  const activeTracks = rawTracks
+    .filter((t) => !removedIds.has(t.id))
+    .map((t, idx) => ({ ...t, position: idx + 1 }));
 
   const activeEmotions = liveRec ? liveRec.targetEmotions : result.targetEmotions;
   const activeConstraints = liveRec ? liveRec.constraintsActive : result.constraintsActive;
   const activeTitle = liveRec?.referenceTrack?.title ?? result.referenceTrack.title;
-  const activeSubtitle = liveRec?.referenceTrack?.artist
-    ? `${liveRec.referenceTrack.artist} — Matched via Neon pgvector (${liveRec.algorithmVersion}).`
-    : `${result.referenceTrack.artist} — ${result.referenceTrack.note}`;
+
+  const avgVal =
+    activeTracks.reduce((sum, t) => sum + t.valence, 0) / Math.max(activeTracks.length, 1);
+  const avgAro =
+    activeTracks.reduce((sum, t) => sum + t.arousal, 0) / Math.max(activeTracks.length, 1);
+
+  // Re-run server sequence when changing mood direction or sadness cap on a live query.
+  const applyLivePreferenceChange = async (nextDraft: DiscoveryRequestDraft) => {
+    setDraft(nextDraft);
+    try {
+      window.sessionStorage.setItem(EPHEMERAL_SESSION_KEY, JSON.stringify(nextDraft));
+    } catch {
+      // noop
+    }
+
+    if (!liveRec || !extraction?.profile) return;
+
+    setResequencing(true);
+    setSavedPlaylistUrl(null);
+    setPlaylistError(null);
+    try {
+      const updatedProfile = {
+        ...extraction.profile,
+        mood_regulation_mode: nextDraft.regulationMode,
+        constraints: {
+          ...extraction.profile.constraints,
+          avoid_excessive_sadness: nextDraft.constraints.avoidExcessiveSadness,
+        },
+      };
+      const res = await fetch('/api/discover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          moodTags: nextDraft.moodTags,
+          regulationMode: nextDraft.regulationMode,
+          constraints: nextDraft.constraints,
+          profile: updatedProfile,
+        }),
+      });
+      if (res.ok) {
+        const nextPayload = (await res.json()) as SessionExtractionPayload;
+        setExtraction(nextPayload);
+        setRemovedIds(new Set());
+        try {
+          window.sessionStorage.setItem(EPHEMERAL_EXTRACTION_KEY, JSON.stringify(nextPayload));
+        } catch {
+          // noop
+        }
+      }
+    } finally {
+      setResequencing(false);
+    }
+  };
+
+  const handleSaveToSpotify = async () => {
+    if (activeTracks.length === 0) return;
+    setSavingPlaylist(true);
+    setPlaylistError(null);
+    setSavedPlaylistUrl(null);
+    try {
+      const res = await fetch('/api/spotify/playlists', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: `Afterhours · ${activeTitle}`.slice(0, 100),
+          description: `Sequenced for ${draft.regulationMode} mood flow.`,
+          isPublic: playlistPublic,
+          tracks: activeTracks.map((t) => ({ title: t.title, artist: t.artist })),
+        }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        playlistUrl?: string;
+        error?: string;
+      };
+      if (!res.ok || !body.playlistUrl) {
+        setPlaylistError(body.error ?? 'Could not save playlist to Spotify.');
+      } else {
+        setSavedPlaylistUrl(body.playlistUrl);
+      }
+    } catch {
+      setPlaylistError('Network error while saving to Spotify.');
+    } finally {
+      setSavingPlaylist(false);
+    }
+  };
 
   const handleCopyList = async () => {
     const lines = activeTracks.map(
@@ -126,6 +248,10 @@ export function ResultsView() {
     }
     setDraft(FALLBACK_DRAFT);
     setExtraction(null);
+    setRemovedIds(new Set());
+    setActiveTrackId(null);
+    setSavedPlaylistUrl(null);
+    setPlaylistError(null);
     setCleared(true);
     window.setTimeout(() => setCleared(false), 2000);
   };
@@ -149,156 +275,385 @@ export function ResultsView() {
   };
 
   return (
-    <main id="top" className="relative py-10 sm:py-14">
-      <div
-        className="pointer-events-none absolute left-1/2 top-0 h-[380px] w-[720px] -translate-x-1/2 rounded-full blur-[120px]"
-        style={{ background: 'radial-gradient(circle, rgba(127, 184, 150, 0.12), transparent 72%)' }}
-        aria-hidden="true"
-      />
+    <main id="top" className="py-12 sm:py-16">
+      <div className="ah-wrap flex flex-col gap-12">
+        {/* Top navigation + quiet utility actions */}
+        <header className="flex flex-col gap-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-[13.5px] font-medium no-underline transition-colors hover:text-[#eef0ec]"
+              style={{ color: 'var(--muted)' }}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              New prompt
+            </Link>
 
-      <div className="ah-wrap relative flex flex-col gap-10">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium no-underline transition-colors hover:text-[#eef0ec]"
-            style={{ color: 'var(--muted)' }}
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            New prompt
-          </Link>
-
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="ah-btn-secondary" onClick={handleCopyList}>
-              {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
-              {copied ? 'Copied' : 'Copy list'}
-            </button>
-            <button type="button" className="ah-btn-secondary" onClick={handleClearSession}>
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              {cleared ? 'Cleared' : 'Clear session'}
-            </button>
+            <div className="flex items-center gap-5 text-[13.5px]">
+              <button
+                type="button"
+                onClick={handleCopyList}
+                className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 font-medium transition-colors hover:text-[#eef0ec]"
+                style={{ color: copied ? 'var(--accent)' : 'var(--muted)' }}
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? 'Copied' : 'Copy list'}
+              </button>
+              <button
+                type="button"
+                onClick={handleClearSession}
+                className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 font-medium transition-colors hover:text-[#eef0ec]"
+                style={{ color: cleared ? 'var(--accent)' : 'var(--muted)' }}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {cleared ? 'Cleared' : 'Clear'}
+              </button>
+            </div>
           </div>
-        </div>
 
-        <header className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="flex flex-col gap-2 lg:col-span-7">
-            <h1 className="ah-serif text-[clamp(2.4rem,5.2vw,4rem)] leading-[1.02] tracking-[-0.025em]">
+          <div className="flex flex-col gap-3">
+            <h1 className="ah-serif max-w-[20ch] text-[clamp(2.6rem,5.6vw,4.5rem)] leading-[0.99] tracking-[-0.025em]">
               {activeTitle}
             </h1>
-            <p className="max-w-[58ch] text-[15.5px] leading-[1.55]" style={{ color: 'var(--muted)' }}>
-              {activeSubtitle}
-            </p>
-            {liveRec ? (
-              <p className="ah-mono mt-1" style={{ color: 'var(--accent)' }}>
-                Neon pgvector &middot; {liveRec.algorithmVersion}
-                {extraction?.mode === 'in_browser' && extraction.provider
-                  ? ` · ${extraction.provider}`
-                  : ''}
-              </p>
-            ) : null}
-          </div>
 
-          <div
-            className="flex gap-3 rounded-2xl border p-4 text-[13.5px] leading-[1.5] lg:col-span-5"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderColor: 'var(--line)',
-              color: 'var(--ink-soft)',
-            }}
-          >
-            <Info className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} aria-hidden="true" />
-            <div>
-              <strong style={{ color: 'var(--ink)' }}>Playlist creation unavailable.</strong>{' '}
-              {result.spotifyMessage}{' '}
-              <Link
-                href="/account"
-                className="font-medium no-underline hover:underline"
-                style={{ color: 'var(--accent)' }}
-              >
-                Connect Spotify in Account
-              </Link>
-              .
+            <div
+              className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14.5px]"
+              style={{ color: 'var(--muted)' }}
+            >
+              <span>
+                {liveRec?.referenceTrack?.artist
+                  ? liveRec.referenceTrack.artist
+                  : liveRec
+                  ? 'Matched from the archive'
+                  : 'Sample sequence (submit a prompt for live matches)'}
+              </span>
+              <span aria-hidden="true">&middot;</span>
+              <span>{activeTracks.length} tracks</span>
+              {liveRec ? (
+                <>
+                  <span aria-hidden="true">&middot;</span>
+                  <span className="tabular-nums">
+                    Flow {Math.round(liveRec.metrics.coherenceScore * 100)}%
+                  </span>
+                </>
+              ) : null}
+              <span aria-hidden="true">&middot;</span>
+              <span>{activeConstraints.join(', ')}</span>
             </div>
+
+            {spotifyConnected ? (
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleSaveToSpotify}
+                  disabled={savingPlaylist || activeTracks.length === 0}
+                  className="ah-btn-primary h-10 px-5 text-[13.5px]"
+                >
+                  {savingPlaylist ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Music2 className="h-3.5 w-3.5" />
+                  )}
+                  {savingPlaylist
+                    ? 'Saving to Spotify'
+                    : `Save to ${spotifyAccountName ?? 'Spotify'}`}
+                </button>
+
+                <label
+                  className="inline-flex cursor-pointer items-center gap-2 text-[13px]"
+                  style={{ color: 'var(--muted)' }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={playlistPublic}
+                    onChange={(e) => setPlaylistPublic(e.target.checked)}
+                    className="h-3.5 w-3.5 accent-[#7fb896]"
+                  />
+                  <span>Make playlist public</span>
+                </label>
+
+                {savedPlaylistUrl ? (
+                  <a
+                    href={savedPlaylistUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[13.5px] font-medium no-underline hover:underline"
+                    style={{ color: 'var(--accent)' }}
+                  >
+                    Open playlist
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                ) : null}
+
+                {playlistError ? (
+                  <span role="alert" className="text-[13px]" style={{ color: '#f28b82' }}>
+                    {playlistError}
+                  </span>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-[13px]" style={{ color: 'var(--muted)' }}>
+                Each track opens in Spotify search. To save playlists directly,{' '}
+                <Link
+                  href="/account"
+                  className="no-underline hover:underline"
+                  style={{ color: 'var(--ink-soft)' }}
+                >
+                  connect Spotify in Account
+                </Link>
+                .
+              </p>
+            )}
           </div>
         </header>
 
-        <section className="grid gap-6 lg:grid-cols-12" aria-label="Emotional profile summary">
-          <div
-            className="flex flex-col gap-5 rounded-2xl border p-6 lg:col-span-7"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderColor: 'var(--line)',
-            }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[17px] font-medium">Emotion target</h2>
-              <span className="ah-mono" style={{ color: 'var(--muted)' }}>
-                Val {result.circumplex.valence} &middot; Aro {result.circumplex.arousal}
-              </span>
-            </div>
+        {/* Arc + Tracklist */}
+        <section className="flex flex-col" aria-labelledby="sequence-h">
+          <h2 id="sequence-h" className="sr-only">
+            Listening sequence
+          </h2>
 
-            <div className="flex flex-col gap-3">
-              {activeEmotions.map((item) => (
-                <div
-                  key={item.key}
-                  className="grid grid-cols-[100px_1fr_42px] items-center gap-3 text-[13.5px]"
+          <EmotionalArcRibbon
+            tracks={activeTracks}
+            activeTrackId={activeTrackId}
+            onSelectTrack={handleSelectTrackFromArc}
+          />
+
+          <div className="divide-y border-b" style={{ borderColor: 'var(--line)' }}>
+            {activeTracks.map((track) => {
+              const isExpanded = activeTrackId === track.id;
+              return (
+                <article
+                  id={`track-${track.id}`}
+                  key={track.id}
+                  className={`ah-track-row py-5 ${isExpanded ? 'ah-track-row--active px-3 -mx-3 rounded-xl' : ''}`}
+                  style={{ borderColor: 'var(--line)' }}
                 >
-                  <span style={{ color: 'var(--ink-soft)' }}>{item.label}</span>
-                  <div
-                    className="h-1.5 overflow-hidden rounded-full"
-                    style={{ backgroundColor: 'rgba(238, 240, 236, 0.08)' }}
-                    aria-hidden="true"
-                  >
+                  <div className="grid grid-cols-[58px_1fr] items-center gap-4 sm:grid-cols-[64px_1fr_auto] sm:gap-6">
                     <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.round(item.value * 100)}%`,
-                        backgroundColor: item.key === 'sadness' ? '#687069' : 'var(--accent)',
-                      }}
-                    />
+                      onClick={() => setActiveTrackId(isExpanded ? null : track.id)}
+                      className="cursor-pointer"
+                    >
+                      <SleeveArt
+                        position={track.position}
+                        valence={track.valence}
+                        arousal={track.arousal}
+                        acousticness={track.acousticness}
+                        tempoBpm={track.tempoBpm}
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTrackId(isExpanded ? null : track.id)}
+                      aria-expanded={isExpanded}
+                      className="flex min-w-0 cursor-pointer flex-col items-start gap-1 border-0 bg-transparent p-0 text-left"
+                    >
+                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                        <span className="text-[17px] font-medium tracking-[-0.01em]" style={{ color: 'var(--ink)' }}>
+                          {track.title}
+                        </span>
+                        <span className="text-[15px]" style={{ color: 'var(--ink-soft)' }}>
+                          {track.artist}
+                        </span>
+                      </div>
+
+                      <p className="text-[13.5px] leading-[1.45]" style={{ color: 'var(--muted)' }}>
+                        {track.matchReason}
+                      </p>
+                    </button>
+
+                    <div className="col-span-2 flex items-center justify-between gap-5 pl-[74px] sm:col-span-1 sm:justify-end sm:pl-0">
+                      <div
+                        className="ah-mono flex items-center gap-4 text-[12px] tabular-nums"
+                        style={{ color: 'var(--muted)' }}
+                      >
+                        {track.score !== null ? (
+                          <span style={{ color: 'var(--accent)' }}>
+                            {Math.round(track.score * 100)}%
+                          </span>
+                        ) : null}
+                        <span>{track.tempoBpm} bpm</span>
+                        <span className="hidden md:inline">{track.durationLabel}</span>
+                      </div>
+
+                      <div className="flex items-center gap-2.5">
+                        <a
+                          href={track.spotifySearchUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 whitespace-nowrap text-[13.5px] font-medium no-underline transition-colors hover:text-[#7fb896]"
+                          style={{ color: 'var(--ink-soft)' }}
+                        >
+                          Spotify
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                        {activeTracks.length > 2 ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setRemovedIds((prev) => new Set([...prev, track.id]))
+                            }
+                            aria-label={`Remove ${track.title} from sequence`}
+                            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 transition-colors hover:text-[#f28b82]"
+                            style={{ color: 'var(--muted)' }}
+                          >
+                            <X className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => setActiveTrackId(isExpanded ? null : track.id)}
+                          aria-label={isExpanded ? 'Hide track features' : 'Show track features'}
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 transition-colors hover:text-[#eef0ec]"
+                          style={{ color: 'var(--muted)' }}
+                        >
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                  <span className="ah-mono text-right" style={{ color: 'var(--ink-soft)' }}>
-                    {item.value.toFixed(2)}
-                  </span>
-                </div>
-              ))}
+
+                  {isExpanded ? (
+                    <div
+                      className="mt-4 grid gap-4 border-t pt-4 pl-0 text-[13px] sm:pl-[88px] sm:grid-cols-2"
+                      style={{ borderColor: 'var(--line)' }}
+                    >
+                      <div className="flex flex-col gap-1">
+                        <p style={{ color: 'var(--ink-soft)' }}>{track.transitionNote}</p>
+                        <p style={{ color: 'var(--muted)' }}>
+                          {track.album}
+                          {track.releaseYear ? ` · ${track.releaseYear}` : ''}
+                          {' · '}
+                          {friendlySourceLabel(track.dataLicense)}
+                        </p>
+                      </div>
+                      <dl
+                        className="ah-mono grid grid-cols-3 gap-x-4 gap-y-2 tabular-nums"
+                        style={{ color: 'var(--muted)' }}
+                      >
+                        <div>
+                          <dt className="text-[11px]">Valence</dt>
+                          <dd style={{ color: 'var(--ink-soft)' }}>{track.valence.toFixed(2)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-[11px]">Arousal</dt>
+                          <dd style={{ color: 'var(--ink-soft)' }}>{track.arousal.toFixed(2)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-[11px]">Acoustic</dt>
+                          <dd style={{ color: 'var(--ink-soft)' }}>{track.acousticness.toFixed(2)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-[11px]">Nostalgia</dt>
+                          <dd style={{ color: 'var(--ink-soft)' }}>{track.nostalgia.toFixed(2)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-[11px]">Sadness</dt>
+                          <dd style={{ color: 'var(--ink-soft)' }}>{track.sadness.toFixed(2)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-[11px]">Tempo</dt>
+                          <dd style={{ color: 'var(--ink-soft)' }}>{track.tempoBpm} bpm</dd>
+                        </div>
+                      </dl>
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Quiet open session profile below the music */}
+        <section
+          className="grid gap-12 border-t pt-12 lg:grid-cols-12 lg:items-start"
+          style={{ borderColor: 'var(--line)' }}
+          aria-label="Session profile"
+        >
+          <div className="flex flex-col gap-8 lg:col-span-7">
+            <div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="ah-serif text-[clamp(1.65rem,3vw,2.2rem)] leading-tight">
+                  Session profile
+                </h2>
+                <span className="ah-mono tabular-nums" style={{ color: 'var(--muted)' }}>
+                  Avg Val {avgVal.toFixed(2)} &middot; Aro {avgAro.toFixed(2)}
+                </span>
+              </div>
+
+              <div className="mt-6 flex flex-col gap-4">
+                {activeEmotions.map((item) => (
+                  <div
+                    key={item.key}
+                    className="grid grid-cols-[108px_1fr_42px] items-center gap-4 text-[14px]"
+                  >
+                    <span style={{ color: 'var(--ink-soft)' }}>{item.label}</span>
+                    <div
+                      className="h-[2px] w-full overflow-hidden"
+                      style={{ backgroundColor: 'rgba(238, 240, 236, 0.12)' }}
+                      aria-hidden="true"
+                    >
+                      <div
+                        className="h-full"
+                        style={{
+                          width: `${Math.round(item.value * 100)}%`,
+                          backgroundColor: item.key === 'sadness' ? '#687069' : 'var(--accent)',
+                        }}
+                      />
+                    </div>
+                    <span className="ah-mono text-right tabular-nums" style={{ color: 'var(--muted)' }}>
+                      {item.value.toFixed(2)}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="border-t pt-4" style={{ borderColor: 'var(--line)' }}>
-              <p className="mb-2.5 text-[13px] font-medium" style={{ color: 'var(--muted)' }}>
-                Mood direction
-              </p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="flex flex-col gap-3 border-t pt-6" style={{ borderColor: 'var(--line)' }}>
+              <div className="flex flex-wrap items-center gap-5" role="group" aria-label="Mood direction">
                 {(Object.keys(REGULATION_MODE_META) as MoodRegulationMode[]).map((mode) => {
                   const active = draft.regulationMode === mode;
                   return (
                     <button
                       key={mode}
                       type="button"
+                      disabled={resequencing}
                       aria-pressed={active}
-                      onClick={() => setDraft((prev) => ({ ...prev, regulationMode: mode }))}
-                      className="cursor-pointer rounded-xl border px-3 py-2 text-[13px] font-medium transition-colors"
+                      onClick={() =>
+                        applyLivePreferenceChange({ ...draft, regulationMode: mode })
+                      }
+                      className="cursor-pointer border-0 border-b-2 bg-transparent pb-1 text-[14px] font-medium transition-colors disabled:opacity-50"
                       style={{
-                        borderColor: active ? 'var(--accent)' : 'var(--line)',
-                        backgroundColor: active
-                          ? 'var(--accent-soft)'
-                          : 'rgba(238, 240, 236, 0.03)',
-                        color: 'var(--ink)',
+                        borderColor: active ? 'var(--accent)' : 'transparent',
+                        color: active ? 'var(--ink)' : 'var(--muted)',
                       }}
                     >
                       {REGULATION_MODE_META[mode].label}
                     </button>
                   );
                 })}
+                {resequencing ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: 'var(--accent)' }} />
+                ) : null}
               </div>
-              <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-[13.5px]" style={{ color: 'var(--ink-soft)' }}>
+
+              <label className="inline-flex w-fit cursor-pointer items-center gap-2 text-[13.5px]" style={{ color: 'var(--muted)' }}>
                 <input
                   type="checkbox"
+                  disabled={resequencing}
                   checked={draft.constraints.avoidExcessiveSadness}
                   onChange={(e) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      constraints: { ...prev.constraints, avoidExcessiveSadness: e.target.checked },
-                    }))
+                    applyLivePreferenceChange({
+                      ...draft,
+                      constraints: {
+                        ...draft.constraints,
+                        avoidExcessiveSadness: e.target.checked,
+                      },
+                    })
                   }
                   className="h-4 w-4 accent-[#7fb896]"
                 />
@@ -307,109 +662,14 @@ export function ResultsView() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-2.5 lg:col-span-5">
+          <div className="lg:col-span-5">
             <CircumplexPlot
               points={plotPoints}
               ariaLabel="Sequenced tracks plotted by valence and arousal"
             />
-            <p className="text-[12.5px]" style={{ color: 'var(--muted)' }}>
-              Valence and arousal coordinates.
+            <p className="mt-2 border-t pt-3 text-[13px]" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>
+              Valence and arousal coordinates for the sequence above. Hover a numbered marker to inspect.
             </p>
-          </div>
-        </section>
-
-        <section className="flex flex-col gap-5" aria-labelledby="sequence-h">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="sequence-h" className="ah-serif text-[clamp(1.75rem,3vw,2.4rem)] leading-tight">
-              Listening sequence <span style={{ color: 'var(--muted)' }}>({activeTracks.length})</span>
-            </h2>
-            <p className="ah-mono" style={{ color: 'var(--muted)' }}>
-              {activeConstraints.join(' · ')}
-              {liveRec
-                ? ` · Coherence ${liveRec.metrics.coherenceScore.toFixed(2)} · Diversity ${Math.round(liveRec.metrics.artistDiversityRatio * 100)}%`
-                : ''}
-            </p>
-          </div>
-
-          <EmotionalArcRibbon
-            tracks={activeTracks}
-            activeTrackId={activeTrackId}
-            onSelectTrack={handleSelectTrackFromArc}
-          />
-
-          <div className="divide-y border-y" style={{ borderColor: 'var(--line)' }}>
-            {activeTracks.map((track) => {
-              const isSelected = activeTrackId === track.id;
-              return (
-                <article
-                  id={`track-${track.id}`}
-                  key={track.id}
-                  onClick={() => setActiveTrackId(isSelected ? null : track.id)}
-                  className={`ah-track-row grid cursor-pointer grid-cols-[64px_1fr] items-start gap-5 rounded-lg px-2 py-5 sm:grid-cols-[72px_1fr_auto] sm:px-3 ${
-                    isSelected ? 'ah-track-row--active' : ''
-                  }`}
-                  style={{ borderColor: 'var(--line)' }}
-                >
-                  <SleeveArt
-                    position={track.position}
-                    valence={track.valence}
-                    arousal={track.arousal}
-                    acousticness={track.acousticness}
-                    tempoBpm={track.tempoBpm}
-                  />
-
-                  <div className="flex flex-col gap-1">
-                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                      <h3 className="text-[17px] font-medium" style={{ color: 'var(--ink)' }}>
-                        {track.title}
-                      </h3>
-                      <span className="text-[15px]" style={{ color: 'var(--ink-soft)' }}>
-                        {track.artist}
-                      </span>
-                      <span className="ah-mono" style={{ color: 'var(--muted)' }}>
-                        {track.album}
-                        {track.releaseYear ? ` · ${track.releaseYear}` : ''} &middot;{' '}
-                        {track.durationLabel}
-                      </span>
-                    </div>
-                    <p className="text-[14px]" style={{ color: 'var(--ink-soft)' }}>
-                      {track.matchReason}
-                    </p>
-                    <p className="text-[13px]" style={{ color: 'var(--muted)' }}>
-                      {track.transitionNote}
-                    </p>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {track.score !== null ? (
-                        <span className="ah-meta-pill ah-meta-pill--accent">
-                          Match {track.score.toFixed(2)}
-                        </span>
-                      ) : null}
-                      <span className="ah-meta-pill">{track.tempoBpm} BPM</span>
-                      <span className="ah-meta-pill">Val {track.valence.toFixed(2)}</span>
-                      <span className="ah-meta-pill">Aro {track.arousal.toFixed(2)}</span>
-                      <span className="ah-meta-pill">Nos {track.nostalgia.toFixed(2)}</span>
-                      <span className="ah-meta-pill">Sad {track.sadness.toFixed(2)}</span>
-                      <span className="ah-meta-pill">Acoust {track.acousticness.toFixed(2)}</span>
-                    </div>
-                  </div>
-
-                  <div
-                    className="col-span-2 sm:col-span-1 sm:self-center"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <a
-                      className="ah-btn-secondary w-full sm:w-auto"
-                      href={track.spotifySearchUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Spotify
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                </article>
-              );
-            })}
           </div>
         </section>
       </div>

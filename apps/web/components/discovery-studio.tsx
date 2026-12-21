@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent, type PointerEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, ChevronDown, Loader2, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import {
   MAX_PROMPT_LENGTH,
   type DiscoveryRequestDraft,
@@ -15,16 +15,7 @@ import {
   MOOD_TAG_OPTIONS,
   REGULATION_MODE_META,
 } from '@/lib/preview-catalogue';
-import { analyseInBrowser } from '@/lib/browser-ai/factory';
-import type { ModelLoadProgress } from '@/lib/browser-ai/provider';
-import { toPreferenceProfile } from '@/lib/browser-ai/schemas';
 import { VinylStage } from '@/components/vinyl-stage';
-
-const LOADING_STAGES = [
-  'Reading mood on device',
-  'Searching pgvector',
-  'Sequencing arc',
-] as const;
 
 const DEFAULT_DRAFT: DiscoveryRequestDraft = {
   prompt: '',
@@ -42,11 +33,10 @@ export function DiscoveryExperience() {
   const [draft, setDraft] = useState<DiscoveryRequestDraft>(DEFAULT_DRAFT);
   const [showOptions, setShowOptions] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [loadingStage, setLoadingStage] = useState<number | null>(null);
-  const [modelStatus, setModelStatus] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const activeMood = draft.moodTags[draft.moodTags.length - 1] ?? 'nostalgia';
-  const isTurntableActive = draft.prompt.trim().length > 0 || loadingStage !== null;
+  const isTurntableActive = draft.prompt.trim().length > 0 || submitting;
 
   // Tie header equalizer cadence gently to selected mood.
   useEffect(() => {
@@ -95,7 +85,7 @@ export function DiscoveryExperience() {
     setDraft((prev) => ({ ...prev, regulationMode: mode }));
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = draft.prompt.trim();
 
@@ -110,8 +100,7 @@ export function DiscoveryExperience() {
     }
 
     setError(null);
-    setLoadingStage(0);
-    setModelStatus('Preparing local model');
+    setSubmitting(true);
 
     try {
       window.sessionStorage.setItem(
@@ -123,66 +112,7 @@ export function DiscoveryExperience() {
       // sessionStorage may be disabled; /results falls back safely.
     }
 
-    try {
-      // Step 1: Parse natural language fully inside the browser.
-      const { preferences } = await analyseInBrowser(trimmed, {
-        onProgress: (p: ModelLoadProgress) => {
-          if (p.message) setModelStatus(p.message);
-        },
-      });
-      const profile = toPreferenceProfile(preferences);
-
-      // Step 2: Send ONLY compact structured preferences (never the raw prompt).
-      setLoadingStage(1);
-      setModelStatus(
-        preferences.engine_used === 'transformers-webgpu'
-          ? 'Analyzed on device · WebGPU'
-          : preferences.engine_used === 'transformers-wasm'
-          ? 'Analyzed on device · WASM'
-          : 'Analyzed on device · Rules'
-      );
-
-      const response = await fetch('/api/discover', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          moodTags: draft.moodTags,
-          regulationMode: draft.regulationMode,
-          constraints: draft.constraints,
-          profile,
-          engineUsed: preferences.engine_used,
-          modelId: preferences.model_id,
-        }),
-      });
-
-      const payload = (await response.json()) as { error?: string };
-
-      if (!response.ok) {
-        setLoadingStage(null);
-        setModelStatus(null);
-        setError(payload.error ?? 'Could not retrieve recommendations. Try again.');
-        return;
-      }
-
-      setLoadingStage(2);
-      try {
-        window.sessionStorage.setItem(EPHEMERAL_EXTRACTION_KEY, JSON.stringify(payload));
-      } catch {
-        // noop
-      }
-
-      window.setTimeout(() => {
-        router.push('/results');
-      }, 260);
-    } catch (err) {
-      setLoadingStage(null);
-      setModelStatus(null);
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Could not process your description. Try again.'
-      );
-    }
+    router.push('/discovering');
   };
 
   const activeFilterCount =
@@ -233,7 +163,7 @@ export function DiscoveryExperience() {
               if (error) setError(null);
             }}
             placeholder="Long Blue Light by Leif Vollebekk — nostalgic, dreamy, not too depressing..."
-            disabled={loadingStage !== null}
+            disabled={submitting}
             aria-invalid={error ? 'true' : undefined}
             aria-describedby={error ? 'ah-prompt-error' : undefined}
             className="w-full resize-none border-0 bg-transparent text-[16.5px] leading-[1.55] outline-none placeholder:text-[#6e756d] sm:text-[18px]"
@@ -258,7 +188,7 @@ export function DiscoveryExperience() {
                 type="button"
                 className="ah-pill"
                 aria-pressed={draft.moodTags.includes(tag.id)}
-                disabled={loadingStage !== null}
+                disabled={submitting}
                 onClick={() => toggleTag(tag.id)}
               >
                 {tag.label}
@@ -286,7 +216,7 @@ export function DiscoveryExperience() {
                         key={mode}
                         type="button"
                         aria-pressed={selected}
-                        disabled={loadingStage !== null}
+                        disabled={submitting}
                         onClick={() => setMode(mode)}
                         className="cursor-pointer rounded-xl border px-3 py-2 text-left text-[13px] font-medium transition-colors"
                         style={{
@@ -319,7 +249,7 @@ export function DiscoveryExperience() {
                     <input
                       type="checkbox"
                       checked={draft.constraints.avoidExcessiveSadness}
-                      disabled={loadingStage !== null}
+                      disabled={submitting}
                       onChange={(e) =>
                         setDraft((prev) => ({
                           ...prev,
@@ -337,7 +267,7 @@ export function DiscoveryExperience() {
                     <input
                       type="checkbox"
                       checked={draft.constraints.avoidHighTempoPeaks}
-                      disabled={loadingStage !== null}
+                      disabled={submitting}
                       onChange={(e) =>
                         setDraft((prev) => ({
                           ...prev,
@@ -355,7 +285,7 @@ export function DiscoveryExperience() {
                     <input
                       type="checkbox"
                       checked={draft.constraints.instrumentalFriendly}
-                      disabled={loadingStage !== null}
+                      disabled={submitting}
                       onChange={(e) =>
                         setDraft((prev) => ({
                           ...prev,
@@ -371,44 +301,6 @@ export function DiscoveryExperience() {
                   </label>
                 </div>
               </div>
-            </div>
-          ) : null}
-
-          {loadingStage !== null ? (
-            <div
-              role="status"
-              aria-live="polite"
-              className="mt-5 flex flex-col gap-2 border-t pt-4 text-[13px]"
-              style={{ borderColor: 'var(--line)' }}
-            >
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                {LOADING_STAGES.map((label, idx) => {
-                  const isDone = idx < loadingStage;
-                  const isActive = idx === loadingStage;
-                  return (
-                    <span
-                      key={label}
-                      className="inline-flex items-center gap-1.5"
-                      style={{
-                        color: isDone ? 'var(--accent)' : isActive ? 'var(--ink)' : 'var(--muted)',
-                        fontWeight: isActive ? 500 : 400,
-                      }}
-                    >
-                      {isDone ? (
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : isActive ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                      ) : null}
-                      {label}
-                    </span>
-                  );
-                })}
-              </div>
-              {modelStatus ? (
-                <p className="ah-mono text-[11.5px]" style={{ color: 'var(--muted)' }}>
-                  {modelStatus}
-                </p>
-              ) : null}
             </div>
           ) : null}
 
@@ -447,19 +339,10 @@ export function DiscoveryExperience() {
             <button
               className="ah-btn-primary w-full sm:w-auto"
               type="submit"
-              disabled={loadingStage !== null}
+              disabled={submitting}
             >
-              {loadingStage !== null ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  Building
-                </>
-              ) : (
-                <>
-                  Build sequence
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </>
-              )}
+              Build sequence
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </form>

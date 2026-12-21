@@ -21,10 +21,10 @@ export function EmotionalArcRibbon({
 }) {
   if (tracks.length < 2) return null;
 
-  const w = 860;
-  const h = 108;
-  const padX = 36;
-  const padY = 20;
+  const w = 960;
+  const h = 104;
+  const padX = 28;
+  const padY = 18;
   const usableW = w - padX * 2;
   const usableH = h - padY * 2;
 
@@ -39,27 +39,21 @@ export function EmotionalArcRibbon({
     .map((t, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)} ${yAt(t.arousal).toFixed(1)}`)
     .join(' ');
 
-  const areaPath = `${valPath} L ${xAt(tracks.length - 1).toFixed(1)} ${h - 10} L ${padX} ${h - 10} Z`;
+  const areaPath = `${valPath} L ${xAt(tracks.length - 1).toFixed(1)} ${h - 14} L ${padX} ${h - 14} Z`;
 
   return (
-    <div
-      className="rounded-2xl border p-4 sm:p-5"
-      style={{
-        borderColor: 'var(--line)',
-        backgroundColor: 'rgba(18, 20, 18, 0.72)',
-      }}
-    >
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
-        <span style={{ color: 'var(--ink-soft)' }}>Emotional arc</span>
-        <div className="ah-mono flex items-center gap-4 text-[11px]" style={{ color: 'var(--muted)' }}>
+    <div className="border-y py-5" style={{ borderColor: 'var(--line)' }}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+        <span style={{ color: 'var(--muted)' }}>Emotional progression</span>
+        <div className="ah-mono flex items-center gap-5 text-[11px]" style={{ color: 'var(--muted)' }}>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-3 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
+            <span className="h-[2px] w-3.5" style={{ backgroundColor: 'var(--accent)' }} />
             Valence
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="h-0.5 w-3 border-t border-dashed"
-              style={{ borderColor: 'rgba(238,240,236,0.5)' }}
+              className="h-0 w-3.5 border-t border-dashed"
+              style={{ borderColor: 'rgba(238,240,236,0.45)' }}
             />
             Arousal
           </span>
@@ -74,7 +68,7 @@ export function EmotionalArcRibbon({
       >
         <defs>
           <linearGradient id="arc-fill" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="rgba(127, 184, 150, 0.22)" />
+            <stop offset="0%" stopColor="rgba(127, 184, 150, 0.14)" />
             <stop offset="100%" stopColor="rgba(127, 184, 150, 0)" />
           </linearGradient>
         </defs>
@@ -85,18 +79,18 @@ export function EmotionalArcRibbon({
           x2={w - padX}
           y2={yAt(0.5)}
           stroke="rgba(238, 240, 236, 0.08)"
-          strokeDasharray="3 5"
+          strokeDasharray="2 6"
         />
 
         <path d={areaPath} fill="url(#arc-fill)" />
         <path
           d={aroPath}
           fill="none"
-          stroke="rgba(238, 240, 236, 0.42)"
-          strokeWidth="1.4"
-          strokeDasharray="4 4"
+          stroke="rgba(238, 240, 236, 0.36)"
+          strokeWidth="1.25"
+          strokeDasharray="3 4"
         />
-        <path d={valPath} fill="none" stroke="#7fb896" strokeWidth="2.1" strokeLinejoin="round" />
+        <path d={valPath} fill="none" stroke="#7fb896" strokeWidth="1.8" strokeLinejoin="round" />
 
         {tracks.map((t, i) => {
           const cx = xAt(i);
@@ -117,14 +111,14 @@ export function EmotionalArcRibbon({
               }}
               style={{ cursor: 'pointer', outline: 'none' }}
             >
-              <circle cx={cx} cy={cy} r={14} fill="transparent" />
+              <circle cx={cx} cy={cy} r={16} fill="transparent" />
               {isActive ? (
-                <circle cx={cx} cy={cy} r={9} fill="none" stroke="#7fb896" strokeWidth="1.5" opacity="0.7" />
+                <circle cx={cx} cy={cy} r={8.5} fill="none" stroke="#7fb896" strokeWidth="1.2" opacity="0.7" />
               ) : null}
               <circle
                 cx={cx}
                 cy={cy}
-                r={isActive ? 5.2 : 3.8}
+                r={isActive ? 4.6 : 3.2}
                 fill={isActive ? '#eef0ec' : '#7fb896'}
               />
               <text

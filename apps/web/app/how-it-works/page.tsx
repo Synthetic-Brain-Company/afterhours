@@ -15,41 +15,70 @@ const SCIENCE_PLOT_POINTS = [
 
 const RESEARCH_MODELS = [
   {
-    citation: 'Russell (1980)',
+    citation: 'Russell, 1980',
     title: 'Circumplex Model of Affect',
-    body: 'Normalized valence and arousal axes anchor smooth emotional transitions between consecutive tracks.',
+    body: 'Valence and arousal coordinates keep transitions between consecutive tracks smooth instead of jarring.',
   },
   {
-    citation: 'Zentner et al. (2008)',
-    title: 'Geneva Emotional Music Scale (GEMS-9)',
-    body: 'Captures wonder, transcendence, tenderness, nostalgia, peacefulness, power, joyful activation, tension, and sadness.',
+    citation: 'Zentner et al., 2008',
+    title: 'Geneva Emotional Music Scale',
+    body: 'Nine musical emotions: wonder, transcendence, tenderness, nostalgia, peacefulness, power, joyful activation, tension, and sadness.',
   },
   {
-    citation: 'Rentfrow et al. (2011)',
+    citation: 'Rentfrow et al., 2011',
     title: 'MUSIC Model',
-    body: 'Separates mellow, unpretentious, sophisticated, intense, and contemporary acoustic-style dimensions.',
+    body: 'Separates mellow, unpretentious, sophisticated, intense, and contemporary sonic style independent of genre tags.',
   },
   {
-    citation: 'Saarikallio (2008)',
+    citation: 'Saarikallio, 2008',
     title: 'Music Mood Regulation',
-    body: 'Drives sequence ordering across four strategies: match, maintain, change, or process a mood.',
+    body: 'Determines sequence ordering across four strategies: match, maintain, change, or process a mood.',
+  },
+  {
+    citation: 'Barrett et al., 2010',
+    title: 'Music-Evoked Nostalgia',
+    body: 'Informs nostalgia modeling by pairing acoustic warmth with release-era context rather than equating sadness with melancholy.',
   },
 ];
 
-const SCORING_ROWS = [
-  { name: 'Emotional similarity', detail: 'GEMS-9 + valence/arousal cosine vector', weight: '0.35' },
-  { name: 'Musical similarity', detail: 'Tempo, acousticness, timbre, and MUSIC-5 profile', weight: '0.30' },
-  { name: 'Lyrical similarity', detail: 'Optional theme embedding (renormalized when absent)', weight: '0.20' },
-  { name: 'Discovery value', detail: 'Artist diversity spacing and controlled novelty', weight: '0.15' },
+const SCORING_WEIGHTS = [
+  { name: 'Emotional fit', detail: 'Weighted calibrated distance across valence, arousal, and GEMS-9', weight: '0.40' },
+  { name: 'Musical texture', detail: 'Tempo, energy, acousticness, instrumentation, and MUSIC-5 axes', weight: '0.36' },
+  { name: 'Genre alignment', detail: 'Applied only when a genre is requested or a reference track resolves', weight: '0.14' },
+  { name: 'Discovery spacing', detail: 'Rewards distinct artists and balanced novelty within the target mood', weight: '0.10' },
 ];
 
-const PIPELINE_STAGES = [
-  { step: '01', title: 'Intent extraction', detail: 'In-browser Transformers.js (all-MiniLM-L6-v2, WebGPU/WASM) with deterministic rule fallback. Validated with Zod.', tag: 'LOCAL' },
-  { step: '02', title: 'Track resolution', detail: 'Local catalogue, MusicBrainz recording search (1 req/s throttled), and Spotify search.', tag: 'ID' },
-  { step: '03', title: 'Vector retrieval', detail: 'Neon PostgreSQL + pgvector HNSW cosine similarity with metadata filters.', tag: 'SQL' },
-  { step: '04', title: 'Ranking & diversity', detail: 'Configurable hybrid weights, negative constraint caps, and artist/version deduplication.', tag: 'MATH' },
-  { step: '05', title: 'Journey sequencing', detail: 'Smooths tempo, valence, arousal, and vocal transitions under the chosen regulation mode.', tag: 'ARC' },
-  { step: '06', title: 'Link delivery', detail: 'Creates a playlist via Spotify API when Premium is active; otherwise returns search links.', tag: 'LINK' },
+const PIPELINE_STEPS = [
+  {
+    step: '01',
+    title: 'On-device intent parsing',
+    detail: 'Quantized Transformers.js (Xenova/all-MiniLM-L6-v2, ~23 MB, Apache-2.0) runs locally via WebGPU or WebAssembly, with a deterministic rule fallback on low-memory or offline devices.',
+  },
+  {
+    step: '02',
+    title: 'Reference resolution',
+    detail: 'Matches song titles and artists directly against PostgreSQL by database ID, falling back to MusicBrainz recording search (throttled to 1 req/s). Ambiguous ties are never silently guessed.',
+  },
+  {
+    step: '03',
+    title: 'Vector retrieval',
+    detail: 'Queries 940 precomputed tracks in Neon PostgreSQL using pgvector Euclidean distance and applies only the constraints you explicitly asked for.',
+  },
+  {
+    step: '04',
+    title: 'Calibrated ranking and diversity',
+    detail: 'Scores candidates with active-dimension L1/L2 weighting so unmentioned moods never skew results, then enforces artist diversity and removes live/remix duplicates.',
+  },
+  {
+    step: '05',
+    title: 'Arc sequencing',
+    detail: 'Orders tracks around the anchor recording under your chosen regulation mode so tempo, valence, and arousal move coherently from track one to the close.',
+  },
+  {
+    step: '06',
+    title: 'Playlist delivery',
+    detail: 'Verified Spotify search links work without signing in. Creating playlists directly in your library requires an optional account connected to Spotify inside Account settings.',
+  },
 ];
 
 export default function HowItWorksPage() {
@@ -57,281 +86,225 @@ export default function HowItWorksPage() {
     <>
       <SiteHeader active="how-it-works" />
 
-      <main id="top" className="relative">
-        <div
-          className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[780px] -translate-x-1/2 rounded-full blur-[120px]"
-          style={{ background: 'radial-gradient(circle, rgba(127, 184, 150, 0.13), transparent 70%)' }}
-          aria-hidden="true"
-        />
-
+      <main id="top">
         {/* Intro */}
-        <section className="relative py-14 sm:py-20">
-          <div className="ah-wrap flex flex-col gap-5">
+        <section className="py-16 sm:py-24">
+          <div className="ah-wrap">
             <Link
               href="/"
-              className="inline-flex w-fit items-center gap-1.5 text-[13.5px] font-medium no-underline transition-colors hover:text-[#eef0ec]"
+              className="inline-flex items-center gap-1.5 text-[13.5px] font-medium no-underline transition-colors hover:text-[#eef0ec]"
               style={{ color: 'var(--muted)' }}
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to composer
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Composer
             </Link>
-            <h1 className="ah-serif max-w-[18ch] text-[clamp(2.5rem,5.6vw,4.3rem)] leading-[1.0] tracking-[-0.025em]">
-              How Afterhours <em className="italic" style={{ color: 'var(--accent)' }}>maps and ranks</em> music.
+
+            <h1 className="ah-serif mt-6 max-w-[16ch] text-[clamp(2.8rem,6vw,4.8rem)] leading-[0.98] tracking-[-0.028em]">
+              Liner notes on how music is{' '}
+              <em className="italic" style={{ color: 'var(--accent)' }}>
+                mapped and sequenced.
+              </em>
             </h1>
-            <p className="max-w-[58ch] text-[16.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
-              LLMs are not required on the server. Natural-language text is analyzed locally inside
-              your browser; deterministic scoring and precomputed vectors handle ranking and sequencing.
+
+            <p
+              className="mt-6 max-w-[56ch] text-[17px] leading-[1.65]"
+              style={{ color: 'var(--ink-soft)' }}
+            >
+              No hosted LLM runs on our servers. Descriptions stay inside your browser, while
+              deterministic algorithms and precomputed feature vectors handle search, scoring, and
+              sequencing.
             </p>
           </div>
         </section>
 
-        {/* Research Models */}
-        <section
-          id="science"
-          className="border-y py-16 sm:py-24"
-          style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--line)' }}
-        >
-          <div className="ah-wrap flex flex-col gap-10">
-            <div className="max-w-[60ch]">
-              <h2 className="ah-serif text-[clamp(2rem,4vw,3.1rem)] leading-[1.06] tracking-[-0.02em]">
-                Five music psychology models.
+        {/* Research foundation */}
+        <section id="science" className="border-t py-16 sm:py-24" style={{ borderColor: 'var(--line)' }}>
+          <div className="ah-wrap grid gap-14 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-7">
+              <h2 className="ah-serif text-[clamp(2rem,3.8vw,3rem)] leading-[1.06] tracking-[-0.02em]">
+                Five psychology models
               </h2>
-              <p className="mt-3 text-[15.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
-                Expressed musical emotion is modeled separately from listener experience. Musical
-                taste is never used to diagnose personality or mental health.
+              <p className="mt-3 max-w-[54ch] text-[15px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
+                Expressed emotion in a recording is treated separately from what a listener feels.
+                Musical taste is never used to diagnose personality or mental health.
               </p>
+
+              <dl className="mt-10 divide-y border-y" style={{ borderColor: 'var(--line)' }}>
+                {RESEARCH_MODELS.map((model) => (
+                  <div
+                    key={model.title}
+                    className="grid gap-1.5 py-5 sm:grid-cols-[150px_1fr] sm:gap-6"
+                    style={{ borderColor: 'var(--line)' }}
+                  >
+                    <dt className="ah-mono pt-0.5 text-[12px]" style={{ color: 'var(--muted)' }}>
+                      {model.citation}
+                    </dt>
+                    <dd>
+                      <h3 className="text-[16px] font-medium" style={{ color: 'var(--ink)' }}>
+                        {model.title}
+                      </h3>
+                      <p className="mt-1 text-[14.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
+                        {model.body}
+                      </p>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
 
-            <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-              <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-                {RESEARCH_MODELS.map((model, idx) => (
-                  <article
-                    key={model.title}
-                    className="flex flex-col gap-2 rounded-2xl border p-5"
-                    style={{
-                      backgroundColor: 'var(--surface)',
-                      borderColor: 'var(--line)',
-                    }}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="ah-mono" style={{ color: 'var(--accent)' }}>
-                        {model.citation}
-                      </span>
-                      <span className="ah-mono text-[10.5px]" style={{ color: 'var(--muted)' }}>
-                        A{idx + 1}
-                      </span>
-                    </div>
-                    <h3 className="text-[16.5px] font-medium" style={{ color: 'var(--ink)' }}>
-                      {model.title}
-                    </h3>
-                    <p className="text-[14.5px] leading-[1.55]" style={{ color: 'var(--muted)' }}>
-                      {model.body}
-                    </p>
-                  </article>
-                ))}
-              </div>
-
-              <div className="flex flex-col gap-3 lg:col-span-5">
-                <CircumplexPlot
-                  points={SCIENCE_PLOT_POINTS}
-                  ariaLabel="Circumplex plot showing Long Blue Light and nearby tracks by valence and arousal"
-                />
-                <p className="text-[13px] leading-[1.5]" style={{ color: 'var(--muted)' }}>
-                  Barrett et al. (2010) informs nostalgia modeling using release era and familiarity
-                  context alongside acoustic warmth.
-                </p>
-              </div>
+            <div className="lg:sticky lg:top-24 lg:col-span-5">
+              <CircumplexPlot
+                points={SCIENCE_PLOT_POINTS}
+                ariaLabel="Circumplex plot showing Long Blue Light and nearby tracks by valence and arousal"
+              />
+              <p className="mt-2 border-t pt-3 text-[13px] leading-[1.55]" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>
+                Illustrative valence and arousal positions for acoustic folk tracks alongside
+                contrasting tension and power anchors.
+              </p>
             </div>
           </div>
         </section>
 
-        {/* Hybrid Ranking Pipeline */}
-        <section id="engine" className="py-16 sm:py-24">
-          <div className="ah-wrap flex flex-col gap-10">
-            <div className="max-w-[60ch]">
-              <h2 className="ah-serif text-[clamp(2rem,4vw,3.1rem)] leading-[1.06] tracking-[-0.02em]">
-                Hybrid scoring pipeline.
+        {/* Hybrid scoring & pipeline */}
+        <section id="engine" className="border-t py-16 sm:py-24" style={{ borderColor: 'var(--line)' }}>
+          <div className="ah-wrap grid gap-16 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-5">
+              <h2 className="ah-serif text-[clamp(2rem,3.8vw,3rem)] leading-[1.06] tracking-[-0.02em]">
+                Calibrated weights
               </h2>
-              <p className="mt-3 text-[15.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
-                Each feature row tracks source, confidence, model version, and label status.
+              <p className="mt-3 text-[15px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
+                Weights renormalize automatically when genre or lyrical data is absent. Active
+                dimensions carry higher weight than unmentioned traits so no single catalogue cluster
+                dominates.
               </p>
-            </div>
 
-            <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-              <div className="lg:col-span-5">
-                <p className="mb-3 text-[13.5px] font-medium" style={{ color: 'var(--muted)' }}>
-                  Scoring weights
-                </p>
-                <div className="divide-y border-y" style={{ borderColor: 'var(--line)' }}>
-                  {SCORING_ROWS.map((row) => (
-                    <div
-                      key={row.name}
-                      className="flex items-start justify-between gap-4 py-4"
-                      style={{ borderColor: 'var(--line)' }}
-                    >
-                      <div>
-                        <p className="text-[15.5px] font-medium" style={{ color: 'var(--ink)' }}>
-                          {row.name}
-                        </p>
-                        <p className="text-[13.5px]" style={{ color: 'var(--muted)' }}>
-                          {row.detail}
-                        </p>
-                      </div>
-                      <span className="ah-mono pt-0.5 font-medium" style={{ color: 'var(--accent)' }}>
-                        {row.weight}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div
-                className="relative flex flex-col gap-2.5 rounded-2xl border p-4 sm:p-5 lg:col-span-7"
-                style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--line)' }}
-              >
-                {/* Vertical hairline groove spine tying stages B1 -> B6 */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-10 left-[35px] top-10 hidden w-px sm:left-[39px] sm:block"
-                  style={{ backgroundColor: 'var(--line-strong)' }}
-                />
-                {PIPELINE_STAGES.map((stage, idx) => (
+              <dl className="mt-8 divide-y border-y" style={{ borderColor: 'var(--line)' }}>
+                {SCORING_WEIGHTS.map((row) => (
                   <div
-                    key={stage.step}
-                    className="relative z-10 grid grid-cols-[36px_1fr_auto] items-center gap-3.5 rounded-xl border px-4 py-3"
-                    style={{
-                      backgroundColor: 'var(--surface)',
-                      borderColor: 'var(--line)',
-                    }}
+                    key={row.name}
+                    className="flex items-baseline justify-between gap-6 py-4"
+                    style={{ borderColor: 'var(--line)' }}
                   >
-                    <span
-                      className="ah-mono inline-flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-medium"
-                      style={{
-                        backgroundColor:
-                          stage.step === '01' || stage.step === '04'
-                            ? 'var(--accent)'
-                            : 'var(--bg-elevated)',
-                        color:
-                          stage.step === '01' || stage.step === '04'
-                            ? 'var(--accent-ink)'
-                            : 'var(--ink)',
-                        border:
-                          stage.step === '01' || stage.step === '04'
-                            ? '1px solid transparent'
-                            : '1px solid var(--line-strong)',
-                      }}
-                    >
-                      B{idx + 1}
-                    </span>
                     <div>
-                      <p className="text-[14.5px] font-medium">{stage.title}</p>
-                      <p className="text-[13.5px]" style={{ color: 'var(--muted)' }}>
-                        {stage.detail}
-                      </p>
+                      <dt className="text-[15.5px] font-medium" style={{ color: 'var(--ink)' }}>
+                        {row.name}
+                      </dt>
+                      <dd className="mt-0.5 text-[13.5px] leading-[1.5]" style={{ color: 'var(--muted)' }}>
+                        {row.detail}
+                      </dd>
                     </div>
-                    <span className="ah-mono hidden sm:inline" style={{ color: 'var(--muted)' }}>
-                      {stage.tag}
+                    <span
+                      className="ah-mono shrink-0 text-[15px] tabular-nums"
+                      style={{ color: 'var(--accent)' }}
+                    >
+                      {row.weight}
                     </span>
                   </div>
                 ))}
-              </div>
+              </dl>
+            </div>
+
+            <div className="lg:col-span-7">
+              <h2 className="ah-serif text-[clamp(2rem,3.8vw,3rem)] leading-[1.06] tracking-[-0.02em]">
+                From prompt to sequence
+              </h2>
+
+              <ol className="mt-8 divide-y border-y" style={{ borderColor: 'var(--line)' }}>
+                {PIPELINE_STEPS.map((item) => (
+                  <li
+                    key={item.step}
+                    className="grid grid-cols-[36px_1fr] gap-4 py-5"
+                    style={{ borderColor: 'var(--line)' }}
+                  >
+                    <span className="ah-mono pt-1 tabular-nums" style={{ color: 'var(--muted)' }}>
+                      {item.step}
+                    </span>
+                    <div>
+                      <h3 className="text-[16px] font-medium" style={{ color: 'var(--ink)' }}>
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 text-[14.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
+                        {item.detail}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </section>
 
-        {/* Privacy & Disclosures */}
-        <section
-          id="privacy"
-          className="border-t py-16 sm:py-24"
-          style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--line)' }}
-        >
-          <div className="ah-wrap flex flex-col gap-10">
-            <div className="max-w-[60ch]">
-              <h2 className="ah-serif text-[clamp(2rem,4vw,3.1rem)] leading-[1.06] tracking-[-0.02em]">
-                Privacy and limits.
+        {/* Privacy & data provenance */}
+        <section id="privacy" className="border-t py-16 sm:py-24" style={{ borderColor: 'var(--line)' }}>
+          <div className="ah-wrap grid gap-14 lg:grid-cols-2">
+            <div>
+              <h2 className="ah-serif text-[clamp(2rem,3.8vw,3rem)] leading-[1.06] tracking-[-0.02em]">
+                Privacy posture
               </h2>
+              <ul className="mt-8 divide-y border-y text-[15px]" style={{ borderColor: 'var(--line)' }}>
+                {[
+                  'Discovery requires no account, login, or Spotify credentials.',
+                  'Raw text prompts never leave your browser and are never logged or persisted.',
+                  'No advertising trackers, behavioral analytics, or third-party cookies.',
+                  'Optional accounts (Neon Managed Better Auth) exist solely for connecting Spotify.',
+                  'Stored Spotify OAuth tokens are encrypted server-side with AES-256-GCM.',
+                ].map((line) => (
+                  <li
+                    key={line}
+                    className="py-4 leading-[1.55]"
+                    style={{ borderColor: 'var(--line)', color: 'var(--ink-soft)' }}
+                  >
+                    {line}
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <div className="grid gap-10 lg:grid-cols-2">
-              <div>
-                <p className="mb-3 text-[13.5px] font-medium" style={{ color: 'var(--muted)' }}>
-                  Not collected
-                </p>
-                <div className="divide-y border-y" style={{ borderColor: 'var(--line-strong)' }}>
-                  {[
-                    'Visitor accounts or registration',
-                    'Names, emails, or phone numbers',
-                    'Visitor Spotify credentials',
-                    'Persistent listening history or profiles',
-                    'Advertising trackers or analytics cookies',
-                  ].map((item) => (
-                    <div
-                      key={item}
-                      className="flex items-center justify-between py-3.5 text-[15px]"
-                      style={{ borderColor: 'var(--line)' }}
-                    >
-                      <span>{item}</span>
-                      <span className="ah-mono" style={{ color: 'var(--muted)' }}>
-                        None
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <p className="mb-3 text-[13.5px] font-medium" style={{ color: 'var(--muted)' }}>
-                  Disclosures
-                </p>
-                <div className="divide-y border-y" style={{ borderColor: 'var(--line-strong)' }}>
-                  {[
-                    {
-                      title: 'Spotify playlist creation',
-                      desc: 'Dev Mode requires a Premium-backed developer account. Without one, verified search links serve as the default fallback.',
-                      tag: 'Fallback',
-                    },
-                    {
-                      title: 'In-browser AI model',
-                      desc: 'Raw descriptions stay in your browser. Static quantized weights (~23 MB, Apache-2.0) load lazily from Hugging Face CDN on first use and cache locally.',
-                      tag: 'On-device',
-                    },
-                    {
-                      title: 'Hosting metadata',
-                      desc: 'Vercel, Neon, and music metadata APIs still process standard technical request metadata such as IP logs.',
-                      tag: 'Standard',
-                    },
-                    {
-                      title: 'Catalogue status',
-                      desc: 'Live Neon pgvector runs against 560 tracks (548 CC0 AcousticBrainz machine features + 12 curated dev-seed anchors).',
-                      tag: '560 tracks',
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.title}
-                      className="flex items-start justify-between gap-4 py-3.5"
-                      style={{ borderColor: 'var(--line)' }}
-                    >
-                      <div>
-                        <p className="text-[15px] font-medium">{item.title}</p>
-                        <p className="text-[13.5px]" style={{ color: 'var(--muted)' }}>
-                          {item.desc}
-                        </p>
-                      </div>
-                      <span className="ah-mono shrink-0 pt-0.5" style={{ color: 'var(--muted)' }}>
-                        {item.tag}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+            <div>
+              <h2 className="ah-serif text-[clamp(2rem,3.8vw,3rem)] leading-[1.06] tracking-[-0.02em]">
+                Limits and provenance
+              </h2>
+              <dl className="mt-8 divide-y border-y" style={{ borderColor: 'var(--line)' }}>
+                {[
+                  {
+                    term: 'Catalogue',
+                    desc: '940 active tracks: 928 CC0 AcousticBrainz machine features (with Essentia high/low-level dumps) plus 12 curated dev-seed anchors. Every row tracks source, confidence, and model version.',
+                  },
+                  {
+                    term: 'Browser weights',
+                    desc: 'Static quantized model files (~23 MB) download lazily from Hugging Face CDN on first submit and cache inside your browser.',
+                  },
+                  {
+                    term: 'Spotify API',
+                    desc: 'Automatic playlist creation requires a Spotify Premium developer app and user authorization. Without it, rows link directly to Spotify search.',
+                  },
+                  {
+                    term: 'Network metadata',
+                    desc: 'Vercel, Neon, and metadata hosts process standard HTTP request metadata such as IP logs.',
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.term}
+                    className="py-4"
+                    style={{ borderColor: 'var(--line)' }}
+                  >
+                    <dt className="text-[15px] font-medium" style={{ color: 'var(--ink)' }}>
+                      {item.term}
+                    </dt>
+                    <dd className="mt-1 text-[14px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
+                      {item.desc}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
+          </div>
 
-            <div className="pt-2">
-              <Link href="/" className="ah-btn-primary">
-                Return to composer
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
+          <div className="ah-wrap mt-14">
+            <Link href="/" className="ah-btn-primary">
+              Open composer
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </section>
       </main>

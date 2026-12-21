@@ -357,10 +357,31 @@ main {
   color: var(--accent);
 }
 
+@keyframes ah-ripple {
+  0% {
+    transform: scale(0.86);
+    opacity: 0.48;
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+.ah-ripple-ring {
+  animation: ah-ripple 3.2s var(--ease-vinyl) infinite;
+}
+
+.ah-ripple-ring--delay {
+  animation: ah-ripple 3.2s var(--ease-vinyl) 1.6s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ah-eq span,
   .ah-vinyl-spin,
-  .ah-drawer-enter {
+  .ah-drawer-enter,
+  .ah-ripple-ring,
+  .ah-ripple-ring--delay {
     animation: none !important;
   }
   .ah-tonearm,

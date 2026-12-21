@@ -5,7 +5,7 @@ const baseUrl = process.argv[2] || 'https://afterhours-nine-omega.vercel.app';
 async function check() {
   console.log(`E2E smoke check against ${baseUrl}`);
 
-  for (const route of ['/', '/how-it-works', '/results', '/auth/sign-in', '/auth/sign-up', '/auth/forgot-password', '/auth/verify-email']) {
+  for (const route of ['/', '/discovering', '/how-it-works', '/results', '/auth/sign-in', '/auth/sign-up', '/auth/forgot-password', '/auth/verify-email']) {
     const res = await fetch(`${baseUrl}${route}`);
     assert.equal(res.status, 200, `${route} expected 200, got ${res.status}`);
     assert.equal(res.headers.get('set-cookie'), null, `${route} must not emit Set-Cookie`);
