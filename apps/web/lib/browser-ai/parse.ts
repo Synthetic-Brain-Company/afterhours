@@ -4,6 +4,7 @@ export interface ParsedClauses {
   cleanText: string;
   referenceSong: { title: string; artist: string | null } | null;
   referenceArtists: string[];
+  genreHints: string[];
   positiveText: string;
   negativeText: string;
   desiredEmotionLabels: string[];
@@ -37,32 +38,32 @@ const EMOTION_TERMS: Array<{ key: string; label: string; patterns: RegExp[] }> =
   {
     key: 'tenderness',
     label: 'tender',
-    patterns: [/\btend(er|erness)\b/i, /\bintimat\w*\b/i, /\bgentl(e|y)\b/i, /\bwarm(th)?\b/i, /\bsoft\b/i, /\bdelicat\w*\b/i, /\bheartfelt\b/i],
+    patterns: [/\btend(er|erness)\b/i, /\bintimat\w*\b/i, /\bgentl(e|y)\b/i, /\bwarm(th)?\b/i, /\bsoft\b/i, /\bdelicat\w*\b/i, /\bheartfelt\b/i, /\bromant\w*\b/i, /\blove\b/i],
   },
   {
     key: 'peacefulness',
     label: 'peaceful',
-    patterns: [/\bpeace\w*\b/i, /\bcalm\w*\b/i, /\bseren\w*\b/i, /\btranquil\b/i, /\bquiet\b/i, /\bsooth\w*\b/i, /\brelax\w*\b/i, /\bchill\w*\b/i, /\bmellow\b/i],
+    patterns: [/\bpeace\w*\b/i, /\bcalm\w*\b/i, /\bseren\w*\b/i, /\btranquil\b/i, /\bquiet\b/i, /\bsooth\w*\b/i, /\brelax\w*\b/i, /\bchill\w*\b/i, /\bmellow\b/i, /\bambient\b/i],
   },
   {
     key: 'sadness',
     label: 'melancholic',
-    patterns: [/\bmelanchol\w*\b/i, /\bsad(ness|der)?\b/i, /\bdepress\w*\b/i, /\bsomber\b/i, /\bbleak\b/i, /\bsorrow\w*\b/i, /\bgrief\b/i, /\bheartbreak\w*\b/i, /\blonely\b/i, /\bblue\b/i, /\bheavy\b/i],
+    patterns: [/\bmelanchol\w*\b/i, /\bsad(ness|der)?\b/i, /\bdepress\w*\b/i, /\bsomber\b/i, /\bbleak\b/i, /\bsorrow\w*\b/i, /\bgrief\b/i, /\bheartbreak\w*\b/i, /\blonely\b/i, /\bblue\b/i, /\bheavy\b/i, /\bdark\b/i],
   },
   {
     key: 'joyful_activation',
     label: 'uplifting',
-    patterns: [/\buplift\w*\b/i, /\bhappy\b/i, /\bjoy\w*\b/i, /\bcheer\w*\b/i, /\bbright\w*\b/i, /\bupbeat\b/i, /\bdanc\w*\b/i, /\blift(s|ing)?\b/i, /\bhope\w*\b/i],
+    patterns: [/\buplift\w*\b/i, /\bhappy\b/i, /\bjoy\w*\b/i, /\bcheer\w*\b/i, /\bbright\w*\b/i, /\bupbeat\b/i, /\bdanc\w*\b/i, /\blift(s|ing)?\b/i, /\bhope\w*\b/i, /\benerget\w*\b/i],
   },
   {
     key: 'power',
     label: 'powerful',
-    patterns: [/\bpower\w*\b/i, /\bepic\b/i, /\banthem\w*\b/i, /\bbold\b/i, /\bdriv(e|ing)\b/i, /\btriumph\w*\b/i],
+    patterns: [/\bpower\w*\b/i, /\bepic\b/i, /\banthem\w*\b/i, /\bbold\b/i, /\bdriv(e|ing)\b/i, /\btriumph\w*\b/i, /\bmetal\b/i, /\bworkout\b/i, /\bgym\b/i, /\bintense\b/i, /\bheavy\b/i, /\bfast\b/i, /\benerget\w*\b/i],
   },
   {
     key: 'tension',
     label: 'restless',
-    patterns: [/\btens(e|ion)\b/i, /\brestless\b/i, /\banxiou?s\b/i, /\bdark\b/i, /\bedgy\b/i, /\bmoody\b/i, /\bintense\b/i, /\baggress\w*\b/i],
+    patterns: [/\btens(e|ion)\b/i, /\brestless\b/i, /\banxiou?s\b/i, /\bdark\b/i, /\bedgy\b/i, /\bmoody\b/i, /\bintense\b/i, /\baggress\w*\b/i, /\bmetal\b/i],
   },
 ];
 
@@ -70,10 +71,38 @@ const MUSICAL_TERMS: Array<{ key: string; patterns: RegExp[] }> = [
   { key: 'acoustic', patterns: [/\bacousti\w*\b/i, /\bguitar\b/i, /\bpiano\b/i, /\bfolk\b/i, /\bunplugged\b/i, /\borgan\b/i] },
   { key: 'intimate_vocals', patterns: [/\bintimat\w*\b/i, /\bclose[- ]mic\b/i, /\bbreathy\b/i, /\bwhisper\w*\b/i, /\bvocals?\b/i, /\bvoic(e|es)\b/i] },
   { key: 'dreamy', patterns: [/\bdream(y|ier)?\b/i, /\bdreemy\b/i, /\breverb\b/i, /\bhazy\b/i, /\bshoegaze\b/i, /\blush\b/i, /\bpad(s)?\b/i] },
-  { key: 'instrumental', patterns: [/\binstrumental\b/i, /\bno vocals?\b/i, /\bwordless\b/i, /\bsoundscape\b/i, /\bambient\b/i, /\bclassical\b/i] },
-  { key: 'slow_tempo', patterns: [/\bslow\w*\b/i, /\bunhurried\b/i, /\bballad\b/i, /\bdowntempo\b/i, /\blate[- ]night\b/i, /\brainy?\b/i, /\bquiet morning\b/i] },
-  { key: 'warm_timbre', patterns: [/\bwarm\w*\b/i, /\banalog\b/i, /\bmellow\b/i, /\bsoft keys\b/i, /\btape\b/i, /\bvinyl\b/i] },
+  { key: 'instrumental', patterns: [/\binstrumental\b/i, /\bno vocals?\b/i, /\bwordless\b/i, /\bsoundscape\b/i, /\bambient\b/i, /\bclassical\b/i, /\bsolo piano\b/i] },
+  { key: 'slow_tempo', patterns: [/\bslow\w*\b/i, /\bunhurried\b/i, /\bballad\b/i, /\bdowntempo\b/i, /\blate[- ]night\b/i, /\brainy?\b/i, /\bquiet morning\b/i, /\bambient\b/i] },
+  { key: 'fast_tempo', patterns: [/\bfast\b/i, /\bupbeat\b/i, /\bworkout\b/i, /\bgym\b/i, /\bsprint\b/i, /\brunning\b/i, /\bhigh[- ]bpm\b/i, /\bfrantic\b/i, /\bmetal\b/i] },
+  { key: 'warm_timbre', patterns: [/\bwarm\w*\b/i, /\banalog\b/i, /\bmellow\b/i, /\bsoft keys\b/i, /\btape\b/i, /\bvinyl\b/i, /\bromant\w*\b/i] },
   { key: 'sparse_arrangement', patterns: [/\bsparse\b/i, /\bminimal\b/i, /\bstripped\b/i, /\bsimple\b/i, /\bquiet\b/i] },
+  { key: 'electronic', patterns: [/\belectron\w*\b/i, /\bsynth\w*\b/i, /\bedm\b/i, /\btechno\b/i, /\bhouse\b/i, /\bclub\b/i, /\bdance\b/i, /\btrip[- ]hop\b/i] },
+  { key: 'intense', patterns: [/\bmetal\b/i, /\bintense\b/i, /\baggress\w*\b/i, /\bheavy\b/i, /\bhard rock\b/i, /\bpunk\b/i, /\bloud\b/i, /\bworkout\b/i] },
+  { key: 'danceable', patterns: [/\bdanc\w*\b/i, /\bgroov\w*\b/i, /\bclub\b/i, /\bupbeat\b/i, /\belectron\w*\b/i, /\bfunk\b/i, /\bdisco\b/i] },
+  { key: 'energy', patterns: [/\benerget\w*\b/i, /\bhigh[- ]energy\b/i, /\bworkout\b/i, /\bfast\b/i, /\bupbeat\b/i, /\bmetal\b/i, /\bintense\b/i, /\bparty\b/i] },
+];
+
+const GENRE_TERM_MAP: Array<{ pattern: RegExp; genres: string[] }> = [
+  { pattern: /\b(metal|heavy metal|hard rock)\b/i, genres: ['metal', 'rock'] },
+  { pattern: /\bindie rock\b/i, genres: ['indie rock', 'rock'] },
+  { pattern: /\brock\b/i, genres: ['rock'] },
+  { pattern: /\bpunk\b/i, genres: ['punk', 'rock'] },
+  { pattern: /\b(electronic|techno|house|edm|synth)\b/i, genres: ['electronic', 'dance'] },
+  { pattern: /\bdance\b/i, genres: ['dance', 'electronic'] },
+  { pattern: /\btrip[- ]hop\b/i, genres: ['trip hop', 'electronic'] },
+  { pattern: /\bambient\b/i, genres: ['ambient', 'chillout', 'downtempo'] },
+  { pattern: /\bdowntempo\b/i, genres: ['downtempo', 'chillout'] },
+  { pattern: /\b(indie folk)\b/i, genres: ['indie folk', 'folk'] },
+  { pattern: /\bfolk\b/i, genres: ['folk', 'indie folk', 'singer-songwriter'] },
+  { pattern: /\bdream pop\b/i, genres: ['dream pop'] },
+  { pattern: /\bpiano\b/i, genres: ['piano', 'classical'] },
+  { pattern: /\b(classical|neo[- ]classical|modern classical)\b/i, genres: ['classical', 'piano'] },
+  { pattern: /\bjazz\b/i, genres: ['jazz'] },
+  { pattern: /\bbossa\b/i, genres: ['bossa nova', 'jazz'] },
+  { pattern: /\b(soul|r&b|rnb)\b/i, genres: ['r&b', 'soul'] },
+  { pattern: /\bblues\b/i, genres: ['blues'] },
+  { pattern: /\b(hip[- ]hop|rap)\b/i, genres: ['hip hop'] },
+  { pattern: /\b(romantic|love song)\b/i, genres: ['r&b', 'bossa nova', 'jazz', 'singer-songwriter'] },
 ];
 
 const EXCESSIVE_SAD_AVOID_RE =
@@ -86,12 +115,13 @@ const AGGRESSIVE_AVOID_RE =
   /\b(no\s+(?:screaming|aggressive|harsh|yelling|metal)|without\s+(?:aggressive|harsh|screaming)|not\s+(?:too\s+)?(?:aggressive|harsh|angry))\b/i;
 
 const INSTRUMENTAL_PREF_RE =
-  /\b(instrumental|no\s+vocals?|no\s+lyrics?|wordless|without\s+vocals?|without\s+singing)\b/i;
+  /\b(instrumental|no\s+vocals?|no\s+lyrics?|wordless|without\s+vocals?|without\s+singing|ambient|solo\s+piano)\b/i;
 
 const NEGATION_SPLIT_RE =
   /(?:,\s*|\.\s+|\s+)(?:but\s+not|but\s+no|but\s+nothing|but\s+avoid|not\s+too|not\s+overly|without|avoid|except|no\s+heavy|no\s+fast|no\s+depressing|no\s+screaming|nothing\s+too)\b/i;
 
-const NOISE_BEFORE_TITLE = /^(?:i(?:['’]m|\s+am)?\s+listening\s+to|listening\s+to|playing|more\s+songs?\s+like|songs?\s+like|tracks?\s+like|something\s+like|similar\s+to|like|play|find\s+(?:me\s+)?(?:more\s+)?songs?\s+like|hear)\s+/i;
+const NOISE_BEFORE_TITLE =
+  /^(?:i(?:['’]m|\s+am)?\s+listening\s+to|listening\s+to|playing|music\s+similar\s+to|more\s+songs?\s+like|songs?\s+like|tracks?\s+like|something\s+like|similar\s+to|like|play|find\s+(?:me\s+)?(?:more\s+)?songs?\s+like|hear)\s+/i;
 
 const KNOWN_COLOR_WORDS = /\b(?:long blue light|blue light)\b/i;
 
@@ -99,7 +129,6 @@ export function extractReferenceSong(text: string): {
   referenceSong: { title: string; artist: string | null } | null;
   referenceArtists: string[];
 } {
-  // Strip trailing sentence/clause context after common delimiters.
   const firstSentence = text.split(/[.;\n,]/)[0].trim();
 
   // Pattern 1: "Title by Artist"
@@ -115,7 +144,7 @@ export function extractReferenceSong(text: string): {
     }
   }
 
-  // Pattern 2: "Title - Artist" or "Title — Artist" (short input like track-artist pair)
+  // Pattern 2: "Title - Artist" or "Title — Artist"
   const dashMatch = firstSentence.match(/^["'“”]?([^"'“”—–-]{2,60}?)["'“”]?\s+[–—-]\s+([A-Za-zÀ-ÖØ-öø-ÿ0-9&'’.\s]{2,50})$/);
   if (dashMatch) {
     const rawTitle = dashMatch[1].replace(NOISE_BEFORE_TITLE, '').trim();
@@ -129,7 +158,7 @@ export function extractReferenceSong(text: string): {
     }
   }
 
-  // Pattern 3: quoted title '"Holocene"'
+  // Pattern 3: quoted title
   const quoteMatch = text.match(/["“]([^"”]{2,60})["”]/);
   if (quoteMatch) {
     const title = quoteMatch[1].trim();
@@ -138,8 +167,8 @@ export function extractReferenceSong(text: string): {
     }
   }
 
-  // Pattern 4: explicit "songs like X" without artist
-  const likeMatch = firstSentence.match(/(?:songs?\s+like|tracks?\s+like|something\s+like|listening\s+to)\s+([A-Z][\w'’]+(?:\s+[A-Z0-9][\w'’]*){0,5})/);
+  // Pattern 4: explicit "songs like X" / "similar to X"
+  const likeMatch = firstSentence.match(/(?:music\s+similar\s+to|songs?\s+like|tracks?\s+like|something\s+like|listening\s+to)\s+([A-Z][\w'’]+(?:\s+[A-Z0-9][\w'’]*){0,5})/);
   if (likeMatch) {
     const title = likeMatch[1].trim();
     return { referenceSong: { title, artist: null }, referenceArtists: [] };
@@ -187,7 +216,7 @@ export function parseMusicText(rawInput: string): ParsedClauses {
   const avoidExcessiveSadness = EXCESSIVE_SAD_AVOID_RE.test(cleanText);
   const avoidHighTempoPeaks = HIGH_TEMPO_AVOID_RE.test(cleanText);
   const avoidAggressiveVocals = AGGRESSIVE_AVOID_RE.test(cleanText);
-  const instrumentalFriendly = INSTRUMENTAL_PREF_RE.test(cleanText);
+  const instrumentalFriendly = INSTRUMENTAL_PREF_RE.test(positiveText);
 
   // Strip "Long Blue Light" when scanning mood keywords so "blue" doesn't falsely spike sadness.
   const keywordSurface = positiveText.replace(KNOWN_COLOR_WORDS, ' ');
@@ -197,7 +226,7 @@ export function parseMusicText(rawInput: string): ParsedClauses {
   for (const entry of EMOTION_TERMS) {
     const hits = entry.patterns.reduce((acc, re) => acc + (re.test(keywordSurface) ? 1 : 0), 0);
     if (hits > 0) {
-      emotionKeywords[entry.key] = Math.min(0.95, 0.72 + (hits - 1) * 0.12);
+      emotionKeywords[entry.key] = Math.min(0.95, 0.74 + (hits - 1) * 0.1);
       if (!desiredEmotionLabels.includes(entry.label)) {
         desiredEmotionLabels.push(entry.label);
       }
@@ -205,15 +234,9 @@ export function parseMusicText(rawInput: string): ParsedClauses {
   }
 
   const avoidEmotionLabels: string[] = [];
-  if (avoidExcessiveSadness) {
-    avoidEmotionLabels.push('excessively sad', 'depressing');
-  }
-  if (avoidHighTempoPeaks) {
-    avoidEmotionLabels.push('frantic', 'high-tempo peaks');
-  }
-  if (avoidAggressiveVocals) {
-    avoidEmotionLabels.push('aggressive');
-  }
+  if (avoidExcessiveSadness) avoidEmotionLabels.push('excessively sad', 'depressing');
+  if (avoidHighTempoPeaks) avoidEmotionLabels.push('frantic', 'high-tempo peaks');
+  if (avoidAggressiveVocals) avoidEmotionLabels.push('aggressive');
   if (negativeText) {
     if (/\b(?:anxiou?s|tense|stress\w*)\b/i.test(negativeText)) avoidEmotionLabels.push('tense');
     if (/\b(?:happy|cheerful|cheesy|bubbly|upbeat)\b/i.test(negativeText)) avoidEmotionLabels.push('overly upbeat');
@@ -224,18 +247,44 @@ export function parseMusicText(rawInput: string): ParsedClauses {
   for (const entry of MUSICAL_TERMS) {
     const hits = entry.patterns.reduce((acc, re) => acc + (re.test(positiveText) ? 1 : 0), 0);
     if (hits > 0) {
-      musicalKeywords[entry.key] = Math.min(0.94, 0.74 + (hits - 1) * 0.1);
+      musicalKeywords[entry.key] = Math.min(0.95, 0.78 + (hits - 1) * 0.09);
     }
   }
-  if (instrumentalFriendly) {
-    musicalKeywords.instrumental = Math.max(musicalKeywords.instrumental ?? 0, 0.88);
+
+  // Opposite-signal acoustic suppression for metal/electronic unless explicitly requested.
+  const isElectricHigh = /\b(metal|electronic|techno|house|edm|synth|hard rock|punk|workout)\b/i.test(positiveText);
+  const mentionsAcoustic = /\b(acousti\w*|unplugged|folk|piano|guitar)\b/i.test(positiveText);
+  if (isElectricHigh && !mentionsAcoustic) {
+    musicalKeywords.acoustic = 0.06;
+  }
+
+  // Avoid false "heavy" sadness when user says "heavy metal".
+  if (/\bheavy\s+metal\b/i.test(positiveText) && !/\b(sad|melanchol|depress|dark)\b/i.test(keywordSurface)) {
+    delete emotionKeywords.sadness;
+  }
+
+  // Explicit genre hints (limited to 6).
+  const genreSet = new Set<string>();
+  for (const entry of GENRE_TERM_MAP) {
+    if (entry.pattern.test(positiveText)) {
+      for (const g of entry.genres) genreSet.add(g);
+    }
   }
 
   let energyHint: 'low' | 'medium' | 'high' | null = null;
-  if (/\b(low energy|quiet|soft|calm|slow|chill|sleepy|gentle|intimate|peaceful|ambient|downtempo|late[- ]night|melanchol)\b/i.test(positiveText)) {
-    energyHint = 'low';
-  } else if (/\b(high energy|loud|fast|intense|energetic|hype|workout|party|driving rock|anthemic)\b/i.test(positiveText) && !avoidHighTempoPeaks) {
+  if (
+    /\b(high energy|loud|fast|intense|energetic|hype|workout|gym|metal|hard rock|punk|upbeat|electronic|techno|house|edm|party|driving|anthemic)\b/i.test(
+      positiveText
+    ) &&
+    !avoidHighTempoPeaks
+  ) {
     energyHint = 'high';
+  } else if (
+    /\b(low energy|quiet|soft|calm|slow|chill|sleepy|gentle|intimate|peaceful|ambient|downtempo|late[- ]night|melanchol|sad|romantic|warm)\b/i.test(
+      positiveText
+    )
+  ) {
+    energyHint = 'low';
   } else if (/\b(medium energy|moderate|steady groove|cruising|gentle momentum|mid[- ]tempo)\b/i.test(positiveText)) {
     energyHint = 'medium';
   }
@@ -255,6 +304,7 @@ export function parseMusicText(rawInput: string): ParsedClauses {
     cleanText,
     referenceSong,
     referenceArtists,
+    genreHints: [...genreSet].slice(0, 6),
     positiveText,
     negativeText,
     desiredEmotionLabels,

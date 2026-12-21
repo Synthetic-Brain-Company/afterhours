@@ -34,52 +34,70 @@ export class RuleBasedMusicUnderstandingProvider implements MusicUnderstandingPr
 
     const parsed = parseMusicText(trimmed);
 
+    // Unmentioned emotions stay at a genuinely neutral baseline (0.28),
+    // while explicitly expressed ones jump clearly to 0.74–0.95.
     const scores: Record<string, number> = {};
     for (const dim of GEMS_DIMENSIONS) {
-      scores[dim] = parsed.emotionKeywords[dim] ?? 0.35;
+      scores[dim] = parsed.emotionKeywords[dim] ?? 0.28;
     }
 
-    // Derive Russell (1980) valence & arousal estimates carefully from extracted signals.
-    const posLift = Math.max(scores.joyful_activation, scores.wonder * 0.72, scores.peacefulness * 0.7);
-    const negWeight = Math.max(scores.sadness, scores.tension * 0.85);
-    let valence = 0.5 + 0.32 * (posLift - negWeight);
+    // Derive Russell (1980) valence & arousal carefully without acoustic bias.
+    const hasPos = (parsed.emotionKeywords.joyful_activation ?? 0) > 0 || (parsed.emotionKeywords.tenderness ?? 0) > 0;
+    const hasSad = (parsed.emotionKeywords.sadness ?? 0) > 0;
+    const hasPower = (parsed.emotionKeywords.power ?? 0) > 0;
+    const hasTension = (parsed.emotionKeywords.tension ?? 0) > 0;
+
+    let valence = 0.5;
+    if (hasPos || hasSad || hasTension) {
+      const posVal = Math.max(
+        parsed.emotionKeywords.joyful_activation ?? 0,
+        (parsed.emotionKeywords.tenderness ?? 0) * 0.8,
+        (parsed.emotionKeywords.peacefulness ?? 0) * 0.72,
+        (parsed.emotionKeywords.wonder ?? 0) * 0.65
+      );
+      const negVal = Math.max(
+        parsed.emotionKeywords.sadness ?? 0,
+        (parsed.emotionKeywords.tension ?? 0) * 0.7
+      );
+      valence = 0.5 + 0.4 * (posVal - negVal);
+    }
 
     let arousal =
       parsed.energyHint === 'high'
-        ? 0.76
+        ? 0.84
         : parsed.energyHint === 'medium'
-        ? 0.5
+        ? 0.52
         : parsed.energyHint === 'low'
-        ? 0.32
-        : 0.42 + 0.25 * (Math.max(scores.power, scores.tension, scores.joyful_activation) - scores.peacefulness);
+        ? 0.22
+        : hasPower || hasTension
+        ? 0.76
+        : 0.46;
 
     if (parsed.avoidExcessiveSadness) {
-      scores.sadness = Math.min(scores.sadness, 0.44);
-      valence = Math.max(valence, 0.42);
+      scores.sadness = Math.min(scores.sadness, 0.38);
+      valence = Math.max(valence, 0.48);
     }
     if (parsed.avoidHighTempoPeaks) {
-      arousal = Math.min(arousal, 0.52);
+      arousal = Math.min(arousal, 0.5);
     }
 
-    const emotionScores = {
-      wonder: clamp01(scores.wonder),
-      transcendence: clamp01(scores.transcendence),
-      tenderness: clamp01(scores.tenderness),
-      nostalgia: clamp01(scores.nostalgia),
-      peacefulness: clamp01(scores.peacefulness),
-      power: clamp01(scores.power),
-      joyful_activation: clamp01(scores.joyful_activation),
-      tension: clamp01(scores.tension),
-      sadness: clamp01(scores.sadness),
-      valence: clamp01(valence),
-      arousal: clamp01(arousal),
-    };
+    const musicalPrefs: MusicPreferences['musical_preferences'] = {};
+    for (const [k, v] of Object.entries(parsed.musicalKeywords)) {
+      musicalPrefs[k as keyof typeof musicalPrefs] = clamp01(v);
+    }
+    if (parsed.energyHint === 'high') {
+      musicalPrefs.energy = Math.max(musicalPrefs.energy ?? 0, 0.84);
+    } else if (parsed.energyHint === 'low') {
+      musicalPrefs.energy = Math.min(musicalPrefs.energy ?? 0.24, 0.28);
+    }
 
     const experienceParts: string[] = [];
     if (parsed.desiredEmotionLabels.length > 0) {
       experienceParts.push(parsed.desiredEmotionLabels.slice(0, 4).join(', '));
     } else if (parsed.referenceSong) {
       experienceParts.push(`similar atmosphere to ${parsed.referenceSong.title}`);
+    } else if (parsed.genreHints.length > 0) {
+      experienceParts.push(parsed.genreHints.slice(0, 3).join(', '));
     } else {
       experienceParts.push('balanced listening sequence');
     }
@@ -90,33 +108,32 @@ export class RuleBasedMusicUnderstandingProvider implements MusicUnderstandingPr
     const candidate: MusicPreferences = {
       reference_song: parsed.referenceSong,
       reference_artists: parsed.referenceArtists,
+      genre_hints: parsed.genreHints,
       desired_emotions: parsed.desiredEmotionLabels,
       avoid_emotions: parsed.avoidEmotionLabels,
-      energy: parsed.energyHint ?? (arousal < 0.42 ? 'low' : arousal > 0.65 ? 'high' : 'medium'),
+      energy: parsed.energyHint ?? (arousal < 0.38 ? 'low' : arousal > 0.65 ? 'high' : 'medium'),
       desired_experience: experienceParts.join(' ').slice(0, 220),
-      emotion_scores: emotionScores,
-      musical_preferences: {
-        ...(parsed.musicalKeywords.acoustic !== undefined ? { acoustic: clamp01(parsed.musicalKeywords.acoustic) } : {}),
-        ...(parsed.musicalKeywords.intimate_vocals !== undefined
-          ? { intimate_vocals: clamp01(parsed.musicalKeywords.intimate_vocals) }
-          : {}),
-        ...(parsed.musicalKeywords.dreamy !== undefined ? { dreamy: clamp01(parsed.musicalKeywords.dreamy) } : {}),
-        ...(parsed.musicalKeywords.instrumental !== undefined
-          ? { instrumental: clamp01(parsed.musicalKeywords.instrumental) }
-          : {}),
-        ...(parsed.musicalKeywords.slow_tempo !== undefined ? { slow_tempo: clamp01(parsed.musicalKeywords.slow_tempo) } : {}),
-        ...(parsed.musicalKeywords.warm_timbre !== undefined ? { warm_timbre: clamp01(parsed.musicalKeywords.warm_timbre) } : {}),
-        ...(parsed.musicalKeywords.sparse_arrangement !== undefined
-          ? { sparse_arrangement: clamp01(parsed.musicalKeywords.sparse_arrangement) }
-          : {}),
+      emotion_scores: {
+        wonder: clamp01(scores.wonder),
+        transcendence: clamp01(scores.transcendence),
+        tenderness: clamp01(scores.tenderness),
+        nostalgia: clamp01(scores.nostalgia),
+        peacefulness: clamp01(scores.peacefulness),
+        power: clamp01(scores.power),
+        joyful_activation: clamp01(scores.joyful_activation),
+        tension: clamp01(scores.tension),
+        sadness: clamp01(scores.sadness),
+        valence: clamp01(valence),
+        arousal: clamp01(arousal),
       },
+      musical_preferences: musicalPrefs,
       constraints: {
         avoid_excessive_sadness: parsed.avoidExcessiveSadness,
         avoid_high_tempo_peaks: parsed.avoidHighTempoPeaks,
         avoid_aggressive_vocals: parsed.avoidAggressiveVocals,
         instrumental_friendly: parsed.instrumentalFriendly,
       },
-      mood_regulation_mode: parsed.regulationModeHint ?? 'maintain',
+      mood_regulation_mode: parsed.regulationModeHint ?? 'match',
       engine_used: 'deterministic-rules',
       model_id: null,
       is_estimate: true,

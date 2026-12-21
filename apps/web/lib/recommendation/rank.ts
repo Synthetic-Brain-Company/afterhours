@@ -1,9 +1,14 @@
-import { DEFAULT_SCORING_WEIGHTS } from '@afterhours/shared';
-import { cosineSimilarity, type CandidateTrack, type PreferenceVectors } from './vectors';
+import {
+  cosineSimilarity,
+  weightedCalibratedSimilarity,
+  type CandidateTrack,
+  type PreferenceVectors,
+} from './vectors';
 
 export interface ScoringWeights {
   emotional: number;
   musical: number;
+  genre: number;
   lyrical: number;
   discovery: number;
 }
@@ -14,6 +19,7 @@ export interface ScoredCandidate {
   breakdown: {
     emotional: number;
     musical: number;
+    genre: number | null;
     lyrical: number | null;
     discovery: number;
     constraintPenalty: number;
@@ -21,31 +27,46 @@ export interface ScoredCandidate {
   matchReason: string;
 }
 
+const DEFAULT_CALIBRATED_WEIGHTS: ScoringWeights = {
+  emotional: 0.40,
+  musical: 0.36,
+  genre: 0.14,
+  lyrical: 0.12,
+  discovery: 0.10,
+};
+
 function buildMatchReason(
   track: CandidateTrack,
   prefs: PreferenceVectors,
   emoSim: number,
-  musSim: number
+  musSim: number,
+  genreMatches: string[]
 ): string {
   const parts: string[] = [];
-  if (emoSim >= 0.94) {
-    parts.push('Strong emotional vector match');
+  if (genreMatches.length > 0) {
+    parts.push(`Matches ${genreMatches.slice(0, 2).join(' / ')}`);
   } else if (emoSim >= 0.85) {
-    parts.push('Close emotional contour');
+    parts.push('Strong emotional alignment');
+  } else if (emoSim >= 0.72) {
+    parts.push('Close emotional fit');
   } else {
-    parts.push('Contrasting emotional shade for range');
+    parts.push('Contrasting emotional shade');
   }
 
-  if (musSim >= 0.94) {
-    parts.push(`matching acoustic texture (${Math.round(track.acousticness * 100)}% acoustic)`);
+  if (track.acousticness >= 0.75) {
+    parts.push(`${Math.round(track.acousticness * 100)}% acoustic texture`);
+  } else if (track.musicContemporary >= 0.65 && track.acousticness <= 0.25) {
+    parts.push('electronic/modern production');
+  } else if (track.musicIntense >= 0.6) {
+    parts.push('high-intensity drive');
   } else if (track.instrumentalness >= 0.7 && prefs.constraints.instrumentalFriendly) {
-    parts.push('instrumental arrangement aligns with your filter');
-  } else {
-    parts.push(`${Math.round(track.tempoBpm)} BPM pacing`);
+    parts.push('instrumental arrangement');
   }
+
+  parts.push(`${Math.round(track.tempoBpm)} BPM · ${Math.round(musSim * 100)}% musical fit`);
 
   if (prefs.constraints.avoidExcessiveSadness && track.gems.sadness <= 0.45) {
-    parts.push('keeps sadness restrained');
+    parts.push('sadness restrained');
   }
 
   return `${parts[0]}; ${parts.slice(1).join(', ')}.`;
@@ -59,16 +80,19 @@ export function rankCandidates(opts: {
   weights?: Partial<ScoringWeights>;
 }): ScoredCandidate[] {
   const w: ScoringWeights = {
-    emotional: opts.weights?.emotional ?? DEFAULT_SCORING_WEIGHTS.emotional,
-    musical: opts.weights?.musical ?? DEFAULT_SCORING_WEIGHTS.musical,
-    lyrical: opts.weights?.lyrical ?? DEFAULT_SCORING_WEIGHTS.lyrical,
-    discovery: opts.weights?.discovery ?? DEFAULT_SCORING_WEIGHTS.discovery,
+    emotional: opts.weights?.emotional ?? DEFAULT_CALIBRATED_WEIGHTS.emotional,
+    musical: opts.weights?.musical ?? DEFAULT_CALIBRATED_WEIGHTS.musical,
+    genre: opts.weights?.genre ?? DEFAULT_CALIBRATED_WEIGHTS.genre,
+    lyrical: opts.weights?.lyrical ?? DEFAULT_CALIBRATED_WEIGHTS.lyrical,
+    discovery: opts.weights?.discovery ?? DEFAULT_CALIBRATED_WEIGHTS.discovery,
   };
 
+  const hasGenrePrefs = opts.preferences.genrePreferences.length > 0;
+  const targetGenres = new Set(opts.preferences.genrePreferences.map((g) => g.toLowerCase()));
   const results: ScoredCandidate[] = [];
 
   for (const track of opts.candidates) {
-    // Hard negative constraints
+    // Hard negative constraints (applied ONLY when explicitly requested).
     if (
       opts.preferences.constraints.maxSadness !== null &&
       track.gems.sadness > opts.preferences.constraints.maxSadness
@@ -82,8 +106,26 @@ export function rankCandidates(opts: {
       continue;
     }
 
-    const emotional = cosineSimilarity(opts.preferences.emotionVector, track.emotionVector);
-    const musical = cosineSimilarity(opts.preferences.musicalVector, track.musicalVector);
+    const emotional = weightedCalibratedSimilarity(
+      opts.preferences.emotionVector,
+      track.emotionVector,
+      opts.preferences.emotionWeights
+    );
+    const musical = weightedCalibratedSimilarity(
+      opts.preferences.musicalVector,
+      track.musicalVector,
+      opts.preferences.musicalWeights
+    );
+
+    const matchedGenres = hasGenrePrefs
+      ? track.tags
+          .filter((t) => targetGenres.has(t.tag.toLowerCase()))
+          .map((t) => t.tag.toLowerCase())
+      : [];
+    const uniqueGenreMatches = [...new Set(matchedGenres)];
+    const genreSim = hasGenrePrefs
+      ? Math.min(1, uniqueGenreMatches.length / Math.min(2, targetGenres.size))
+      : null;
 
     const hasLyrical =
       opts.preferences.lyricalVector !== null &&
@@ -93,20 +135,26 @@ export function rankCandidates(opts: {
       ? cosineSimilarity(opts.preferences.lyricalVector!, track.lyricalVector!)
       : null;
 
-    // Controlled discovery value: rewards different artists & balanced novelty without going off-mood.
+    // Controlled discovery value: neutral across data sources (no dev-seed bias).
     const isRefTrack = opts.referenceTrackId && track.id === opts.referenceTrackId;
     const isSameArtist = opts.referenceArtistId && track.artistId === opts.referenceArtistId;
-    let discovery = isRefTrack ? 0.5 : isSameArtist ? 0.35 : 0.78;
-    // Slight bonus for songs in sweet-spot emotional similarity that bring fresh instrumentation
-    if (!isSameArtist && emotional >= 0.85 && track.musicalComplexity >= 0.55) {
-      discovery = Math.min(1, discovery + 0.12);
+    let discovery = isRefTrack ? 0.5 : isSameArtist ? 0.35 : 0.72;
+    if (!isSameArtist && emotional >= 0.75 && musical >= 0.7) {
+      discovery = Math.min(1, discovery + 0.14);
     }
 
-    // Renormalize weights across available modalities when lyrical embedding is absent.
-    const totalWeight = w.emotional + w.musical + (hasLyrical ? w.lyrical : 0) + w.discovery;
+    // Renormalize weights cleanly across active modalities so scores stay calibrated in [0..1].
+    const totalWeight =
+      w.emotional +
+      w.musical +
+      (hasGenrePrefs ? w.genre : 0) +
+      (hasLyrical ? w.lyrical : 0) +
+      w.discovery;
+
     const weighted =
       (w.emotional * emotional +
         w.musical * musical +
+        (hasGenrePrefs ? w.genre * (genreSim ?? 0) : 0) +
         (hasLyrical ? w.lyrical * (lyrical ?? 0) : 0) +
         w.discovery * discovery) /
       Math.max(totalWeight, 0.0001);
@@ -116,7 +164,7 @@ export function rankCandidates(opts: {
       constraintPenalty += 0.15;
     }
     if (opts.preferences.constraints.instrumentalFriendly && track.instrumentalness >= 0.65) {
-      constraintPenalty -= 0.05; // modest preference boost
+      constraintPenalty -= 0.04;
     }
 
     const finalScore = Math.max(0, Math.min(1, Number((weighted - constraintPenalty).toFixed(4))));
@@ -127,13 +175,14 @@ export function rankCandidates(opts: {
       breakdown: {
         emotional: Number(emotional.toFixed(4)),
         musical: Number(musical.toFixed(4)),
+        genre: genreSim !== null ? Number(genreSim.toFixed(4)) : null,
         lyrical: lyrical !== null ? Number(lyrical.toFixed(4)) : null,
         discovery: Number(discovery.toFixed(4)),
         constraintPenalty: Number(constraintPenalty.toFixed(4)),
       },
       matchReason: isRefTrack
         ? 'Reference anchor recording for this listening sequence.'
-        : buildMatchReason(track, opts.preferences, emotional, musical),
+        : buildMatchReason(track, opts.preferences, emotional, musical, uniqueGenreMatches),
     });
   }
 

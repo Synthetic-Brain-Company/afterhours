@@ -28,10 +28,10 @@ const LOADING_STAGES = [
 
 const DEFAULT_DRAFT: DiscoveryRequestDraft = {
   prompt: '',
-  moodTags: ['nostalgia', 'dreamy'],
-  regulationMode: 'maintain',
+  moodTags: [],
+  regulationMode: 'match',
   constraints: {
-    avoidExcessiveSadness: true,
+    avoidExcessiveSadness: false,
     avoidHighTempoPeaks: false,
     instrumentalFriendly: false,
   },

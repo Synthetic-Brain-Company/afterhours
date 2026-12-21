@@ -7,12 +7,12 @@
 export const EMOTION_ANCHORS = {
   wonder: 'sense of wonder, awe, expansive, cinematic, magical, dreamy atmosphere',
   transcendence: 'transcendent, ethereal, floating, otherworldly, sublime, celestial',
-  tenderness: 'tender, gentle, warm, affectionate, intimate, heartfelt, delicate',
+  tenderness: 'tender, gentle, warm, affectionate, romantic, intimate, heartfelt, delicate',
   nostalgia: 'nostalgic, wistful, bittersweet, memory, longing, vintage, reflective',
-  peacefulness: 'peaceful, calm, serene, tranquil, quiet, soothing, restful, soft',
-  power: 'powerful, epic, anthemic, bold, triumphant, driving, strong',
-  joyful_activation: 'joyful, uplifting, bright, happy, cheerful, dancing, feel-good',
-  tension: 'tense, restless, anxious, suspenseful, edgy, moody, dark urgency',
+  peacefulness: 'peaceful, calm, serene, tranquil, quiet, soothing, restful, ambient',
+  power: 'powerful, epic, anthemic, bold, triumphant, driving, workout, heavy intense',
+  joyful_activation: 'joyful, uplifting, upbeat, happy, cheerful, dancing, energetic feel-good',
+  tension: 'tense, restless, anxious, suspenseful, edgy, dark, aggressive urgency',
   sadness: 'sad, melancholic, sorrowful, heartbreaking, depressing, bleak, lonely',
 } as const;
 
@@ -22,14 +22,19 @@ export const MUSICAL_ANCHORS = {
   dreamy: 'dreamy reverb, hazy atmospheric pads, shimmering lush texture, shoegaze',
   instrumental: 'instrumental, no vocals, ambient soundscape, solo piano, orchestral',
   slow_tempo: 'slow tempo, unhurried, ballad, gentle downtempo, laid back',
-  warm_timbre: 'warm analog tape, mellow, rich low end, soft brass, gentle organ',
+  fast_tempo: 'fast tempo, high bpm, rapid driving drums, sprint, workout pace',
+  warm_timbre: 'warm analog tape, mellow, rich low end, soft brass, gentle organ, romantic',
   sparse_arrangement: 'minimal sparse arrangement, stripped back, simple, quiet room',
+  electronic: 'electronic synth, synthesizer, edm, techno, house, club beat, digital production',
+  intense: 'intense heavy guitar, metal, distorted rock, loud aggressive drums, high intensity',
+  danceable: 'danceable groove, rhythmic club beat, four on the floor, bouncy upbeat',
+  energy: 'high energy, loud dynamic punch, powerful active momentum, intense drive',
 } as const;
 
 export const ENERGY_ANCHORS = {
-  low: 'low energy, quiet, soft, slow, chill, sleepy, calm, intimate',
+  low: 'low energy, quiet, soft, slow, chill, sleepy, calm, ambient, intimate',
   medium: 'medium energy, steady groove, moderate tempo, gentle momentum, cruising',
-  high: 'high energy, loud, fast, intense, upbeat, energetic, driving, party',
+  high: 'high energy, loud, fast, intense, upbeat, energetic, driving, metal, workout, party',
 } as const;
 
 export const REGULATION_ANCHORS = {

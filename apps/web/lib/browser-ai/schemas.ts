@@ -29,8 +29,13 @@ export const MusicalPreferenceScoresSchema = z.object({
   dreamy: UnitScore.optional(),
   instrumental: UnitScore.optional(),
   slow_tempo: UnitScore.optional(),
+  fast_tempo: UnitScore.optional(),
   warm_timbre: UnitScore.optional(),
   sparse_arrangement: UnitScore.optional(),
+  electronic: UnitScore.optional(),
+  intense: UnitScore.optional(),
+  danceable: UnitScore.optional(),
+  energy: UnitScore.optional(),
 });
 
 export const MusicConstraintsSchema = z.object({
@@ -43,6 +48,7 @@ export const MusicConstraintsSchema = z.object({
 export const MusicPreferencesSchema = z.object({
   reference_song: ReferenceSongSchema.nullable().default(null),
   reference_artists: z.array(z.string().trim().min(1).max(120)).max(5).default([]),
+  genre_hints: z.array(z.string().trim().min(1).max(40)).max(6).default([]),
   desired_emotions: z.array(z.string().trim().min(1).max(60)).max(12).default([]),
   avoid_emotions: z.array(z.string().trim().min(1).max(60)).max(12).default([]),
   energy: z.enum(['low', 'medium', 'high']).nullable().default(null),
@@ -55,7 +61,7 @@ export const MusicPreferencesSchema = z.object({
     avoid_aggressive_vocals: false,
     instrumental_friendly: false,
   }),
-  mood_regulation_mode: z.enum(MOOD_REGULATION_MODES).default('maintain'),
+  mood_regulation_mode: z.enum(MOOD_REGULATION_MODES).default('match'),
   engine_used: z.enum(['transformers-webgpu', 'transformers-wasm', 'deterministic-rules']),
   model_id: z.string().nullable().default(null),
   is_estimate: z.literal(true).default(true),
@@ -74,6 +80,7 @@ export function toPreferenceProfile(prefs: MusicPreferences): PreferenceProfile 
       ? { title: prefs.reference_song.title, artist: prefs.reference_song.artist }
       : null,
     reference_artists: prefs.reference_artists,
+    genre_hints: prefs.genre_hints,
     desired_emotions: prefs.emotion_scores,
     musical_preferences: prefs.musical_preferences,
     constraints: prefs.constraints,

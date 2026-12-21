@@ -309,10 +309,15 @@ export class TransformersMusicUnderstandingProvider implements MusicUnderstandin
     for (const key of Object.keys(MUSICAL_ANCHORS) as Array<keyof typeof MUSICAL_ANCHORS>) {
       const sem = simToScore(dot(posVec, this.musicalVecs[key]));
       const kw = parsed.musicalKeywords[key];
-      const blended = kw !== undefined ? clamp01(0.45 * sem + 0.55 * kw) : clamp01(sem);
-      if (blended >= 0.42 || kw !== undefined) {
+      const blended = kw !== undefined ? clamp01(0.35 * sem + 0.65 * kw) : clamp01(sem);
+      if (blended >= 0.48 || kw !== undefined) {
         musicalPreferences[key] = blended;
       }
+    }
+    if (energy === 'high') {
+      musicalPreferences.energy = Math.max(musicalPreferences.energy ?? 0, 0.8);
+    } else if (energy === 'low') {
+      musicalPreferences.energy = Math.min(musicalPreferences.energy ?? 0.25, 0.3);
     }
 
     // Mood regulation mode.
@@ -322,7 +327,7 @@ export class TransformersMusicUnderstandingProvider implements MusicUnderstandin
     }));
     regScores.sort((a, b) => b.score - a.score);
     const regulationMode: MoodRegulationMode =
-      parsed.regulationModeHint ?? regScores[0]?.mode ?? 'maintain';
+      parsed.regulationModeHint ?? regScores[0]?.mode ?? 'match';
 
     // Compose human-readable desired_emotions list (keywords first, then top semantic matches).
     const labelMap: Record<string, string> = {
@@ -370,6 +375,7 @@ export class TransformersMusicUnderstandingProvider implements MusicUnderstandin
     const candidate: MusicPreferences = {
       reference_song: parsed.referenceSong,
       reference_artists: parsed.referenceArtists,
+      genre_hints: parsed.genreHints,
       desired_emotions: desiredEmotionLabels,
       avoid_emotions: [...new Set(avoidEmotionLabels)],
       energy,

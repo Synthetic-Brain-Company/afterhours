@@ -264,3 +264,133 @@ test('hybrid engine outperforms genre-only baseline on emotional fit and constra
   assert.equal(hybridViolations, 0);
   assert.ok(baseViolations >= 1, 'genre baseline fails to respect sadness/tempo negative constraints');
 });
+
+// ---- Regression tests for the 4 root-caused ranking bugs ----
+
+test('regression 1: DiscoveryExperience starts with zero hidden mood tags or sadness caps', () => {
+  const studio = readFileSync(path.join(webRoot, 'components/discovery-studio.tsx'), 'utf8');
+  assert.match(studio, /moodTags:\s*\[\]/, 'initial draft must have empty moodTags');
+  assert.match(
+    studio,
+    /avoidExcessiveSadness:\s*false/,
+    'initial draft must not enable avoidExcessiveSadness by default'
+  );
+  assert.match(
+    studio,
+    /avoidHighTempoPeaks:\s*false/,
+    'initial draft must not enable avoidHighTempoPeaks by default'
+  );
+});
+
+test('regression 2: musicalVector adapts dynamically for metal/electronic vs folk/ambient', () => {
+  const metalPrefs = vectorsMod.buildPreferenceVectors({
+    moodTags: [],
+    regulationMode: 'match',
+    constraints: { avoidExcessiveSadness: false, avoidHighTempoPeaks: false, instrumentalFriendly: false },
+    profile: {
+      reference_track: null,
+      reference_artists: [],
+      genre_hints: ['metal', 'rock'],
+      desired_emotions: { power: 0.92, tension: 0.85, arousal: 0.9, valence: 0.4, sadness: 0.2 },
+      musical_preferences: { fast_tempo: 0.9, intense: 0.95, acoustic: 0.06, energy: 0.92 },
+      constraints: {
+        avoid_excessive_sadness: false,
+        avoid_high_tempo_peaks: false,
+        avoid_aggressive_vocals: false,
+        instrumental_friendly: false,
+      },
+      mood_regulation_mode: 'match',
+      summary: 'fast intense metal workout',
+    },
+  });
+
+  const ambientPrefs = vectorsMod.buildPreferenceVectors({
+    moodTags: [],
+    regulationMode: 'match',
+    constraints: { avoidExcessiveSadness: false, avoidHighTempoPeaks: false, instrumentalFriendly: false },
+    profile: {
+      reference_track: null,
+      reference_artists: [],
+      genre_hints: ['ambient'],
+      desired_emotions: { peacefulness: 0.95, transcendence: 0.82, arousal: 0.14, valence: 0.56 },
+      musical_preferences: { instrumental: 0.92, slow_tempo: 0.88, energy: 0.14 },
+      constraints: {
+        avoid_excessive_sadness: false,
+        avoid_high_tempo_peaks: false,
+        avoid_aggressive_vocals: false,
+        instrumental_friendly: true,
+      },
+      mood_regulation_mode: 'match',
+      summary: 'peaceful ambient music',
+    },
+  });
+
+  // Musical vector indices: [0:tempo, 1:energy, 2:acoustic, 3:instr, ..., 10:mellow, ..., 13:intense]
+  assert.ok(metalPrefs.musicalVector[1] > 0.8, 'metal energy must be high');
+  assert.ok(metalPrefs.musicalVector[2] < 0.2, 'metal acousticness must be low');
+  assert.ok(metalPrefs.musicalVector[13] > 0.8, 'metal intensity must be high');
+  assert.ok(ambientPrefs.musicalVector[1] < 0.3, 'ambient energy must be low');
+  assert.ok(ambientPrefs.musicalVector[3] > 0.75, 'ambient instrumentalness must be high');
+  assert.ok(ambientPrefs.musicalVector[10] > 0.75, 'ambient mellow must be high');
+});
+
+test('regression 3: retrieve.ts fetches resolved reference track directly by ID, not pgvector top-100', () => {
+  const retrieveSrc = readFileSync(path.join(webRoot, 'lib/recommendation/retrieve.ts'), 'utf8');
+  assert.match(retrieveSrc, /export async function fetchTrackByIdFromNeon/);
+  assert.match(retrieveSrc, /WHERE t\.id = \$1::uuid/);
+  assert.equal(
+    retrieveSrc.includes('emotionVector: new Array(11).fill(0.5)'),
+    false,
+    'findReferenceTrackInNeon must not depend on a [0.5,...] pgvector top-100 scan'
+  );
+});
+
+test('regression 4: weighted calibrated ranker separates opposite moods without acoustic dev-seed bias', () => {
+  const metalTrack = makeTrack({
+    id: 'm1',
+    title: 'Iron Riff',
+    artistId: 'am',
+    artist: 'Metal Band',
+    valence: 0.42,
+    arousal: 0.9,
+    sadness: 0.2,
+    nostalgia: 0.1,
+    tenderness: 0.05,
+    peacefulness: 0.05,
+    power: 0.95,
+    tension: 0.85,
+    tempoBpm: 162,
+    energy: 0.92,
+    acousticness: 0.04,
+    musicIntense: 0.95,
+    vocalIntimacy: 0.15,
+    tags: [{ tag: 'rock', category: 'genre', weight: 0.9 }],
+  });
+  metalTrack.musicalVector[10] = 0.08;
+  metalTrack.musicalVector[13] = 0.95;
+
+  const pool = [...CATALOGUE, metalTrack];
+  const metalPrefs = vectorsMod.buildPreferenceVectors({
+    moodTags: [],
+    regulationMode: 'match',
+    constraints: { avoidExcessiveSadness: false, avoidHighTempoPeaks: false, instrumentalFriendly: false },
+    profile: {
+      reference_track: null,
+      reference_artists: [],
+      genre_hints: ['metal', 'rock'],
+      desired_emotions: { power: 0.95, tension: 0.85, arousal: 0.9, valence: 0.4 },
+      musical_preferences: { fast_tempo: 0.9, intense: 0.95, acoustic: 0.05, energy: 0.92 },
+      constraints: {
+        avoid_excessive_sadness: false,
+        avoid_high_tempo_peaks: false,
+        avoid_aggressive_vocals: false,
+        instrumental_friendly: false,
+      },
+      mood_regulation_mode: 'match',
+      summary: 'fast intense metal',
+    },
+  });
+  const rankedMetal = rankMod.rankCandidates({ candidates: pool, preferences: metalPrefs });
+  assert.equal(rankedMetal[0].track.id, 'm1', 'metal track must rank #1 for metal query');
+  assert.ok(rankedMetal[0].score - rankedMetal[rankedMetal.length - 1].score > 0.35);
+});

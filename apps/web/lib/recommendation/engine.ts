@@ -7,7 +7,7 @@ import { findReferenceTrackInNeon, retrieveCandidatesFromNeon } from './retrieve
 import { sequencePlaylist, type SequenceMetrics } from './sequence';
 import { buildPreferenceVectors } from './vectors';
 
-export const ALGORITHM_VERSION = 'hybrid-v1';
+export const ALGORITHM_VERSION = 'hybrid-v2-calibrated';
 
 export interface RecommendedTrackDTO {
   id: string;
@@ -29,6 +29,7 @@ export interface RecommendedTrackDTO {
   breakdown: {
     emotional: number;
     musical: number;
+    genre: number | null;
     lyrical: number | null;
     discovery: number;
   };
@@ -48,6 +49,7 @@ export interface EngineRecommendationOutput {
   targetEmotions: Array<{ label: string; key: string; value: number }>;
   constraintsActive: string[];
   candidateCount: number;
+  filteredCount: number;
   metrics: SequenceMetrics;
   tracks: RecommendedTrackDTO[];
 }
@@ -76,10 +78,12 @@ export async function runHybridRecommendationEngine(opts: {
   const refTitleNorm = opts.profile?.reference_track?.title
     ? parseTrackTitle(opts.profile.reference_track.title).normalized
     : null;
+  const refArtistHint = opts.profile?.reference_track?.artist ?? null;
 
   const refTrack = await findReferenceTrackInNeon({
     databaseUrl: opts.databaseUrl,
     normalizedTitle: refTitleNorm,
+    artistHint: refArtistHint,
     promptText: opts.prompt,
   });
 
@@ -97,8 +101,13 @@ export async function runHybridRecommendationEngine(opts: {
     musicalVector: preferences.musicalVector,
     maxSadness: preferences.constraints.maxSadness,
     maxTempoBpm: preferences.constraints.maxTempoBpm,
-    limit: 50,
+    limit: 120,
   });
+
+  // Always include the resolved reference track in ranking even if filters/distance exclude it.
+  if (refTrack && !candidates.some((c) => c.id === refTrack.id)) {
+    candidates.unshift(refTrack);
+  }
 
   const ranked = rankCandidates({
     candidates,
@@ -172,6 +181,7 @@ export async function runHybridRecommendationEngine(opts: {
     breakdown: {
       emotional: item.breakdown.emotional,
       musical: item.breakdown.musical,
+      genre: item.breakdown.genre,
       lyrical: item.breakdown.lyrical,
       discovery: item.breakdown.discovery,
     },
@@ -193,6 +203,7 @@ export async function runHybridRecommendationEngine(opts: {
     targetEmotions,
     constraintsActive,
     candidateCount: candidates.length,
+    filteredCount: ranked.length,
     metrics,
     tracks,
   };

@@ -31,8 +31,13 @@ export const MusicalPreferencesSchema = z.object({
   dreamy: UnitScore.optional(),
   instrumental: UnitScore.optional(),
   slow_tempo: UnitScore.optional(),
+  fast_tempo: UnitScore.optional(),
   warm_timbre: UnitScore.optional(),
   sparse_arrangement: UnitScore.optional(),
+  electronic: UnitScore.optional(),
+  intense: UnitScore.optional(),
+  danceable: UnitScore.optional(),
+  energy: UnitScore.optional(),
 });
 
 export const NegativeConstraintsSchema = z.object({
@@ -45,6 +50,7 @@ export const NegativeConstraintsSchema = z.object({
 export const PreferenceProfileSchema = z.object({
   reference_track: ReferenceTrackSchema.nullable().default(null),
   reference_artists: z.array(z.string().trim().min(1).max(120)).max(5).default([]),
+  genre_hints: z.array(z.string().trim().min(1).max(40)).max(6).default([]),
   desired_emotions: DesiredEmotionsSchema,
   musical_preferences: MusicalPreferencesSchema.default({}),
   constraints: NegativeConstraintsSchema.default({
@@ -53,7 +59,7 @@ export const PreferenceProfileSchema = z.object({
     avoid_aggressive_vocals: false,
     instrumental_friendly: false,
   }),
-  mood_regulation_mode: z.enum(MOOD_REGULATION_MODES).default('maintain'),
+  mood_regulation_mode: z.enum(MOOD_REGULATION_MODES).default('match'),
   summary: z.string().trim().max(220).default(''),
 });
 
