@@ -11,6 +11,9 @@
   --muted: #8c938a;
   --line: rgba(238, 240, 236, 0.10);
   --line-strong: rgba(238, 240, 236, 0.20);
+  --console-line: rgba(238, 240, 236, 0.085);
+  --console-panel: #0f110f;
+  --console-panel-elevated: #141714;
   --accent: #7fb896;
   --accent-hover: #96c9ab;
   --accent-ink: #0b140f;
@@ -403,4 +406,54 @@ main {
   .ah-pill {
     transition: none !important;
   }
+}
+
+/* Enterprise Research & AI Observability Console utilities */
+.ah-console-panel {
+  border-radius: 12px;
+  border: 1px solid var(--console-line);
+  background: var(--console-panel);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.ah-console-input,
+.ah-console-select {
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(238, 240, 236, 0.12);
+  background: #121512;
+  color: var(--ink);
+  font-size: 12.5px;
+  padding: 0 10px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.ah-console-input:hover,
+.ah-console-select:hover {
+  border-color: rgba(238, 240, 236, 0.22);
+}
+
+.ah-console-input:focus,
+.ah-console-select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.ah-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ah-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(238, 240, 236, 0.1);
+  background: rgba(238, 240, 236, 0.03);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
 }

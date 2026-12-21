@@ -3,13 +3,28 @@ import { redirect } from 'next/navigation';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { AdminDashboardClient } from '@/components/admin/admin-dashboard-client';
+import type { AdminTabId } from '@/components/admin/admin-shell';
 import { recordAdminAuditLog, requireAdminUser } from '@/lib/auth/admin';
 import { getAdminOverview, listAdminRuns, resolveDateWindow } from '@/lib/telemetry/queries';
 import { getRetentionConfig } from '@/lib/telemetry/runs';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminPage() {
+const VALID_TABS = new Set<AdminTabId>([
+  'overview',
+  'runs',
+  'models',
+  'algorithms',
+  'feedback',
+  'tracks',
+  'export',
+]);
+
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const authRes = await requireAdminUser();
   if (!authRes.ok) {
     if (authRes.reason === 'unauthenticated') {
@@ -38,6 +53,10 @@ export default async function AdminPage() {
     );
   }
 
+  const sp = await searchParams;
+  const initialTab: AdminTabId =
+    sp?.tab && VALID_TABS.has(sp.tab as AdminTabId) ? (sp.tab as AdminTabId) : 'overview';
+
   const window = resolveDateWindow({ days: 30 });
   const [overview, runs] = await Promise.all([
     getAdminOverview(window),
@@ -51,19 +70,12 @@ export default async function AdminPage() {
   });
 
   return (
-    <>
-      <SiteHeader />
-      <main className="py-10 sm:py-14">
-        <div className="ah-wrap">
-          <AdminDashboardClient
-            adminEmail={authRes.user.email}
-            initialOverview={overview}
-            initialRuns={runs}
-            retentionConfig={getRetentionConfig()}
-          />
-        </div>
-      </main>
-      <SiteFooter />
-    </>
+    <AdminDashboardClient
+      adminEmail={authRes.user.email}
+      initialOverview={overview}
+      initialRuns={runs}
+      retentionConfig={getRetentionConfig()}
+      initialTab={initialTab}
+    />
   );
 }
