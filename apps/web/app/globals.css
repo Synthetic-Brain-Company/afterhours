@@ -336,6 +336,21 @@ main {
   transform: translateX(14px) rotate(18deg);
 }
 
+/* Account vinyl pressing sleeve + sliding LP disc */
+.ah-account-disc {
+  transform: translateX(22px) rotate(6deg);
+  transition: transform 420ms var(--ease-vinyl);
+}
+
+.ah-account-sleeve:hover .ah-account-disc,
+.ah-account-sleeve:focus-within .ah-account-disc {
+  transform: translateX(40px) rotate(28deg);
+}
+
+.ah-account-sleeve[data-remixing="true"] .ah-account-disc {
+  transform: translateX(48px) rotate(62deg);
+}
+
 /* Stat pill badges on results rows */
 .ah-meta-pill {
   display: inline-flex;
@@ -386,6 +401,7 @@ main {
   }
   .ah-tonearm,
   .ah-sleeve-disc,
+  .ah-account-disc,
   .ah-btn-primary,
   .ah-btn-secondary,
   .ah-pill {
