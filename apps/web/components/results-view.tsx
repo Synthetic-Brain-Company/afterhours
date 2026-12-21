@@ -435,6 +435,8 @@ export function ResultsView() {
                     ? `${liveRec.referenceTrack.artist} · Acoustic anchor via MusicBrainz`
                     : liveRec.referenceSource === 'musicbrainz'
                     ? `${liveRec.referenceTrack.artist} · Resolved via MusicBrainz`
+                    : liveRec.referenceSource === 'layer_a_global'
+                    ? `${liveRec.referenceTrack.artist} · Matched in global index`
                     : liveRec.referenceTrack.artist
                   : liveRec
                   ? 'Matched from the archive'

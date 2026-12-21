@@ -4,7 +4,11 @@ import { parseTrackTitle } from '@/lib/music/normalize';
 import { diversifyCandidates } from './diversity';
 import { resolveExternalReferenceTrack } from './external-ref';
 import { rankCandidates } from './rank';
-import { findReferenceTrackInNeon, retrieveCandidatesFromNeon } from './retrieve';
+import {
+  findReferenceTrackInLayerA,
+  findReferenceTrackInNeon,
+  retrieveCandidatesFromNeon,
+} from './retrieve';
 import { sequencePlaylist, type SequenceMetrics } from './sequence';
 import { buildPreferenceVectors } from './vectors';
 
@@ -45,7 +49,7 @@ export interface EngineRecommendationOutput {
   source: 'neon_pgvector';
   algorithmVersion: string;
   referenceResolved: boolean;
-  referenceSource: 'catalogue' | 'musicbrainz_acousticbrainz' | 'musicbrainz' | null;
+  referenceSource: 'catalogue' | 'layer_a_global' | 'musicbrainz_acousticbrainz' | 'musicbrainz' | null;
   referenceTrack: { title: string; artist: string } | null;
   regulationMode: MoodRegulationMode;
   targetEmotions: Array<{ label: string; key: string; value: number }>;
@@ -90,6 +94,17 @@ export async function runHybridRecommendationEngine(opts: {
   });
 
   let referenceSource: EngineRecommendationOutput['referenceSource'] = refTrack ? 'catalogue' : null;
+  if (!refTrack && refTitleNorm) {
+    const layerARef = await findReferenceTrackInLayerA({
+      databaseUrl: opts.databaseUrl,
+      normalizedTitle: refTitleNorm,
+      artistHint: refArtistHint,
+    });
+    if (layerARef) {
+      refTrack = layerARef;
+      referenceSource = layerARef.source === 'layer_a_global' ? 'layer_a_global' : 'catalogue';
+    }
+  }
   if (!refTrack && opts.profile?.reference_track?.title) {
     const extRef = await resolveExternalReferenceTrack({
       title: opts.profile.reference_track.title,
@@ -119,6 +134,11 @@ export async function runHybridRecommendationEngine(opts: {
     databaseUrl: opts.databaseUrl,
     emotionVector: preferences.emotionVector,
     musicalVector: preferences.musicalVector,
+    genrePreferences: preferences.genrePreferences,
+    languagePreferences: preferences.languagePreferences,
+    countryPreferences: preferences.countryPreferences,
+    eraDecade: preferences.eraDecade,
+    referenceMbid: refTrack?.musicbrainzRecordingId ?? null,
     maxSadness: preferences.constraints.maxSadness,
     maxTempoBpm: preferences.constraints.maxTempoBpm,
     limit: 120,

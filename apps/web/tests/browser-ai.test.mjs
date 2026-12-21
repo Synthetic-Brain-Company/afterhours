@@ -350,3 +350,22 @@ test('explainTrackMatchInBrowser produces jargon-free plain writeup using browse
   assert.ok(fallbackRes.text.includes('Holocene'));
   assert.equal(/\b(valence|arousal|gems)\b/i.test(fallbackRes.text), false);
 });
+
+test('multi-clause reference and cultural/era facets extract cleanly for unusual prompts', async () => {
+  const rules = new rulesMod.RuleBasedMusicUnderstandingProvider();
+  const shoe = await rules.analyse('Dreamy shoegaze with walls of reverb, like Loveless by My Bloody Valentine');
+  assert.equal(shoe.reference_song?.title, 'Loveless');
+  assert.equal(shoe.reference_song?.artist, 'My Bloody Valentine');
+  assert.ok(shoe.genre_hints.includes('shoegaze'));
+
+  const cityPop = await rules.analyse('1970s Japanese city pop for a neon night drive');
+  assert.equal(cityPop.era_decade, 1970);
+  assert.deepEqual(cityPop.language_hints, ['ja']);
+  assert.deepEqual(cityPop.country_hints, ['JP']);
+  assert.ok(cityPop.genre_hints.includes('city pop'));
+
+  const yeye = await rules.analyse('Playful sunny French ye-ye pop from the 1960s');
+  assert.equal(yeye.era_decade, 1960);
+  assert.deepEqual(yeye.language_hints, ['fr']);
+  assert.deepEqual(yeye.country_hints, ['FR']);
+});

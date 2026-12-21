@@ -518,3 +518,66 @@ test('resolveExternalReferenceTrack falls back cleanly when AcousticBrainz has n
   assert.ok(resolved.energy > 0.7);
   assert.ok(resolved.acousticness < 0.2);
 });
+
+test('regression 5: retrieve.ts rejects wrong-artist covers and raw prompt substring hijacks', () => {
+  const retrieveSrc = readFileSync(path.join(webRoot, 'lib/recommendation/retrieve.ts'), 'utf8');
+  assert.equal(
+    retrieveSrc.includes('lower.includes(r.normalized_title)'),
+    false,
+    'findReferenceTrackInNeon must not hijack unrelated words like "nothing" or "dream"'
+  );
+  assert.match(retrieveSrc, /isArtistMatch/);
+  assert.match(retrieveSrc, /findReferenceTrackInLayerA/);
+});
+
+test('rankCandidates prioritizes matching language, country, and release decade when expressed', () => {
+  const jpTrack = makeTrack({
+    id: 'jp1',
+    title: 'Plastic City',
+    artistId: 'ajp',
+    artist: 'City Pop Artist',
+    tags: [{ tag: 'city pop', category: 'genre', weight: 0.9 }],
+  });
+  jpTrack.language = 'ja';
+  jpTrack.artistCountry = 'JP';
+  jpTrack.releaseYear = 1979;
+
+  const usTrack = makeTrack({
+    id: 'us1',
+    title: 'Generic Folk',
+    artistId: 'aus',
+    artist: 'US Artist',
+    tags: [{ tag: 'folk', category: 'genre', weight: 0.9 }],
+  });
+  usTrack.language = 'en';
+  usTrack.artistCountry = 'US';
+  usTrack.releaseYear = 2018;
+
+  const prefs = vectorsMod.buildPreferenceVectors({
+    moodTags: [],
+    regulationMode: 'match',
+    constraints: { avoidExcessiveSadness: false, avoidHighTempoPeaks: false, instrumentalFriendly: false },
+    profile: {
+      reference_track: null,
+      reference_artists: [],
+      genre_hints: ['city pop'],
+      language_hints: ['ja'],
+      country_hints: ['JP'],
+      era_decade: 1970,
+      desired_emotions: { joyful_activation: 0.72, valence: 0.68, arousal: 0.62 },
+      musical_preferences: {},
+      constraints: {
+        avoid_excessive_sadness: false,
+        avoid_high_tempo_peaks: false,
+        avoid_aggressive_vocals: false,
+        instrumental_friendly: false,
+      },
+      mood_regulation_mode: 'match',
+      summary: '1970s Japanese city pop',
+    },
+  });
+
+  const ranked = rankMod.rankCandidates({ candidates: [usTrack, jpTrack], preferences: prefs });
+  assert.equal(ranked[0].track.id, 'jp1');
+  assert.ok(ranked[0].score > ranked[1].score + 0.15);
+});

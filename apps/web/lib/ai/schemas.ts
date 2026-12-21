@@ -51,6 +51,9 @@ export const PreferenceProfileSchema = z.object({
   reference_track: ReferenceTrackSchema.nullable().default(null),
   reference_artists: z.array(z.string().trim().min(1).max(120)).max(5).default([]),
   genre_hints: z.array(z.string().trim().min(1).max(40)).max(6).default([]),
+  language_hints: z.array(z.string().trim().min(2).max(12)).max(4).default([]),
+  country_hints: z.array(z.string().trim().min(2).max(4)).max(4).default([]),
+  era_decade: z.number().int().min(1920).max(2030).nullable().default(null),
   desired_emotions: DesiredEmotionsSchema,
   musical_preferences: MusicalPreferencesSchema.default({}),
   constraints: NegativeConstraintsSchema.default({

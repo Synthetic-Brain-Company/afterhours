@@ -216,3 +216,59 @@ export const connectedMusicAccounts = pgTable(
     index('idx_connected_music_user_id').on(table.userId),
   ]
 );
+
+/**
+ * Layer A: Global CC0 Music Metadata & Tag Index (MusicBrainz + ListenBrainz).
+ */
+export const globalRecordings = pgTable(
+  'global_recordings',
+  {
+    mbid: uuid('mbid').primaryKey(),
+    title: text('title').notNull(),
+    normalizedTitle: text('normalized_title').notNull(),
+    artistMbid: uuid('artist_mbid'),
+    artistName: text('artist_name').notNull(),
+    normalizedArtist: text('normalized_artist').notNull(),
+    artistCountry: text('artist_country'),
+    language: text('language'),
+    releaseYear: smallint('release_year'),
+    durationMs: integer('duration_ms'),
+    isrc: text('isrc'),
+    tags: text('tags').array().notNull().default([]),
+    listenbrainzListens: integer('listenbrainz_listens').default(0).notNull(),
+    layerBTrackId: uuid('layer_b_track_id').references(() => tracks.id, { onDelete: 'set null' }),
+    dataLicense: text('data_license').default('cc0-musicbrainz-listenbrainz').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_global_rec_title_artist').on(table.normalizedTitle, table.normalizedArtist),
+    index('idx_global_rec_country').on(table.artistCountry),
+    index('idx_global_rec_language').on(table.language),
+    index('idx_global_rec_year').on(table.releaseYear),
+  ]
+);
+
+export const globalSimilarRecordings = pgTable(
+  'global_similar_recordings',
+  {
+    sourceMbid: uuid('source_mbid')
+      .notNull()
+      .references(() => globalRecordings.mbid, { onDelete: 'cascade' }),
+    targetMbid: uuid('target_mbid')
+      .notNull()
+      .references(() => globalRecordings.mbid, { onDelete: 'cascade' }),
+    similarity: real('similarity').notNull(),
+    source: text('source').default('listenbrainz_cf').notNull(),
+  },
+  (table) => [index('idx_global_similar_source').on(table.sourceMbid, table.similarity)]
+);
+
+export const enrichmentQueue = pgTable('enrichment_queue', {
+  mbid: uuid('mbid')
+    .primaryKey()
+    .references(() => globalRecordings.mbid, { onDelete: 'cascade' }),
+  priority: integer('priority').default(1).notNull(),
+  status: text('status').default('pending').notNull(),
+  lastAttemptAt: timestamp('last_attempt_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});

@@ -1,5 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 import { GEMS_DIMENSIONS } from '@afterhours/shared';
+import { normalizeText, tokenSimilarity } from '@/lib/music/normalize';
+import { buildExternalMetadataCandidateTrack } from './external-ref';
 import type { CandidateTrack } from './vectors';
 
 function parsePgVector(raw: unknown): number[] {
@@ -27,6 +29,9 @@ const TRACK_SELECT_COLUMNS = `
   t.release_year,
   t.duration_ms,
   t.isrc,
+  t.musicbrainz_recording_id,
+  t.language,
+  a.country AS artist_country,
   t.spotify_track_id,
   t.spotify_url,
   t.data_license,
@@ -86,6 +91,9 @@ function mapTrackRow(
     releaseYear: r.release_year !== null ? Number(r.release_year) : null,
     durationMs: r.duration_ms !== null ? Number(r.duration_ms) : null,
     isrc: r.isrc ? String(r.isrc) : null,
+    musicbrainzRecordingId: r.musicbrainz_recording_id ? String(r.musicbrainz_recording_id) : null,
+    language: r.language ? String(r.language) : null,
+    artistCountry: r.artist_country ? String(r.artist_country) : null,
     spotifyTrackId: r.spotify_track_id ? String(r.spotify_track_id) : null,
     spotifyUrl: r.spotify_url ? String(r.spotify_url) : null,
     dataLicense: String(r.data_license ?? 'unknown'),
@@ -145,6 +153,11 @@ export async function retrieveCandidatesFromNeon(opts: {
   databaseUrl: string;
   emotionVector: number[];
   musicalVector: number[];
+  genrePreferences?: string[];
+  languagePreferences?: string[];
+  countryPreferences?: string[];
+  eraDecade?: number | null;
+  referenceMbid?: string | null;
   limit?: number;
   maxSadness?: number | null;
   maxTempoBpm?: number | null;
@@ -154,46 +167,172 @@ export async function retrieveCandidatesFromNeon(opts: {
   const emoLit = toVectorLiteral(opts.emotionVector);
   const musLit = toVectorLiteral(opts.musicalVector);
 
-  const conditions: string[] = [
+  const baseConds: string[] = [
     't.is_catalogue_active = true',
     'sf.emotion_vector IS NOT NULL',
     'sf.musical_vector IS NOT NULL',
   ];
-  const params: unknown[] = [emoLit, musLit];
+  const baseParams: unknown[] = [emoLit, musLit];
 
   if (typeof opts.maxSadness === 'number') {
-    params.push(opts.maxSadness);
-    conditions.push(`sf.gems_sadness <= $${params.length}`);
+    baseParams.push(opts.maxSadness);
+    baseConds.push(`sf.gems_sadness <= $${baseParams.length}`);
   }
   if (typeof opts.maxTempoBpm === 'number') {
-    params.push(opts.maxTempoBpm);
-    conditions.push(`sf.tempo_bpm <= $${params.length}`);
+    baseParams.push(opts.maxTempoBpm);
+    baseConds.push(`sf.tempo_bpm <= $${baseParams.length}`);
   }
-  params.push(limit);
 
-  // Use Euclidean L2 distance (<->) for initial retrieval before weighted calibrated re-ranking.
-  const query = `
+  // Channel 1: HNSW L2 Vector KNN across emotional & musical embeddings.
+  const vecParams = [...baseParams, limit];
+  const vecQuery = `
     SELECT ${TRACK_SELECT_COLUMNS}
     FROM song_features sf
     JOIN tracks t ON t.id = sf.track_id
     JOIN artists a ON a.id = t.artist_id
     LEFT JOIN albums al ON al.id = t.album_id
-    WHERE ${conditions.join(' AND ')}
+    WHERE ${baseConds.join(' AND ')}
     ORDER BY (
       0.52 * (sf.emotion_vector <-> $1::vector)
       + 0.48 * (sf.musical_vector <-> $2::vector)
     ) ASC
-    LIMIT $${params.length}
+    LIMIT $${vecParams.length}
   `;
 
-  const rows = (await sql.query(query, params)) as Array<Record<string, unknown>>;
-  if (rows.length === 0) return [];
+  const queries: Array<Promise<Array<Record<string, unknown>>>> = [
+    sql.query(vecQuery, vecParams) as Promise<Array<Record<string, unknown>>>,
+  ];
+
+  // Channel 2: Metadata / Genre / Language / Country / Era Facet Retrieval.
+  const genres = (opts.genrePreferences ?? []).map((g) => g.toLowerCase()).filter(Boolean);
+  const langs = (opts.languagePreferences ?? []).map((l) => l.toLowerCase()).filter(Boolean);
+  const countries = (opts.countryPreferences ?? []).map((c) => c.toUpperCase()).filter(Boolean);
+  const hasFacets =
+    genres.length > 0 || langs.length > 0 || countries.length > 0 || typeof opts.eraDecade === 'number';
+
+  if (hasFacets) {
+    const facetParams = [...baseParams];
+    const facetOrs: string[] = [];
+    if (genres.length > 0) {
+      facetParams.push(genres);
+      facetOrs.push(
+        `EXISTS (SELECT 1 FROM song_tags st WHERE st.track_id = t.id AND LOWER(st.tag) = ANY($${facetParams.length}::text[]))`
+      );
+    }
+    if (langs.length > 0) {
+      facetParams.push(langs);
+      facetOrs.push(`LOWER(t.language) = ANY($${facetParams.length}::text[])`);
+    }
+    if (countries.length > 0) {
+      facetParams.push(countries);
+      facetOrs.push(`UPPER(a.country) = ANY($${facetParams.length}::text[])`);
+    }
+    if (typeof opts.eraDecade === 'number') {
+      facetParams.push(opts.eraDecade - 2, opts.eraDecade + 11);
+      facetOrs.push(`t.release_year BETWEEN $${facetParams.length - 1} AND $${facetParams.length}`);
+    }
+    facetParams.push(90);
+    const facetQuery = `
+      SELECT ${TRACK_SELECT_COLUMNS}
+      FROM song_features sf
+      JOIN tracks t ON t.id = sf.track_id
+      JOIN artists a ON a.id = t.artist_id
+      LEFT JOIN albums al ON al.id = t.album_id
+      WHERE ${baseConds.join(' AND ')}
+        AND (${facetOrs.join(' OR ')})
+      ORDER BY (
+        0.52 * (sf.emotion_vector <-> $1::vector)
+        + 0.48 * (sf.musical_vector <-> $2::vector)
+      ) ASC
+      LIMIT $${facetParams.length}
+    `;
+    queries.push(sql.query(facetQuery, facetParams) as Promise<Array<Record<string, unknown>>>);
+  }
+
+  // Channel 3: Layer A ListenBrainz similarity graph -> Layer B tracks.
+  if (opts.referenceMbid) {
+    const cfParams = [...baseParams, opts.referenceMbid];
+    const cfQuery = `
+      SELECT ${TRACK_SELECT_COLUMNS}
+      FROM global_similar_recordings gsr
+      JOIN global_recordings gr ON gr.mbid = gsr.target_mbid
+      JOIN tracks t ON t.id = gr.layer_b_track_id
+      JOIN song_features sf ON sf.track_id = t.id
+      JOIN artists a ON a.id = t.artist_id
+      LEFT JOIN albums al ON al.id = t.album_id
+      WHERE gsr.source_mbid = $${cfParams.length}::uuid
+        AND ${baseConds.join(' AND ')}
+      ORDER BY gsr.similarity DESC
+      LIMIT 40
+    `;
+    queries.push(
+      (sql.query(cfQuery, cfParams) as Promise<Array<Record<string, unknown>>>).catch(() => [])
+    );
+  }
+
+  const results = await Promise.all(queries);
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const list of results) {
+    for (const row of list) {
+      const id = String(row.id);
+      if (!byId.has(id)) byId.set(id, row);
+    }
+  }
+
+  // Non-blocking background queue: record popular un-enriched Layer A matches for future expansion (zero PII).
+  if (hasFacets) {
+    void queueMissingLayerAGaps(sql, { genres, langs, countries, eraDecade: opts.eraDecade ?? null }).catch(
+      () => undefined
+    );
+  }
+
+  const mergedRows = [...byId.values()];
+  if (mergedRows.length === 0) return [];
 
   const tagsByTrack = await fetchTagsForTracks(
     sql,
-    rows.map((r) => String(r.id))
+    mergedRows.map((r) => String(r.id))
   );
-  return rows.map((r) => mapTrackRow(r, tagsByTrack));
+  return mergedRows.map((r) => mapTrackRow(r, tagsByTrack));
+}
+
+async function queueMissingLayerAGaps(
+  sql: ReturnType<typeof neon<false, false>>,
+  opts: { genres: string[]; langs: string[]; countries: string[]; eraDecade: number | null }
+): Promise<void> {
+  const conds = ['gr.layer_b_track_id IS NULL'];
+  const params: unknown[] = [];
+  if (opts.genres.length > 0) {
+    params.push(opts.genres);
+    conds.push(`gr.tags && $${params.length}::text[]`);
+  }
+  if (opts.langs.length > 0) {
+    params.push(opts.langs);
+    conds.push(`LOWER(gr.language) = ANY($${params.length}::text[])`);
+  }
+  if (opts.countries.length > 0) {
+    params.push(opts.countries);
+    conds.push(`UPPER(gr.artist_country) = ANY($${params.length}::text[])`);
+  }
+  if (typeof opts.eraDecade === 'number') {
+    params.push(opts.eraDecade - 2, opts.eraDecade + 11);
+    conds.push(`gr.release_year BETWEEN $${params.length - 1} AND $${params.length}`);
+  }
+  if (params.length === 0) return;
+
+  await sql.query(
+    `
+    INSERT INTO enrichment_queue (mbid, priority, status)
+    SELECT gr.mbid, 1, 'pending'
+    FROM global_recordings gr
+    WHERE ${conds.join(' AND ')}
+    ORDER BY gr.listenbrainz_listens DESC
+    LIMIT 12
+    ON CONFLICT (mbid) DO UPDATE
+      SET priority = enrichment_queue.priority + 1
+    `,
+    params
+  );
 }
 
 /**
@@ -223,54 +362,130 @@ export async function fetchTrackByIdFromNeon(opts: {
   return mapTrackRow(rows[0], tagsByTrack);
 }
 
+function isArtistMatch(hint: string, candidateArtist: string): boolean {
+  const h = normalizeText(hint);
+  const c = normalizeText(candidateArtist);
+  if (!h || !c) return false;
+  if (h === c) return true;
+  if (h.length >= 3 && (c.includes(h) || h.includes(c))) return true;
+  return tokenSimilarity(h, c) >= 0.55;
+}
+
 export async function findReferenceTrackInNeon(opts: {
   databaseUrl: string;
   normalizedTitle?: string | null;
   artistHint?: string | null;
   promptText?: string;
 }): Promise<CandidateTrack | null> {
-  const sql = neon(opts.databaseUrl);
-  let targetTitle = opts.normalizedTitle?.trim().toLowerCase() || '';
-
-  if (!targetTitle && opts.promptText) {
-    const lower = opts.promptText.toLowerCase();
-    const rows = (await sql.query(
-      `SELECT normalized_title FROM tracks WHERE is_catalogue_active = true`
-    )) as Array<{ normalized_title: string }>;
-    const matched = rows.find((r) => r.normalized_title.length >= 3 && lower.includes(r.normalized_title));
-    if (matched) targetTitle = matched.normalized_title;
-  }
-
+  const targetTitle = opts.normalizedTitle?.trim().toLowerCase() || '';
   if (!targetTitle) return null;
 
-  let refRows: Array<{ id: string }>;
-  if (opts.artistHint?.trim()) {
-    refRows = (await sql.query(
-      `
-      SELECT t.id
-      FROM tracks t
-      JOIN artists a ON a.id = t.artist_id
-      WHERE t.normalized_title = $1
-        AND t.is_catalogue_active = true
-      ORDER BY (CASE WHEN LOWER(a.name) LIKE '%' || LOWER($2) || '%' THEN 0 ELSE 1 END) ASC
-      LIMIT 1
-      `,
-      [targetTitle, opts.artistHint.trim()]
-    )) as Array<{ id: string }>;
-  } else {
-    refRows = (await sql.query(
-      `SELECT t.id FROM tracks t WHERE t.normalized_title = $1 AND t.is_catalogue_active = true LIMIT 1`,
-      [targetTitle]
-    )) as Array<{ id: string }>;
-  }
+  const sql = neon(opts.databaseUrl);
+  const candidates = (await sql.query(
+    `
+    SELECT t.id, a.name AS artist_name, t.version_tag
+    FROM tracks t
+    JOIN artists a ON a.id = t.artist_id
+    WHERE t.normalized_title = $1
+      AND t.is_catalogue_active = true
+    LIMIT 10
+    `,
+    [targetTitle]
+  )) as Array<{ id: string; artist_name: string; version_tag: string }>;
 
-  if (refRows.length === 0) return null;
+  if (candidates.length === 0) return null;
+
+  let chosenId: string | null = null;
+  if (opts.artistHint?.trim()) {
+    const matched = candidates
+      .filter((c) => isArtistMatch(opts.artistHint!, String(c.artist_name)))
+      .sort(
+        (a, b) =>
+          tokenSimilarity(opts.artistHint!, String(b.artist_name)) -
+          tokenSimilarity(opts.artistHint!, String(a.artist_name))
+      );
+    // Reject wrong-artist covers instead of silently selecting them.
+    if (matched.length === 0) return null;
+    chosenId = String(matched[0].id);
+  } else {
+    const orig = candidates.find((c) => c.version_tag === 'original') ?? candidates[0];
+    chosenId = String(orig.id);
+  }
 
   // Fetch directly by DB ID — never depends on pgvector search rank.
   return fetchTrackByIdFromNeon({
     databaseUrl: opts.databaseUrl,
-    trackId: String(refRows[0].id),
+    trackId: chosenId,
   });
+}
+
+export async function findReferenceTrackInLayerA(opts: {
+  databaseUrl: string;
+  normalizedTitle?: string | null;
+  artistHint?: string | null;
+}): Promise<CandidateTrack | null> {
+  const targetTitle = opts.normalizedTitle?.trim().toLowerCase() || '';
+  if (!targetTitle) return null;
+
+  try {
+    const sql = neon(opts.databaseUrl);
+    const rows = (await sql.query(
+      `
+      SELECT mbid, title, artist_name, artist_country, language, release_year, duration_ms, isrc, tags, layer_b_track_id
+      FROM global_recordings
+      WHERE normalized_title = $1
+      ORDER BY listenbrainz_listens DESC
+      LIMIT 10
+      `,
+      [targetTitle]
+    )) as Array<{
+      mbid: string;
+      title: string;
+      artist_name: string;
+      artist_country: string | null;
+      language: string | null;
+      release_year: number | null;
+      duration_ms: number | null;
+      isrc: string | null;
+      tags: string[] | null;
+      layer_b_track_id: string | null;
+    }>;
+
+    if (rows.length === 0) return null;
+
+    const pool = opts.artistHint?.trim()
+      ? rows.filter((r) => isArtistMatch(opts.artistHint!, String(r.artist_name)))
+      : rows;
+    if (pool.length === 0) return null;
+
+    const top = pool[0];
+    if (top.layer_b_track_id) {
+      return fetchTrackByIdFromNeon({
+        databaseUrl: opts.databaseUrl,
+        trackId: String(top.layer_b_track_id),
+      });
+    }
+
+    const anchor = buildExternalMetadataCandidateTrack({
+      source: 'musicbrainz',
+      id: String(top.mbid),
+      title: String(top.title),
+      artist: String(top.artist_name),
+      releaseYear: top.release_year ?? undefined,
+      durationMs: top.duration_ms ?? undefined,
+      isrc: top.isrc ?? undefined,
+      versionTag: 'original',
+      tags: top.tags ?? [],
+      confidence: 0.9,
+    });
+    anchor.source = 'layer_a_global';
+    anchor.musicbrainzRecordingId = String(top.mbid);
+    anchor.language = top.language ?? null;
+    anchor.artistCountry = top.artist_country ?? null;
+    return anchor;
+  } catch {
+    return null;
+  }
 }
 
 /**

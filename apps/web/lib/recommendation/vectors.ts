@@ -12,6 +12,9 @@ export interface CandidateTrack {
   releaseYear: number | null;
   durationMs: number | null;
   isrc: string | null;
+  musicbrainzRecordingId?: string | null;
+  language?: string | null;
+  artistCountry?: string | null;
   spotifyTrackId: string | null;
   spotifyUrl: string | null;
   dataLicense: string;
@@ -48,6 +51,9 @@ export interface PreferenceVectors {
   musicalVector: number[]; // 16-d
   musicalWeights: number[]; // 16-d per-axis importance weights
   genrePreferences: string[];
+  languagePreferences: string[];
+  countryPreferences: string[];
+  eraDecade: number | null;
   lyricalVector: number[] | null;
   regulationMode: MoodRegulationMode;
   constraints: {
@@ -358,12 +364,27 @@ export function buildPreferenceVectors(opts: {
     if (t.category === 'genre') genreSet.add(t.tag.toLowerCase());
   }
 
+  const languagePreferences = [
+    ...new Set((opts.profile?.language_hints ?? []).map((l) => l.toLowerCase())),
+  ];
+  const countryPreferences = [
+    ...new Set((opts.profile?.country_hints ?? []).map((c) => c.toUpperCase())),
+  ];
+  const eraDecade = opts.profile?.era_decade ?? null;
+  if (eraDecade !== null) {
+    mus[15] = clamp01((eraDecade + 5 - 1950) / 80);
+    mWeights[15] = 1.4;
+  }
+
   return {
     emotionVector,
     emotionWeights: eWeights,
     musicalVector: mus.map(clamp01),
     musicalWeights: mWeights,
     genrePreferences: [...genreSet],
+    languagePreferences,
+    countryPreferences,
+    eraDecade,
     lyricalVector: opts.referenceTrack?.lyricalVector ?? null,
     regulationMode: opts.profile?.mood_regulation_mode ?? opts.regulationMode,
     constraints: {

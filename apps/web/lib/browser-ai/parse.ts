@@ -5,6 +5,9 @@ export interface ParsedClauses {
   referenceSong: { title: string; artist: string | null } | null;
   referenceArtists: string[];
   genreHints: string[];
+  languageHints: string[];
+  countryHints: string[];
+  eraDecade: number | null;
   positiveText: string;
   negativeText: string;
   desiredEmotionLabels: string[];
@@ -83,26 +86,44 @@ const MUSICAL_TERMS: Array<{ key: string; patterns: RegExp[] }> = [
 ];
 
 const GENRE_TERM_MAP: Array<{ pattern: RegExp; genres: string[] }> = [
-  { pattern: /\b(metal|heavy metal|hard rock)\b/i, genres: ['metal', 'rock'] },
+  { pattern: /\b(metal|heavy metal|hard rock)\b/i, genres: ['metal', 'heavy metal', 'hard rock', 'rock'] },
   { pattern: /\bindie rock\b/i, genres: ['indie rock', 'rock'] },
+  { pattern: /\b(skate punk|punk)\b/i, genres: ['punk', 'rock'] },
   { pattern: /\brock\b/i, genres: ['rock'] },
-  { pattern: /\bpunk\b/i, genres: ['punk', 'rock'] },
-  { pattern: /\b(electronic|techno|house|edm|synth)\b/i, genres: ['electronic', 'dance'] },
+  { pattern: /\b(shoegaze)\b/i, genres: ['shoegaze', 'dream pop'] },
+  { pattern: /\b(acid house|techno)\b/i, genres: ['techno', 'acid house', 'electronic', 'dance'] },
+  { pattern: /\b(house)\b/i, genres: ['house', 'dance', 'electronic'] },
+  { pattern: /\bsynthpop\b/i, genres: ['synthpop', 'electronic', 'pop'] },
+  { pattern: /\b(electronic|edm|synth)\b/i, genres: ['electronic', 'dance'] },
   { pattern: /\bdance\b/i, genres: ['dance', 'electronic'] },
-  { pattern: /\btrip[- ]hop\b/i, genres: ['trip hop', 'electronic'] },
+  { pattern: /\btrip[- ]hop\b/i, genres: ['trip hop', 'downtempo', 'electronic'] },
   { pattern: /\bambient\b/i, genres: ['ambient', 'chillout', 'downtempo'] },
   { pattern: /\bdowntempo\b/i, genres: ['downtempo', 'chillout'] },
+  { pattern: /\b(lo-fi|lofi|chillhop)\b/i, genres: ['lo-fi', 'hip hop', 'chillout'] },
   { pattern: /\b(indie folk)\b/i, genres: ['indie folk', 'folk'] },
   { pattern: /\bfolk\b/i, genres: ['folk', 'indie folk', 'singer-songwriter'] },
-  { pattern: /\bdream pop\b/i, genres: ['dream pop'] },
+  { pattern: /\bdream pop\b/i, genres: ['dream pop', 'shoegaze'] },
   { pattern: /\bpiano\b/i, genres: ['piano', 'classical'] },
-  { pattern: /\b(classical|neo[- ]classical|modern classical)\b/i, genres: ['classical', 'piano'] },
+  { pattern: /\b(chamber|cello|strings|classical|neo[- ]classical|modern classical)\b/i, genres: ['classical', 'modern classical', 'piano'] },
+  { pattern: /\bcity pop\b/i, genres: ['city pop', 'pop', 'synthpop'] },
+  { pattern: /\b(y[eé][- ]y[eé])\b/i, genres: ['yé-yé', 'pop'] },
+  { pattern: /\b(qawwali|sufi)\b/i, genres: ['qawwali', 'sufi', 'folk'] },
   { pattern: /\bjazz\b/i, genres: ['jazz'] },
   { pattern: /\bbossa\b/i, genres: ['bossa nova', 'jazz'] },
-  { pattern: /\b(soul|r&b|rnb)\b/i, genres: ['r&b', 'soul'] },
-  { pattern: /\bblues\b/i, genres: ['blues'] },
-  { pattern: /\b(hip[- ]hop|rap)\b/i, genres: ['hip hop'] },
-  { pattern: /\b(romantic|love song)\b/i, genres: ['r&b', 'bossa nova', 'jazz', 'singer-songwriter'] },
+  { pattern: /\b(neo[- ]soul|soul|r&b|rnb)\b/i, genres: ['soul', 'r&b'] },
+  { pattern: /\b(delta blues|blues)\b/i, genres: ['blues', 'acoustic'] },
+  { pattern: /\b(phonk|memphis phonk|southern hip[- ]hop|hip[- ]hop|rap)\b/i, genres: ['phonk', 'hip hop'] },
+  { pattern: /\b(romantic|love song)\b/i, genres: ['r&b', 'bossa nova', 'soul', 'jazz'] },
+];
+
+const LANGUAGE_COUNTRY_MAP: Array<{ pattern: RegExp; languages?: string[]; countries?: string[] }> = [
+  { pattern: /\b(japanese|japan|tokyo|city pop|j-pop)\b/i, languages: ['ja'], countries: ['JP'] },
+  { pattern: /\b(french|france|paris|y[eé][- ]y[eé]|chanson)\b/i, languages: ['fr'], countries: ['FR'] },
+  { pattern: /\b(hindi|indian|qawwali|sufi|pakistani|pakistan|hindustani)\b/i, languages: ['hi', 'ur'], countries: ['IN', 'PK'] },
+  { pattern: /\b(brazil|brazilian|bossa nova|mpb|portuguese)\b/i, languages: ['pt'], countries: ['BR'] },
+  { pattern: /\b(spanish|latin|mexico|argentina)\b/i, languages: ['es'], countries: ['ES', 'MX', 'AR'] },
+  { pattern: /\b(german|krautrock|berlin)\b/i, languages: ['de'], countries: ['DE'] },
+  { pattern: /\b(korean|korea|k-pop)\b/i, languages: ['ko'], countries: ['KR'] },
 ];
 
 const EXCESSIVE_SAD_AVOID_RE =
@@ -129,18 +150,24 @@ export function extractReferenceSong(text: string): {
   referenceSong: { title: string; artist: string | null } | null;
   referenceArtists: string[];
 } {
-  const firstSentence = text.split(/[.;\n,]/)[0].trim();
+  const clauses = text.split(/[.;\n,]/).map((c) => c.trim()).filter(Boolean);
+  const firstSentence = clauses[0] ?? '';
 
-  // Pattern 1: "Title by Artist"
-  const byMatch = firstSentence.match(/^[“"]?([^“”"–—-]{2,80}?)[”"]?\s+\bby\b\s+[“"]?([A-Za-zÀ-ÖØ-öø-ÿ0-9&'’.\s-]{2,60}?)[”"]?$/i);
-  if (byMatch) {
-    const rawTitle = byMatch[1].replace(NOISE_BEFORE_TITLE, '').replace(/^[,:\s]+|[,:\s]+$/g, '').trim();
-    const rawArtist = byMatch[2].replace(/\s+(?:on|from|that|which|with|in|because|—|-).*$/i, '').replace(/[,:\s]+$/g, '').trim();
-    if (rawTitle.length >= 2 && rawTitle.split(/\s+/).length <= 10 && rawArtist.length >= 2) {
-      return {
-        referenceSong: { title: rawTitle, artist: rawArtist },
-        referenceArtists: [rawArtist],
-      };
+  // Pattern 1: "Title by Artist" across clauses (handles "..., like Loveless by My Bloody Valentine").
+  for (const clause of clauses) {
+    const cleanedClause = clause.replace(NOISE_BEFORE_TITLE, '').trim();
+    const byMatch = cleanedClause.match(
+      /^[“"]?([^“”"–—-]{2,80}?)[”"]?\s+\bby\b\s+[“"]?([A-Za-zÀ-ÖØ-öø-ÿ0-9&'’.\s-]{2,60}?)[”"]?$/i
+    );
+    if (byMatch) {
+      const rawTitle = byMatch[1].replace(NOISE_BEFORE_TITLE, '').replace(/^[,:\s]+|[,:\s]+$/g, '').trim();
+      const rawArtist = byMatch[2].replace(/\s+(?:on|from|that|which|with|in|because|—|-).*$/i, '').replace(/[,:\s]+$/g, '').trim();
+      if (rawTitle.length >= 2 && rawTitle.split(/\s+/).length <= 10 && rawArtist.length >= 2) {
+        return {
+          referenceSong: { title: rawTitle, artist: rawArtist },
+          referenceArtists: [rawArtist],
+        };
+      }
     }
   }
 
@@ -263,12 +290,30 @@ export function parseMusicText(rawInput: string): ParsedClauses {
     delete emotionKeywords.sadness;
   }
 
-  // Explicit genre hints (limited to 6).
+  // Explicit genre, language, country, and era hints (non-PII structured query facets).
   const genreSet = new Set<string>();
   for (const entry of GENRE_TERM_MAP) {
     if (entry.pattern.test(positiveText)) {
       for (const g of entry.genres) genreSet.add(g);
     }
+  }
+
+  const languageSet = new Set<string>();
+  const countrySet = new Set<string>();
+  for (const lc of LANGUAGE_COUNTRY_MAP) {
+    if (lc.pattern.test(positiveText)) {
+      for (const l of lc.languages ?? []) languageSet.add(l);
+      for (const c of lc.countries ?? []) countrySet.add(c);
+    }
+  }
+
+  let eraDecade: number | null = null;
+  const fullYearMatch = positiveText.match(/\b(19[2-9]0|20[0-2]0)s\b/);
+  const shortDecadeMatch = positiveText.match(/\b([5-9]0)s\b/);
+  if (fullYearMatch) {
+    eraDecade = Number(fullYearMatch[1]);
+  } else if (shortDecadeMatch) {
+    eraDecade = 1900 + Number(shortDecadeMatch[1]);
   }
 
   let energyHint: 'low' | 'medium' | 'high' | null = null;
@@ -305,6 +350,9 @@ export function parseMusicText(rawInput: string): ParsedClauses {
     referenceSong,
     referenceArtists,
     genreHints: [...genreSet].slice(0, 6),
+    languageHints: [...languageSet].slice(0, 4),
+    countryHints: [...countrySet].slice(0, 4),
+    eraDecade,
     positiveText,
     negativeText,
     desiredEmotionLabels,

@@ -89,6 +89,10 @@ export function rankCandidates(opts: {
 
   const hasGenrePrefs = opts.preferences.genrePreferences.length > 0;
   const targetGenres = new Set(opts.preferences.genrePreferences.map((g) => g.toLowerCase()));
+  const langSet = new Set((opts.preferences.languagePreferences ?? []).map((l) => l.toLowerCase()));
+  const countrySet = new Set((opts.preferences.countryPreferences ?? []).map((c) => c.toUpperCase()));
+  const eraDecade = opts.preferences.eraDecade ?? null;
+  const hasCulturalOrEraPrefs = langSet.size > 0 || countrySet.size > 0 || eraDecade !== null;
   const results: ScoredCandidate[] = [];
 
   for (const track of opts.candidates) {
@@ -135,6 +139,31 @@ export function rankCandidates(opts: {
       ? cosineSimilarity(opts.preferences.lyricalVector!, track.lyricalVector!)
       : null;
 
+    let culturalScore: number | null = null;
+    if (hasCulturalOrEraPrefs) {
+      let checks = 0;
+      let hits = 0;
+      if (langSet.size > 0) {
+        checks += 1;
+        if (track.language && langSet.has(track.language.toLowerCase())) hits += 1;
+      }
+      if (countrySet.size > 0) {
+        checks += 1;
+        if (track.artistCountry && countrySet.has(track.artistCountry.toUpperCase())) hits += 1;
+      }
+      if (eraDecade !== null) {
+        checks += 1;
+        if (track.releaseYear !== null) {
+          if (track.releaseYear >= eraDecade - 2 && track.releaseYear <= eraDecade + 11) {
+            hits += 1;
+          } else if (Math.abs(track.releaseYear - (eraDecade + 5)) <= 16) {
+            hits += 0.35;
+          }
+        }
+      }
+      culturalScore = checks > 0 ? hits / checks : null;
+    }
+
     // Controlled discovery value: neutral across data sources (no dev-seed bias).
     const isRefTrack = opts.referenceTrackId && track.id === opts.referenceTrackId;
     const isSameArtist = opts.referenceArtistId && track.artistId === opts.referenceArtistId;
@@ -144,10 +173,12 @@ export function rankCandidates(opts: {
     }
 
     // Renormalize weights cleanly across active modalities so scores stay calibrated in [0..1].
+    const culturalWeight = culturalScore !== null ? 0.24 : 0;
     const totalWeight =
       w.emotional +
       w.musical +
       (hasGenrePrefs ? w.genre : 0) +
+      culturalWeight +
       (hasLyrical ? w.lyrical : 0) +
       w.discovery;
 
@@ -155,6 +186,7 @@ export function rankCandidates(opts: {
       (w.emotional * emotional +
         w.musical * musical +
         (hasGenrePrefs ? w.genre * (genreSim ?? 0) : 0) +
+        (culturalScore !== null ? culturalWeight * culturalScore : 0) +
         (hasLyrical ? w.lyrical * (lyrical ?? 0) : 0) +
         w.discovery * discovery) /
       Math.max(totalWeight, 0.0001);
