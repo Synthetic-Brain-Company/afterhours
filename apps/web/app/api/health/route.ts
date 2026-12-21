@@ -9,7 +9,7 @@ export async function GET() {
   return NextResponse.json(
     {
       status: 'ok',
-      phase: 3,
+      phase: 6,
       ai: {
         primaryProvider: config.primaryProvider,
         fallbackProvider: config.fallbackProvider ?? null,

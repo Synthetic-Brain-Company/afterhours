@@ -8,7 +8,9 @@ Non-commercial research and portfolio web application that maps a listener's nat
 - **Phase 2 — Editorial Frontend:** Complete (minimal `/`, `/how-it-works`, `/results`)
 - **Phase 3 — AI Provider Layer:** Complete (`apps/web/lib/ai/`, `/api/discover`, `/api/health`)
 - **Phase 4 — Music Intelligence & Catalogue:** Complete (Neon `pgvector` schema & live migration, Drizzle ORM, dev seed, MusicBrainz 1 req/s client, ambiguity-safe resolver, offline Python `librosa` pipeline)
-- **Phases 5–7:** Pending (hybrid recommendation engine wired to DB, Spotify fallback module, E2E/privacy/cost audit & Vercel deployment)
+- **Phase 5 — Recommendation Engine:** Complete (`apps/web/lib/recommendation/`, live `pgvector` retrieval in `POST /api/discover`, configurable `0.35 / 0.30 / 0.20 / 0.15` hybrid weights, diversity caps, mood-regulation sequencing, non-identifying `recommendation_runs` logging, genre-baseline comparison test)
+- **Phase 6 — Spotify Integration:** Complete (`apps/web/lib/spotify/` — refresh-token auth, `GET /v1/search` `limit<=10`, `POST /v1/me/playlists`, `POST /v1/playlists/{id}/items`, honest fallback to search links without Premium)
+- **Phase 7 — Testing & Deployment:** Deployed on Vercel (`afterhours-nine-omega.vercel.app`); add `DATABASE_URL` (`-pooler`) + AI keys in Vercel Dashboard to enable live AI + DB in production
 
 ## Project Structure
 

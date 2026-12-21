@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/ai.test.mjs tests/music.test.mjs",
+    "test": "node --test tests/ai.test.mjs tests/music.test.mjs tests/recommendation.test.mjs tests/spotify.test.mjs",
     "db:migrate": "node --env-file=.env.local ../../node_modules/tsx/dist/cli.mjs lib/db/apply-migration.ts",
     "db:seed": "node --env-file=.env.local ../../node_modules/tsx/dist/cli.mjs lib/db/seed.ts"
   },

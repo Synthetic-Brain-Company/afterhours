@@ -59,6 +59,7 @@ export const PreferenceProfileSchema = z.object({
 });
 
 export type PreferenceProfile = z.infer<typeof PreferenceProfileSchema>;
+export type PreferenceProfileInput = z.input<typeof PreferenceProfileSchema>;
 
 export const DiscoverRequestSchema = z.object({
   prompt: z.string().trim().min(4, 'Describe at least one song, artist, or mood.').max(MAX_PROMPT_LENGTH),

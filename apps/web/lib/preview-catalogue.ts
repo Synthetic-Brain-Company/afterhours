@@ -265,12 +265,15 @@ const BASE_TRACKS: Array<Omit<PreviewTrack, 'position' | 'spotifySearchUrl'>> = 
 export const EPHEMERAL_SESSION_KEY = 'afterhours:phase2-draft';
 export const EPHEMERAL_EXTRACTION_KEY = 'afterhours:phase3-extraction';
 
+import type { EngineRecommendationOutput } from '@/lib/recommendation/engine';
+
 export interface SessionExtractionPayload {
   mode: 'live_ai' | 'preview';
   provider: string | null;
   model: string | null;
   fallbackTriggered: boolean;
   message: string;
+  recommendations?: EngineRecommendationOutput | null;
   profile: {
     reference_track?: { title: string; artist: string | null } | null;
     desired_emotions?: Record<string, number | undefined>;
@@ -409,7 +412,7 @@ export function buildPreviewResult(
       ? {
           title: 'Long Blue Light',
           artist: 'Leif Vollebekk',
-          note: 'Example reference matched in preview mode; live MusicBrainz lookup joins in Phase 4.',
+          note: 'Preview sequence shown. Add DATABASE_URL on the server to query live Neon pgvector matches.',
         }
       : {
           title: 'Custom mood prompt',

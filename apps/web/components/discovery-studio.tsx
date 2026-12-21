@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { ArrowRight, Check, ChevronDown, Loader2, SlidersHorizontal } from 'lucide-react';
 import {
   MAX_PROMPT_LENGTH,
@@ -15,12 +16,13 @@ import {
   MOOD_TAG_OPTIONS,
   REGULATION_MODE_META,
 } from '@/lib/preview-catalogue';
+import { VinylStage } from '@/components/vinyl-stage';
 
 const LOADING_STAGES = [
-  'Reading mood and constraints',
-  'Matching reference song',
-  'Building emotion vector',
-  'Sequencing listening arc',
+  'Reading mood',
+  'Matching reference',
+  'Searching pgvector',
+  'Sequencing arc',
 ] as const;
 
 const DEFAULT_DRAFT: DiscoveryRequestDraft = {
@@ -34,12 +36,14 @@ const DEFAULT_DRAFT: DiscoveryRequestDraft = {
   },
 };
 
-export function DiscoveryStudio() {
+export function DiscoveryExperience() {
   const router = useRouter();
   const [draft, setDraft] = useState<DiscoveryRequestDraft>(DEFAULT_DRAFT);
   const [showOptions, setShowOptions] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadingStage, setLoadingStage] = useState<number | null>(null);
+
+  const activeMood = draft.moodTags[draft.moodTags.length - 1] ?? 'nostalgia';
 
   const toggleTag = (tagId: string) => {
     setDraft((prev) => {
@@ -89,7 +93,7 @@ export function DiscoveryStudio() {
       );
       window.sessionStorage.removeItem(EPHEMERAL_EXTRACTION_KEY);
     } catch {
-      // sessionStorage may be disabled in strict private browsing; /results falls back safely.
+      // sessionStorage may be disabled; /results falls back safely.
     }
 
     try {
@@ -131,253 +135,313 @@ export function DiscoveryStudio() {
     (draft.constraints.instrumentalFriendly ? 1 : 0);
 
   return (
-    <div className="flex flex-col gap-5">
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="rounded-2xl border p-5 sm:p-6"
-        style={{
-          backgroundColor: 'var(--surface-elevated)',
-          borderColor: 'var(--line)',
-          boxShadow: '0 8px 30px rgba(20, 20, 19, 0.04)',
-        }}
-      >
-        <label htmlFor="ah-prompt-input" className="sr-only">
-          Describe a song, artist, or desired mood
-        </label>
-        <textarea
-          id="ah-prompt-input"
-          rows={2}
-          value={draft.prompt}
-          maxLength={MAX_PROMPT_LENGTH}
-          onChange={(e) => {
-            setDraft((prev) => ({ ...prev, prompt: e.target.value }));
-            if (error) setError(null);
-          }}
-          placeholder="Long Blue Light by Leif Vollebekk — nostalgic, dreamy, not too depressing..."
-          disabled={loadingStage !== null}
-          aria-invalid={error ? 'true' : undefined}
-          aria-describedby={error ? 'ah-prompt-error' : undefined}
-          className="w-full resize-none border-0 bg-transparent text-[16.5px] leading-[1.5] outline-none placeholder:opacity-55 sm:text-[17.5px]"
-          style={{ color: 'var(--ink)' }}
-        />
+    <main id="top" className="relative flex min-h-[calc(100vh-134px)] items-center py-8 sm:py-12">
+      <VinylStage activeMood={activeMood} />
 
-        {error ? (
+      <div className="ah-wrap-narrow relative z-10 flex flex-col gap-6">
+        <div className="flex flex-col items-center text-center">
           <p
-            id="ah-prompt-error"
-            role="alert"
-            className="mt-2 text-[14px] font-medium"
-            style={{ color: '#991b1b' }}
-          >
-            {error}
-          </p>
-        ) : null}
-
-        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Mood tags">
-          {MOOD_TAG_OPTIONS.map((tag) => (
-            <button
-              key={tag.id}
-              type="button"
-              className="ah-pill"
-              aria-pressed={draft.moodTags.includes(tag.id)}
-              disabled={loadingStage !== null}
-              onClick={() => toggleTag(tag.id)}
-            >
-              {tag.label}
-            </button>
-          ))}
-        </div>
-
-        {showOptions ? (
-          <div
-            className="mt-5 grid gap-5 border-t pt-5 sm:grid-cols-2"
-            style={{ borderColor: 'var(--line)' }}
-          >
-            <div>
-              <p className="mb-2.5 text-[12px] font-medium uppercase tracking-[0.04em]" style={{ color: 'var(--muted)' }}>
-                Mood direction
-              </p>
-              <div className="grid grid-cols-2 gap-2" role="group" aria-label="Mood regulation mode">
-                {(Object.keys(REGULATION_MODE_META) as MoodRegulationMode[]).map((mode) => {
-                  const selected = draft.regulationMode === mode;
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      aria-pressed={selected}
-                      disabled={loadingStage !== null}
-                      onClick={() => setMode(mode)}
-                      className="rounded-xl border px-3 py-2 text-left text-[13px] font-medium transition-colors"
-                      style={{
-                        borderColor: selected ? 'var(--accent)' : 'var(--line)',
-                        backgroundColor: selected ? 'var(--accent-soft)' : 'var(--bg)',
-                        color: 'var(--ink)',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {REGULATION_MODE_META[mode].label}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>
-                {REGULATION_MODE_META[draft.regulationMode].description}
-              </p>
-            </div>
-
-            <div>
-              <p className="mb-2.5 text-[12px] font-medium uppercase tracking-[0.04em]" style={{ color: 'var(--muted)' }}>
-                Constraints
-              </p>
-              <div className="flex flex-col gap-2.5 text-[14px]">
-                <label className="inline-flex cursor-pointer items-center gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={draft.constraints.avoidExcessiveSadness}
-                    disabled={loadingStage !== null}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        constraints: { ...prev.constraints, avoidExcessiveSadness: e.target.checked },
-                      }))
-                    }
-                    className="h-4 w-4 accent-[#1f6b3a]"
-                  />
-                  <span>Avoid excessive sadness</span>
-                </label>
-                <label className="inline-flex cursor-pointer items-center gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={draft.constraints.avoidHighTempoPeaks}
-                    disabled={loadingStage !== null}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        constraints: { ...prev.constraints, avoidHighTempoPeaks: e.target.checked },
-                      }))
-                    }
-                    className="h-4 w-4 accent-[#1f6b3a]"
-                  />
-                  <span>No high-tempo peaks</span>
-                </label>
-                <label className="inline-flex cursor-pointer items-center gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={draft.constraints.instrumentalFriendly}
-                    disabled={loadingStage !== null}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        constraints: { ...prev.constraints, instrumentalFriendly: e.target.checked },
-                      }))
-                    }
-                    className="h-4 w-4 accent-[#1f6b3a]"
-                  />
-                  <span>Instrumental friendly</span>
-                </label>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {loadingStage !== null ? (
-          <div
-            role="status"
-            aria-live="polite"
-            className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-4 text-[13.5px]"
-            style={{ borderColor: 'var(--line)' }}
-          >
-            {LOADING_STAGES.map((label, idx) => {
-              const isDone = idx < loadingStage;
-              const isActive = idx === loadingStage;
-              return (
-                <span
-                  key={label}
-                  className="inline-flex items-center gap-1.5"
-                  style={{
-                    color: isDone ? 'var(--accent)' : isActive ? 'var(--ink)' : 'var(--muted)',
-                    fontWeight: isActive ? 500 : 400,
-                  }}
-                >
-                  {isDone ? (
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : isActive ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : null}
-                  {label}
-                </span>
-              );
-            })}
-          </div>
-        ) : null}
-
-        <div
-          className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
-          style={{ borderColor: 'var(--line)' }}
-        >
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setShowOptions((v) => !v)}
-              aria-expanded={showOptions}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium transition-colors"
-              style={{
-                borderColor: showOptions ? 'var(--ink)' : 'var(--line)',
-                backgroundColor: 'transparent',
-                color: 'var(--ink)',
-              }}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-              Preferences
-              {activeFilterCount > 0 ? (
-                <span className="ah-mono" style={{ color: 'var(--accent)' }}>
-                  ({REGULATION_MODE_META[draft.regulationMode].label} · {activeFilterCount})
-                </span>
-              ) : null}
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${showOptions ? 'rotate-180' : ''}`}
-                aria-hidden="true"
-              />
-            </button>
-            <span className="ah-mono hidden sm:inline" style={{ color: 'var(--muted)' }}>
-              {draft.prompt.length}/{MAX_PROMPT_LENGTH}
-            </span>
-          </div>
-
-          <button className="ah-btn-primary w-full sm:w-auto" type="submit" disabled={loadingStage !== null}>
-            {loadingStage !== null ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Building
-              </>
-            ) : (
-              <>
-                Build sequence
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </>
-            )}
-          </button>
-        </div>
-      </form>
-
-      <div className="flex flex-wrap items-center justify-center gap-2 text-[13px]">
-        <span style={{ color: 'var(--muted)' }}>Try:</span>
-        {EXAMPLE_PROMPTS.map((example) => (
-          <button
-            key={example.id}
-            type="button"
-            onClick={() => applyExample(example)}
-            className="cursor-pointer rounded-full border px-3 py-1.5 font-medium transition-colors hover:border-[#141413]"
+            className="ah-mono mb-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.12em]"
             style={{
-              borderColor: 'var(--line)',
-              backgroundColor: 'transparent',
-              color: 'var(--ink)',
+              borderColor: 'rgba(223, 160, 94, 0.28)',
+              backgroundColor: 'rgba(223, 160, 94, 0.08)',
+              color: 'var(--accent)',
             }}
           >
-            {example.label}
-          </button>
-        ))}
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: 'var(--accent)' }}
+              aria-hidden="true"
+            />
+            Private &middot; No account
+          </p>
+
+          <h1
+            className="ah-serif text-[clamp(2.8rem,6.8vw,5.1rem)] leading-[0.98] tracking-[-0.025em]"
+            style={{ color: 'var(--ink)' }}
+          >
+            Find music by{' '}
+            <em className="italic" style={{ color: 'var(--accent)' }}>
+              how it feels.
+            </em>
+          </h1>
+
+          <p
+            className="mt-3 max-w-[44ch] text-[15.5px] leading-[1.55] sm:text-[17px]"
+            style={{ color: 'var(--muted)' }}
+          >
+            One song, artist, or mood in. A sequenced listening arc out.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="ah-sleeve-card p-5 sm:p-6">
+          <label htmlFor="ah-prompt-input" className="sr-only">
+            Describe a song, artist, or desired mood
+          </label>
+          <textarea
+            id="ah-prompt-input"
+            rows={2}
+            value={draft.prompt}
+            maxLength={MAX_PROMPT_LENGTH}
+            onChange={(e) => {
+              setDraft((prev) => ({ ...prev, prompt: e.target.value }));
+              if (error) setError(null);
+            }}
+            placeholder="Long Blue Light by Leif Vollebekk — nostalgic, dreamy, not too depressing..."
+            disabled={loadingStage !== null}
+            aria-invalid={error ? 'true' : undefined}
+            aria-describedby={error ? 'ah-prompt-error' : undefined}
+            className="w-full resize-none border-0 bg-transparent text-[16.5px] leading-[1.55] outline-none placeholder:text-[#7c7368] sm:text-[18px]"
+            style={{ color: 'var(--ink)' }}
+          />
+
+          {error ? (
+            <p
+              id="ah-prompt-error"
+              role="alert"
+              className="mt-2 text-[13.5px] font-medium"
+              style={{ color: '#f28b82' }}
+            >
+              {error}
+            </p>
+          ) : null}
+
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Mood tags">
+            {MOOD_TAG_OPTIONS.map((tag) => (
+              <button
+                key={tag.id}
+                type="button"
+                className="ah-pill"
+                aria-pressed={draft.moodTags.includes(tag.id)}
+                disabled={loadingStage !== null}
+                onClick={() => toggleTag(tag.id)}
+              >
+                {tag.label}
+              </button>
+            ))}
+          </div>
+
+          {showOptions ? (
+            <div
+              className="mt-5 grid gap-5 border-t pt-5 sm:grid-cols-2"
+              style={{ borderColor: 'var(--line)' }}
+            >
+              <div>
+                <p
+                  className="ah-mono mb-2.5 text-[11px] uppercase tracking-[0.1em]"
+                  style={{ color: 'var(--muted)' }}
+                >
+                  Mood direction
+                </p>
+                <div className="grid grid-cols-2 gap-2" role="group" aria-label="Mood regulation mode">
+                  {(Object.keys(REGULATION_MODE_META) as MoodRegulationMode[]).map((mode) => {
+                    const selected = draft.regulationMode === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        aria-pressed={selected}
+                        disabled={loadingStage !== null}
+                        onClick={() => setMode(mode)}
+                        className="cursor-pointer rounded-xl border px-3 py-2 text-left text-[13px] font-medium transition-colors"
+                        style={{
+                          borderColor: selected ? 'var(--accent)' : 'var(--line)',
+                          backgroundColor: selected
+                            ? 'var(--accent-soft)'
+                            : 'rgba(244, 238, 228, 0.03)',
+                          color: 'var(--ink)',
+                        }}
+                      >
+                        {REGULATION_MODE_META[mode].label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-2 text-[12.5px]" style={{ color: 'var(--muted)' }}>
+                  {REGULATION_MODE_META[draft.regulationMode].description}
+                </p>
+              </div>
+
+              <div>
+                <p
+                  className="ah-mono mb-2.5 text-[11px] uppercase tracking-[0.1em]"
+                  style={{ color: 'var(--muted)' }}
+                >
+                  Constraints
+                </p>
+                <div className="flex flex-col gap-2.5 text-[14px]" style={{ color: 'var(--ink-soft)' }}>
+                  <label className="inline-flex cursor-pointer items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={draft.constraints.avoidExcessiveSadness}
+                      disabled={loadingStage !== null}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          constraints: {
+                            ...prev.constraints,
+                            avoidExcessiveSadness: e.target.checked,
+                          },
+                        }))
+                      }
+                      className="h-4 w-4 accent-[#dfa05e]"
+                    />
+                    <span>Avoid excessive sadness</span>
+                  </label>
+                  <label className="inline-flex cursor-pointer items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={draft.constraints.avoidHighTempoPeaks}
+                      disabled={loadingStage !== null}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          constraints: {
+                            ...prev.constraints,
+                            avoidHighTempoPeaks: e.target.checked,
+                          },
+                        }))
+                      }
+                      className="h-4 w-4 accent-[#dfa05e]"
+                    />
+                    <span>No high-tempo peaks</span>
+                  </label>
+                  <label className="inline-flex cursor-pointer items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={draft.constraints.instrumentalFriendly}
+                      disabled={loadingStage !== null}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          constraints: {
+                            ...prev.constraints,
+                            instrumentalFriendly: e.target.checked,
+                          },
+                        }))
+                      }
+                      className="h-4 w-4 accent-[#dfa05e]"
+                    />
+                    <span>Instrumental friendly</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {loadingStage !== null ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-4 text-[13px]"
+              style={{ borderColor: 'var(--line)' }}
+            >
+              {LOADING_STAGES.map((label, idx) => {
+                const isDone = idx < loadingStage;
+                const isActive = idx === loadingStage;
+                return (
+                  <span
+                    key={label}
+                    className="inline-flex items-center gap-1.5"
+                    style={{
+                      color: isDone ? 'var(--accent)' : isActive ? 'var(--ink)' : 'var(--muted)',
+                      fontWeight: isActive ? 500 : 400,
+                    }}
+                  >
+                    {isDone ? (
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : isActive ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : null}
+                    {label}
+                  </span>
+                );
+              })}
+            </div>
+          ) : null}
+
+          <div
+            className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+            style={{ borderColor: 'var(--line)' }}
+          >
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowOptions((v) => !v)}
+                aria-expanded={showOptions}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium transition-colors"
+                style={{
+                  borderColor: showOptions ? 'var(--accent)' : 'var(--line)',
+                  backgroundColor: 'rgba(244, 238, 228, 0.03)',
+                  color: 'var(--ink-soft)',
+                }}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                Preferences
+                <span className="ah-mono" style={{ color: 'var(--accent)' }}>
+                  {REGULATION_MODE_META[draft.regulationMode].label}
+                  {activeFilterCount > 0 ? ` · ${activeFilterCount}` : ''}
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${showOptions ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+              <span className="ah-mono hidden sm:inline" style={{ color: 'var(--muted)' }}>
+                {draft.prompt.length}/{MAX_PROMPT_LENGTH}
+              </span>
+            </div>
+
+            <button
+              className="ah-btn-primary w-full sm:w-auto"
+              type="submit"
+              disabled={loadingStage !== null}
+            >
+              {loadingStage !== null ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  Building
+                </>
+              ) : (
+                <>
+                  Build sequence
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-[13px]">
+            <span style={{ color: 'var(--muted)' }}>Try:</span>
+            {EXAMPLE_PROMPTS.map((example) => (
+              <button
+                key={example.id}
+                type="button"
+                onClick={() => applyExample(example)}
+                className="cursor-pointer rounded-full border px-3 py-1.5 font-medium transition-colors hover:border-[#dfa05e]/60 hover:text-[#f4eee4]"
+                style={{
+                  borderColor: 'var(--line)',
+                  backgroundColor: 'rgba(244, 238, 228, 0.03)',
+                  color: 'var(--ink-soft)',
+                }}
+              >
+                {example.label}
+              </button>
+            ))}
+          </div>
+
+          <Link
+            href="/how-it-works"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium no-underline transition-colors hover:text-[#f4eee4]"
+            style={{ color: 'var(--muted)' }}
+          >
+            How we map, rank, and sequence music
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
