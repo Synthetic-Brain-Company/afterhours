@@ -63,10 +63,14 @@ async function main() {
 
   // Preload existing artists & tracks to stay fast and idempotent without duplicating dev-seed rows.
   const existingArtists = (await sql.query(
-    `SELECT id, normalized_name FROM artists`
-  )) as Array<{ id: string; normalized_name: string }>;
+    `SELECT id, normalized_name, musicbrainz_artist_id FROM artists`
+  )) as Array<{ id: string; normalized_name: string; musicbrainz_artist_id: string | null }>;
   const artistMap = new Map<string, string>();
-  for (const row of existingArtists) artistMap.set(row.normalized_name, row.id);
+  const artistMbidMap = new Map<string, string>();
+  for (const row of existingArtists) {
+    artistMap.set(row.normalized_name, row.id);
+    if (row.musicbrainz_artist_id) artistMbidMap.set(row.musicbrainz_artist_id, row.id);
+  }
 
   const existingTracks = (await sql.query(
     `SELECT id, artist_id, normalized_title, version_tag FROM tracks`
@@ -92,14 +96,19 @@ async function main() {
       const artistNorm = normalizeText(rec.artist);
       if (!artistNorm) continue;
 
-      let artistId = artistMap.get(artistNorm);
+      let artistId =
+        (rec.artist_mbid ? artistMbidMap.get(rec.artist_mbid) : undefined) ??
+        artistMap.get(artistNorm);
       if (!artistId) {
         const rows = (await sql.query(
-          `INSERT INTO artists (name, normalized_name, musicbrainz_artist_id) VALUES ($1, $2, $3) RETURNING id`,
+          `INSERT INTO artists (name, normalized_name, musicbrainz_artist_id) VALUES ($1, $2, $3)
+           ON CONFLICT (musicbrainz_artist_id) DO UPDATE SET name = EXCLUDED.name
+           RETURNING id`,
           [rec.artist.trim(), artistNorm, rec.artist_mbid ?? null]
         )) as Array<{ id: string }>;
         artistId = rows[0].id;
         artistMap.set(artistNorm, artistId);
+        if (rec.artist_mbid) artistMbidMap.set(rec.artist_mbid, artistId);
       }
 
       const parsed = parseTrackTitle(rec.title);
