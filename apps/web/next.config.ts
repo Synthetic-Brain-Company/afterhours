@@ -10,6 +10,21 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   transpilePackages: ['@afterhours/shared'],
   reactStrictMode: true,
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        sharp$: false,
+        'onnxruntime-node$': false,
+      };
+    } else {
+      config.externals = [
+        ...(Array.isArray(config.externals) ? config.externals : []),
+        { sharp: 'commonjs sharp', 'onnxruntime-node': 'commonjs onnxruntime-node' },
+      ];
+    }
+    return config;
+  },
   async headers() {
     return [
       {

@@ -1,14 +1,5 @@
 import { NextResponse } from 'next/server';
-import { generateStructuredWithFallback, getConfiguredProviderChain } from '@/lib/ai/factory';
-import { AIProviderError } from '@/lib/ai/errors';
-import {
-  buildExtractionPrompt,
-  DiscoverRequestSchema,
-  GEMINI_PREFERENCE_RESPONSE_SCHEMA,
-  PreferenceProfileSchema,
-  type PreferenceProfile,
-} from '@/lib/ai/schemas';
-import { loadAIConfig } from '@/lib/config';
+import { DiscoverRequestSchema } from '@/lib/ai/schemas';
 import { getClientKey, SlidingWindowRateLimiter } from '@/lib/privacy/rate-limit';
 import { ALGORITHM_VERSION, runHybridRecommendationEngine } from '@/lib/recommendation/engine';
 import { recordRecommendationRun } from '@/lib/recommendation/retrieve';
@@ -59,59 +50,19 @@ export async function POST(request: Request) {
     );
   }
 
-  const config = loadAIConfig();
-  const chain = getConfiguredProviderChain(config);
-
-  let mode: 'live_ai' | 'preview' = 'preview';
-  let provider: string | null = null;
-  let model: string | null = null;
-  let fallbackTriggered = false;
-  let profile: PreferenceProfile | null = null;
-  let message =
-    'No AI provider keys configured; used deterministic tags and reference matching.';
-
-  if (chain.length > 0) {
-    const extractionPrompt = buildExtractionPrompt(parsedInput.data);
-    try {
-      const extraction = await generateStructuredWithFallback({
-        prompt: extractionPrompt,
-        schema: PreferenceProfileSchema,
-        config,
-        options: {
-          nativeSchema: GEMINI_PREFERENCE_RESPONSE_SCHEMA,
-          timeoutMs: config.requestTimeoutMs,
-          maxOutputTokens: config.maxOutputTokens,
-          temperature: 0.2,
-        },
-      });
-      mode = 'live_ai';
-      provider = extraction.provider;
-      model = extraction.model;
-      fallbackTriggered = extraction.fallbackTriggered;
-      profile = PreferenceProfileSchema.parse(extraction.data);
-      message = fallbackTriggered
-        ? `Extracted preferences via fallback provider (${provider}).`
-        : `Extracted preferences via ${provider}.`;
-    } catch (error) {
-      const aiErr = error instanceof AIProviderError ? error : undefined;
-      const isRateOrQuota =
-        aiErr?.code === 'QUOTA_EXCEEDED' || aiErr?.code === 'RATE_LIMITED';
-
-      return NextResponse.json(
-        {
-          error: isRateOrQuota
-            ? 'Configured AI providers reached their quota or rate limit. Try again later or configure a fallback provider.'
-            : 'Could not extract preferences from the configured AI providers.',
-          code: aiErr?.code ?? 'PROVIDER_ERROR',
-          latencyMs: Date.now() - startedAt,
-        },
-        {
-          status: isRateOrQuota ? 429 : 503,
-          headers: { 'Cache-Control': 'no-store' },
-        }
-      );
-    }
-  }
+  const profile = parsedInput.data.profile ?? null;
+  const engineUsed = parsedInput.data.engineUsed ?? 'deterministic-rules';
+  const modelId = parsedInput.data.modelId ?? null;
+  const fallbackTriggered = engineUsed === 'deterministic-rules';
+  const mode = profile ? 'in_browser' : 'preview';
+  const provider = engineUsed;
+  const model = modelId;
+  const message =
+    engineUsed === 'transformers-webgpu'
+      ? 'Preferences extracted in-browser via WebGPU.'
+      : engineUsed === 'transformers-wasm'
+      ? 'Preferences extracted in-browser via WebAssembly.'
+      : 'Preferences extracted on-device via lightweight rules.';
 
   const databaseUrl = process.env.DATABASE_URL;
   let recommendations = null;
@@ -121,7 +72,7 @@ export async function POST(request: Request) {
     try {
       recommendations = await runHybridRecommendationEngine({
         databaseUrl,
-        prompt: parsedInput.data.prompt,
+        prompt: parsedInput.data.prompt ?? '',
         moodTags: parsedInput.data.moodTags,
         regulationMode: parsedInput.data.regulationMode,
         constraints: parsedInput.data.constraints,
@@ -137,7 +88,7 @@ export async function POST(request: Request) {
         tracks: recommendations.tracks.map((t) => ({ title: t.title, artist: t.artist })),
       });
 
-      // Log strictly non-identifying run telemetry (zero raw prompts, zero IP, zero cookies).
+      // Strictly non-identifying telemetry only (no raw prompt, no IP, no cookies).
       await recordRecommendationRun({
         databaseUrl,
         aiProvider: provider,
@@ -154,7 +105,6 @@ export async function POST(request: Request) {
         // Non-fatal telemetry write failure must not break visitor responses.
       });
     } catch {
-      // Keep API resilient if DB is temporarily unreachable; results fall back to preview safely.
       recommendations = null;
     }
   }

@@ -20,15 +20,17 @@ async function check() {
   assert.equal(healthRes.headers.get('set-cookie'), null);
   const health = await healthRes.json();
   assert.equal(health.status, 'ok');
-  console.log(`  PASS GET /api/health -> phase=${health.phase}`);
+  assert.equal(health.ai?.mode, 'in_browser');
+  assert.equal(health.ai?.externalInferenceApis, false);
+  console.log(`  PASS GET /api/health -> mode=${health.ai.mode} externalAI=${health.ai.externalInferenceApis}`);
 
-  const shortRes = await fetch(`${baseUrl}/api/discover`, {
+  const emptyRes = await fetch(`${baseUrl}/api/discover`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt: 'hi' }),
+    body: JSON.stringify({ moodTags: [] }),
   });
-  assert.equal(shortRes.status, 400, 'short prompt must return 400');
-  console.log('  PASS POST /api/discover (short) -> 400');
+  assert.equal(emptyRes.status, 400, 'empty payload must return 400');
+  console.log('  PASS POST /api/discover (empty) -> 400');
 
   const longRes = await fetch(`${baseUrl}/api/discover`, {
     method: 'POST',
@@ -38,11 +40,11 @@ async function check() {
   assert.equal(longRes.status, 400, 'oversized prompt must return 400');
   console.log('  PASS POST /api/discover (>500 chars) -> 400');
 
+  // Privacy-first payload: structured preferences extracted in browser, ZERO raw prompt text sent.
   const validRes = await fetch(`${baseUrl}/api/discover`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      prompt: 'Long Blue Light by Leif Vollebekk, nostalgic and dreamy, not too depressing',
       moodTags: ['nostalgia', 'dreamy'],
       regulationMode: 'change',
       constraints: {
@@ -50,15 +52,39 @@ async function check() {
         avoidHighTempoPeaks: true,
         instrumentalFriendly: false,
       },
+      profile: {
+        reference_track: { title: 'Long Blue Light', artist: 'Leif Vollebekk' },
+        reference_artists: ['Leif Vollebekk'],
+        desired_emotions: {
+          nostalgia: 0.9,
+          wonder: 0.8,
+          tenderness: 0.78,
+          peacefulness: 0.72,
+          sadness: 0.4,
+          valence: 0.46,
+          arousal: 0.34,
+        },
+        musical_preferences: { acoustic: 0.85, dreamy: 0.85 },
+        constraints: {
+          avoid_excessive_sadness: true,
+          avoid_high_tempo_peaks: true,
+          avoid_aggressive_vocals: false,
+          instrumental_friendly: false,
+        },
+        mood_regulation_mode: 'change',
+        summary: 'nostalgic, dreamy without excessive sadness',
+      },
+      engineUsed: 'transformers-wasm',
+      modelId: 'Xenova/all-MiniLM-L6-v2',
     }),
   });
   assert.equal(validRes.status, 200, `valid discover expected 200, got ${validRes.status}`);
   assert.equal(validRes.headers.get('set-cookie'), null, 'discover must not emit Set-Cookie');
   assert.match(validRes.headers.get('cache-control') || '', /no-store/);
   const data = await validRes.json();
-  assert.ok(data.mode === 'live_ai' || data.mode === 'preview');
+  assert.equal(data.mode, 'in_browser');
   console.log(
-    `  PASS POST /api/discover (valid) -> 200 mode=${data.mode} rec=${Boolean(data.recommendations)} latency=${data.latencyMs}ms`
+    `  PASS POST /api/discover (structured, no raw prompt) -> 200 mode=${data.mode} rec=${Boolean(data.recommendations)} latency=${data.latencyMs}ms`
   );
 }
 

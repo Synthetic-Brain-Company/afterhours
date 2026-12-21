@@ -1,26 +1,21 @@
 import { NextResponse } from 'next/server';
-import { getConfiguredProviderChain, getQuotaTelemetrySnapshot } from '@/lib/ai/factory';
-import { isProviderConfigured, loadAIConfig } from '@/lib/config';
+import { loadAppConfig } from '@/lib/config';
 
 export async function GET() {
-  const config = loadAIConfig();
-  const configuredChain = getConfiguredProviderChain(config);
+  const config = loadAppConfig();
 
   return NextResponse.json(
     {
       status: 'ok',
       phase: 7,
       ai: {
-        primaryProvider: config.primaryProvider,
-        fallbackProvider: config.fallbackProvider ?? null,
-        configuredChain,
-        providers: {
-          gemini: isProviderConfigured(config, 'gemini'),
-          groq: isProviderConfigured(config, 'groq'),
-          openrouter: isProviderConfigured(config, 'openrouter'),
-        },
-        allowPaidOpenRouter: config.allowPaidOpenRouter,
-        telemetry: getQuotaTelemetrySnapshot(),
+        mode: config.aiMode,
+        engine: config.aiEngine,
+        model: config.defaultModelId,
+        externalInferenceApis: config.externalInferenceApis,
+      },
+      database: {
+        configured: Boolean(process.env.DATABASE_URL),
       },
       spotify: {
         configured: Boolean(

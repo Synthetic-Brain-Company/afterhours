@@ -15,11 +15,13 @@ import {
   MOOD_TAG_OPTIONS,
   REGULATION_MODE_META,
 } from '@/lib/preview-catalogue';
+import { analyseInBrowser } from '@/lib/browser-ai/factory';
+import type { ModelLoadProgress } from '@/lib/browser-ai/provider';
+import { toPreferenceProfile } from '@/lib/browser-ai/schemas';
 import { VinylStage } from '@/components/vinyl-stage';
 
 const LOADING_STAGES = [
-  'Reading mood',
-  'Matching reference',
+  'Reading mood on device',
   'Searching pgvector',
   'Sequencing arc',
 ] as const;
@@ -41,6 +43,7 @@ export function DiscoveryExperience() {
   const [showOptions, setShowOptions] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadingStage, setLoadingStage] = useState<number | null>(null);
+  const [modelStatus, setModelStatus] = useState<string | null>(null);
 
   const activeMood = draft.moodTags[draft.moodTags.length - 1] ?? 'nostalgia';
   const isTurntableActive = draft.prompt.trim().length > 0 || loadingStage !== null;
@@ -108,6 +111,7 @@ export function DiscoveryExperience() {
 
     setError(null);
     setLoadingStage(0);
+    setModelStatus('Preparing local model');
 
     try {
       window.sessionStorage.setItem(
@@ -120,35 +124,64 @@ export function DiscoveryExperience() {
     }
 
     try {
+      // Step 1: Parse natural language fully inside the browser.
+      const { preferences } = await analyseInBrowser(trimmed, {
+        onProgress: (p: ModelLoadProgress) => {
+          if (p.message) setModelStatus(p.message);
+        },
+      });
+      const profile = toPreferenceProfile(preferences);
+
+      // Step 2: Send ONLY compact structured preferences (never the raw prompt).
+      setLoadingStage(1);
+      setModelStatus(
+        preferences.engine_used === 'transformers-webgpu'
+          ? 'Analyzed on device · WebGPU'
+          : preferences.engine_used === 'transformers-wasm'
+          ? 'Analyzed on device · WASM'
+          : 'Analyzed on device · Rules'
+      );
+
       const response = await fetch('/api/discover', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...draft, prompt: trimmed }),
+        body: JSON.stringify({
+          moodTags: draft.moodTags,
+          regulationMode: draft.regulationMode,
+          constraints: draft.constraints,
+          profile,
+          engineUsed: preferences.engine_used,
+          modelId: preferences.model_id,
+        }),
       });
 
       const payload = (await response.json()) as { error?: string };
 
       if (!response.ok) {
         setLoadingStage(null);
-        setError(payload.error ?? 'Could not process your description. Try again.');
+        setModelStatus(null);
+        setError(payload.error ?? 'Could not retrieve recommendations. Try again.');
         return;
       }
 
-      setLoadingStage(1);
+      setLoadingStage(2);
       try {
         window.sessionStorage.setItem(EPHEMERAL_EXTRACTION_KEY, JSON.stringify(payload));
       } catch {
         // noop
       }
 
-      window.setTimeout(() => setLoadingStage(2), 180);
-      window.setTimeout(() => setLoadingStage(3), 360);
       window.setTimeout(() => {
         router.push('/results');
-      }, 540);
-    } catch {
+      }, 260);
+    } catch (err) {
       setLoadingStage(null);
-      setError('Network error while calling /api/discover. Try again.');
+      setModelStatus(null);
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not process your description. Try again.'
+      );
     }
   };
 
@@ -345,30 +378,37 @@ export function DiscoveryExperience() {
             <div
               role="status"
               aria-live="polite"
-              className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-4 text-[13px]"
+              className="mt-5 flex flex-col gap-2 border-t pt-4 text-[13px]"
               style={{ borderColor: 'var(--line)' }}
             >
-              {LOADING_STAGES.map((label, idx) => {
-                const isDone = idx < loadingStage;
-                const isActive = idx === loadingStage;
-                return (
-                  <span
-                    key={label}
-                    className="inline-flex items-center gap-1.5"
-                    style={{
-                      color: isDone ? 'var(--accent)' : isActive ? 'var(--ink)' : 'var(--muted)',
-                      fontWeight: isActive ? 500 : 400,
-                    }}
-                  >
-                    {isDone ? (
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : isActive ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    ) : null}
-                    {label}
-                  </span>
-                );
-              })}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                {LOADING_STAGES.map((label, idx) => {
+                  const isDone = idx < loadingStage;
+                  const isActive = idx === loadingStage;
+                  return (
+                    <span
+                      key={label}
+                      className="inline-flex items-center gap-1.5"
+                      style={{
+                        color: isDone ? 'var(--accent)' : isActive ? 'var(--ink)' : 'var(--muted)',
+                        fontWeight: isActive ? 500 : 400,
+                      }}
+                    >
+                      {isDone ? (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : isActive ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      ) : null}
+                      {label}
+                    </span>
+                  );
+                })}
+              </div>
+              {modelStatus ? (
+                <p className="ah-mono text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                  {modelStatus}
+                </p>
+              ) : null}
             </div>
           ) : null}
 

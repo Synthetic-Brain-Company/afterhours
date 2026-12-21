@@ -119,3 +119,31 @@ test('discover route discards raw prompts instead of logging them', () => {
   assert.equal(route.includes('console.log('), false, 'discover route must not log visitor inputs');
   assert.equal(route.includes('console.info('), false, 'discover route must not log visitor inputs');
 });
+
+test('no external hosted AI inference APIs remain in app, components, or lib', () => {
+  const files = [
+    ...walkFiles(path.join(webRoot, 'app')),
+    ...walkFiles(path.join(webRoot, 'components')),
+    ...walkFiles(path.join(webRoot, 'lib')),
+  ];
+  const forbiddenHosts = [
+    'generativelanguage.googleapis.com',
+    'api.groq.com',
+    'openrouter.ai',
+    'api.openai.com',
+    'api.anthropic.com',
+    'GEMINI_API_KEY',
+    'GROQ_API_KEY',
+    'OPENROUTER_API_KEY',
+  ];
+  for (const file of files) {
+    const src = readFileSync(file, 'utf8');
+    for (const host of forbiddenHosts) {
+      assert.equal(
+        src.includes(host),
+        false,
+        `${path.relative(webRoot, file)} must not reference external AI provider "${host}"`
+      );
+    }
+  }
+});

@@ -1,0 +1,83 @@
+import { z } from 'zod';
+import { MOOD_REGULATION_MODES } from '@afterhours/shared';
+import type { PreferenceProfile } from '@/lib/ai/schemas';
+
+const UnitScore = z.number().finite().min(0).max(1);
+
+export const ReferenceSongSchema = z.object({
+  title: z.string().trim().min(1).max(160),
+  artist: z.string().trim().min(1).max(160).nullable().default(null),
+});
+
+export const EmotionScoresSchema = z.object({
+  wonder: UnitScore,
+  transcendence: UnitScore,
+  tenderness: UnitScore,
+  nostalgia: UnitScore,
+  peacefulness: UnitScore,
+  power: UnitScore,
+  joyful_activation: UnitScore,
+  tension: UnitScore,
+  sadness: UnitScore,
+  valence: UnitScore,
+  arousal: UnitScore,
+});
+
+export const MusicalPreferenceScoresSchema = z.object({
+  acoustic: UnitScore.optional(),
+  intimate_vocals: UnitScore.optional(),
+  dreamy: UnitScore.optional(),
+  instrumental: UnitScore.optional(),
+  slow_tempo: UnitScore.optional(),
+  warm_timbre: UnitScore.optional(),
+  sparse_arrangement: UnitScore.optional(),
+});
+
+export const MusicConstraintsSchema = z.object({
+  avoid_excessive_sadness: z.boolean().default(false),
+  avoid_high_tempo_peaks: z.boolean().default(false),
+  avoid_aggressive_vocals: z.boolean().default(false),
+  instrumental_friendly: z.boolean().default(false),
+});
+
+export const MusicPreferencesSchema = z.object({
+  reference_song: ReferenceSongSchema.nullable().default(null),
+  reference_artists: z.array(z.string().trim().min(1).max(120)).max(5).default([]),
+  desired_emotions: z.array(z.string().trim().min(1).max(60)).max(12).default([]),
+  avoid_emotions: z.array(z.string().trim().min(1).max(60)).max(12).default([]),
+  energy: z.enum(['low', 'medium', 'high']).nullable().default(null),
+  desired_experience: z.string().trim().max(220).default(''),
+  emotion_scores: EmotionScoresSchema,
+  musical_preferences: MusicalPreferenceScoresSchema.default({}),
+  constraints: MusicConstraintsSchema.default({
+    avoid_excessive_sadness: false,
+    avoid_high_tempo_peaks: false,
+    avoid_aggressive_vocals: false,
+    instrumental_friendly: false,
+  }),
+  mood_regulation_mode: z.enum(MOOD_REGULATION_MODES).default('maintain'),
+  engine_used: z.enum(['transformers-webgpu', 'transformers-wasm', 'deterministic-rules']),
+  model_id: z.string().nullable().default(null),
+  is_estimate: z.literal(true).default(true),
+});
+
+export type MusicPreferences = z.infer<typeof MusicPreferencesSchema>;
+
+/**
+ * Converts validated browser MusicPreferences into the compact structured
+ * PreferenceProfile expected by the server-side recommendation engine.
+ * Never includes the raw visitor prose.
+ */
+export function toPreferenceProfile(prefs: MusicPreferences): PreferenceProfile {
+  return {
+    reference_track: prefs.reference_song
+      ? { title: prefs.reference_song.title, artist: prefs.reference_song.artist }
+      : null,
+    reference_artists: prefs.reference_artists,
+    desired_emotions: prefs.emotion_scores,
+    musical_preferences: prefs.musical_preferences,
+    constraints: prefs.constraints,
+    mood_regulation_mode: prefs.mood_regulation_mode,
+    summary: prefs.desired_experience,
+  };
+}

@@ -44,7 +44,7 @@ export function ResultsView() {
         const parsedExtraction = JSON.parse(savedExtraction) as SessionExtractionPayload;
         if (
           parsedExtraction &&
-          (parsedExtraction.mode === 'live_ai' || parsedExtraction.mode === 'preview')
+          (parsedExtraction.mode === 'in_browser' || parsedExtraction.mode === 'preview')
         ) {
           setExtraction(parsedExtraction);
         }
@@ -190,7 +190,9 @@ export function ResultsView() {
             {liveRec ? (
               <p className="ah-mono mt-1" style={{ color: 'var(--accent)' }}>
                 Neon pgvector &middot; {liveRec.algorithmVersion}
-                {extraction?.mode === 'live_ai' ? ` · ${extraction.provider}` : ''}
+                {extraction?.mode === 'in_browser' && extraction.provider
+                  ? ` · ${extraction.provider}`
+                  : ''}
               </p>
             ) : null}
           </div>

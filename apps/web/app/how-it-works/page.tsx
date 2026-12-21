@@ -44,7 +44,7 @@ const SCORING_ROWS = [
 ];
 
 const PIPELINE_STAGES = [
-  { step: '01', title: 'Intent extraction', detail: 'Gemini primary, Groq fallback, optional free-tier OpenRouter. Validated strictly with Zod.', tag: 'LLM' },
+  { step: '01', title: 'Intent extraction', detail: 'In-browser Transformers.js (all-MiniLM-L6-v2, WebGPU/WASM) with deterministic rule fallback. Validated with Zod.', tag: 'LOCAL' },
   { step: '02', title: 'Track resolution', detail: 'Local catalogue, MusicBrainz recording search (1 req/s throttled), and Spotify search.', tag: 'ID' },
   { step: '03', title: 'Vector retrieval', detail: 'Neon PostgreSQL + pgvector HNSW cosine similarity with metadata filters.', tag: 'SQL' },
   { step: '04', title: 'Ranking & diversity', detail: 'Configurable hybrid weights, negative constraint caps, and artist/version deduplication.', tag: 'MATH' },
@@ -79,8 +79,8 @@ export default function HowItWorksPage() {
               How Afterhours <em className="italic" style={{ color: 'var(--accent)' }}>maps and ranks</em> music.
             </h1>
             <p className="max-w-[58ch] text-[16.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
-              LLMs parse natural-language input into structured preferences. Deterministic scoring
-              and precomputed vectors handle ranking and sequencing.
+              LLMs are not required on the server. Natural-language text is analyzed locally inside
+              your browser; deterministic scoring and precomputed vectors handle ranking and sequencing.
             </p>
           </div>
         </section>
@@ -291,19 +291,19 @@ export default function HowItWorksPage() {
                       tag: 'Fallback',
                     },
                     {
-                      title: 'AI provider terms',
-                      desc: 'Gemini Free Tier may review prompts to improve services. Avoid entering personal or sensitive information.',
-                      tag: 'Free tier',
+                      title: 'In-browser AI model',
+                      desc: 'Raw descriptions stay in your browser. Static quantized weights (~23 MB, Apache-2.0) load lazily from Hugging Face CDN on first use and cache locally.',
+                      tag: 'On-device',
                     },
                     {
                       title: 'Hosting metadata',
-                      desc: 'Vercel and external API hosts process standard technical request metadata such as IP logs.',
+                      desc: 'Vercel, Neon, and music metadata APIs still process standard technical request metadata such as IP logs.',
                       tag: 'Standard',
                     },
                     {
                       title: 'Catalogue status',
-                      desc: 'Live Neon pgvector runs against 12 dev-seed tracks until the full licensed catalogue import.',
-                      tag: 'Phase 6',
+                      desc: 'Live Neon pgvector runs against 560 tracks (548 CC0 AcousticBrainz machine features + 12 curated dev-seed anchors).',
+                      tag: '560 tracks',
                     },
                   ].map((item) => (
                     <div

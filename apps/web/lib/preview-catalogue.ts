@@ -268,7 +268,7 @@ export const EPHEMERAL_EXTRACTION_KEY = 'afterhours:phase3-extraction';
 import type { EngineRecommendationOutput } from '@/lib/recommendation/engine';
 
 export interface SessionExtractionPayload {
-  mode: 'live_ai' | 'preview';
+  mode: 'in_browser' | 'preview';
   provider: string | null;
   model: string | null;
   fallbackTriggered: boolean;
@@ -419,7 +419,7 @@ export function buildPreviewResult(
           artist: 'Text description',
           note:
             extraction?.message ||
-            'Preview uses deterministic illustrative vectors until Gemini/Groq keys are configured.',
+            'Preview uses deterministic on-device vectors.',
         },
     regulationMode: draft.regulationMode,
     targetEmotions,

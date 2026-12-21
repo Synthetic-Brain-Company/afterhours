@@ -62,7 +62,7 @@ function formatDuration(ms: number | null): string {
 
 export async function runHybridRecommendationEngine(opts: {
   databaseUrl: string;
-  prompt: string;
+  prompt?: string;
   moodTags: string[];
   regulationMode: MoodRegulationMode;
   constraints: {
