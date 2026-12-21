@@ -1,0 +1,10 @@
+# Commercial-safe default MIR pipeline (ISC / BSD / PostgreSQL)
+numpy>=2.0.0
+scipy>=1.13.0
+librosa>=0.10.2
+soundfile>=0.12.1
+psycopg[binary]>=3.2.0
+
+# Optional isolated NON-COMMERCIAL research tools (do NOT bundle in commercial builds):
+# essentia      # AGPLv3; pre-trained models CC BY-NC-SA 4.0
+# opensmile     # Academic / research license only
