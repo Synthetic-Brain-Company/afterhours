@@ -249,10 +249,10 @@ export default function HowItWorksPage() {
               <ul className="mt-8 divide-y border-y text-[15px]" style={{ borderColor: 'var(--line)' }}>
                 {[
                   'Discovery requires no account, login, or Spotify credentials.',
-                  'Raw text prompts stay in your browser and are never logged or stored.',
-                  'Zero advertising trackers, behavioral analytics, or third-party cookies.',
-                  'Optional accounts exist solely for saving playlists to Spotify.',
-                  'Stored Spotify OAuth tokens are encrypted server-side with AES-256-GCM.',
+                  'Prompts stay in your browser by default; raw prompt logging for 30 days requires explicit opt-in consent.',
+                  'Structured diagnostic traces and optional anonymous feedback are keyed only to random run UUIDs and expire after 90 days.',
+                  'Zero IP logging, advertising trackers, behavioral profiles, or third-party cookies.',
+                  'Optional accounts exist solely for saving playlists to Spotify, with tokens encrypted server-side via AES-256-GCM.',
                 ].map((line) => (
                   <li
                     key={line}

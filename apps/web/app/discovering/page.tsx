@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import type { DiscoveryRequestDraft } from '@afterhours/shared';
-import { analyseInBrowser } from '@/lib/browser-ai/factory';
+import { analyseWithDiagnosticsInBrowser } from '@/lib/browser-ai/factory';
 import type { ModelLoadProgress } from '@/lib/browser-ai/provider';
 import { toPreferenceProfile } from '@/lib/browser-ai/schemas';
 import {
@@ -58,7 +58,7 @@ export default function DiscoveringPage() {
 
       try {
         setStageIndex(0);
-        const { preferences } = await analyseInBrowser(draft.prompt.trim(), {
+        const { preferences, diagnostic } = await analyseWithDiagnosticsInBrowser(draft.prompt.trim(), {
           onProgress: (p: ModelLoadProgress) => {
             if (!cancelled && p.status === 'downloading' && p.progress < 100) {
               setDownloadPct(p.progress);
@@ -72,15 +72,31 @@ export default function DiscoveringPage() {
         setDownloadPct(null);
         setStageIndex(1);
 
+        const consented = Boolean(draft.promptStorageConsent);
+        const safeDiagnostic = consented
+          ? diagnostic
+          : {
+              ...diagnostic,
+              parsed_clauses: {
+                has_reference_song: diagnostic.parsed_clauses.has_reference_song,
+                has_negation: diagnostic.parsed_clauses.has_negation,
+                positive_token_count: diagnostic.parsed_clauses.positive_token_count,
+                negative_token_count: diagnostic.parsed_clauses.negative_token_count,
+              },
+            };
+
         const profile = toPreferenceProfile(preferences);
         const res = await fetch('/api/discover', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            prompt: consented ? draft.prompt.trim() : undefined,
+            promptStorageConsent: consented,
             moodTags: draft.moodTags,
             regulationMode: draft.regulationMode,
             constraints: draft.constraints,
             profile,
+            diagnostic: safeDiagnostic,
             engineUsed: preferences.engine_used,
             modelId: preferences.model_id,
           }),

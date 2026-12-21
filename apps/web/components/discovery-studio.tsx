@@ -26,6 +26,7 @@ const DEFAULT_DRAFT: DiscoveryRequestDraft = {
     avoidHighTempoPeaks: false,
     instrumentalFriendly: false,
   },
+  promptStorageConsent: false,
 };
 
 export function DiscoveryExperience() {
@@ -300,6 +301,26 @@ export function DiscoveryExperience() {
                     <span>Instrumental friendly</span>
                   </label>
                 </div>
+              </div>
+
+              <div className="border-t pt-4 sm:col-span-2" style={{ borderColor: 'var(--line)' }}>
+                <label className="flex cursor-pointer items-start gap-2.5 text-[13px] leading-[1.45]" style={{ color: 'var(--muted)' }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(draft.promptStorageConsent)}
+                    disabled={submitting}
+                    onChange={(e) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        promptStorageConsent: e.target.checked,
+                      }))
+                    }
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#7fb896]"
+                  />
+                  <span>
+                    Allow Afterhours to save this anonymous prompt for 30 days to evaluate matching quality (never linked to an account, IP address, or cookie).
+                  </span>
+                </label>
               </div>
             </div>
           ) : null}

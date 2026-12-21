@@ -16,15 +16,26 @@ export interface ScoringWeights {
 export interface ScoredCandidate {
   track: CandidateTrack;
   score: number;
+  initialRank: number;
   breakdown: {
     emotional: number;
     musical: number;
     genre: number | null;
+    languageRegionMatch: number | null;
+    eraMatch: number | null;
     lyrical: number | null;
     discovery: number;
     constraintPenalty: number;
+    missingFeatureCount: number;
   };
   matchReason: string;
+}
+
+export interface RejectedCandidate {
+  track: CandidateTrack;
+  initialRank: number;
+  rejectionReason: string;
+  missingFeatureCount: number;
 }
 
 const DEFAULT_CALIBRATED_WEIGHTS: ScoringWeights = {
@@ -72,13 +83,24 @@ function buildMatchReason(
   return `${parts[0]}; ${parts.slice(1).join(', ')}.`;
 }
 
-export function rankCandidates(opts: {
+function countMissingFeatures(track: CandidateTrack): number {
+  let missing = 0;
+  if (!track.language) missing++;
+  if (!track.artistCountry) missing++;
+  if (track.releaseYear === null) missing++;
+  if (!track.isrc) missing++;
+  if (track.lyricalVector === null) missing++;
+  if (track.tags.length === 0) missing++;
+  return missing;
+}
+
+export function rankCandidatesWithTrace(opts: {
   candidates: CandidateTrack[];
   preferences: PreferenceVectors;
   referenceTrackId?: string | null;
   referenceArtistId?: string | null;
   weights?: Partial<ScoringWeights>;
-}): ScoredCandidate[] {
+}): { ranked: ScoredCandidate[]; rejected: RejectedCandidate[] } {
   const w: ScoringWeights = {
     emotional: opts.weights?.emotional ?? DEFAULT_CALIBRATED_WEIGHTS.emotional,
     musical: opts.weights?.musical ?? DEFAULT_CALIBRATED_WEIGHTS.musical,
@@ -94,19 +116,36 @@ export function rankCandidates(opts: {
   const eraDecade = opts.preferences.eraDecade ?? null;
   const hasCulturalOrEraPrefs = langSet.size > 0 || countrySet.size > 0 || eraDecade !== null;
   const results: ScoredCandidate[] = [];
+  const rejected: RejectedCandidate[] = [];
 
-  for (const track of opts.candidates) {
+  for (let idx = 0; idx < opts.candidates.length; idx++) {
+    const track = opts.candidates[idx];
+    const initialRank = idx + 1;
+    const missingFeatureCount = countMissingFeatures(track);
+
     // Hard negative constraints (applied ONLY when explicitly requested).
     if (
       opts.preferences.constraints.maxSadness !== null &&
       track.gems.sadness > opts.preferences.constraints.maxSadness
     ) {
+      rejected.push({
+        track,
+        initialRank,
+        rejectionReason: `exceeds_max_sadness (${track.gems.sadness.toFixed(2)} > ${opts.preferences.constraints.maxSadness.toFixed(2)})`,
+        missingFeatureCount,
+      });
       continue;
     }
     if (
       opts.preferences.constraints.maxTempoBpm !== null &&
       track.tempoBpm > opts.preferences.constraints.maxTempoBpm
     ) {
+      rejected.push({
+        track,
+        initialRank,
+        rejectionReason: `exceeds_max_tempo_bpm (${Math.round(track.tempoBpm)} > ${opts.preferences.constraints.maxTempoBpm})`,
+        missingFeatureCount,
+      });
       continue;
     }
 
@@ -140,26 +179,44 @@ export function rankCandidates(opts: {
       : null;
 
     let culturalScore: number | null = null;
+    let languageRegionMatch: number | null = null;
+    let eraMatch: number | null = null;
     if (hasCulturalOrEraPrefs) {
       let checks = 0;
       let hits = 0;
+      let lrChecks = 0;
+      let lrHits = 0;
       if (langSet.size > 0) {
         checks += 1;
-        if (track.language && langSet.has(track.language.toLowerCase())) hits += 1;
+        lrChecks += 1;
+        if (track.language && langSet.has(track.language.toLowerCase())) {
+          hits += 1;
+          lrHits += 1;
+        }
       }
       if (countrySet.size > 0) {
         checks += 1;
-        if (track.artistCountry && countrySet.has(track.artistCountry.toUpperCase())) hits += 1;
+        lrChecks += 1;
+        if (track.artistCountry && countrySet.has(track.artistCountry.toUpperCase())) {
+          hits += 1;
+          lrHits += 1;
+        }
+      }
+      if (lrChecks > 0) {
+        languageRegionMatch = Number((lrHits / lrChecks).toFixed(4));
       }
       if (eraDecade !== null) {
         checks += 1;
+        let eScore = 0;
         if (track.releaseYear !== null) {
           if (track.releaseYear >= eraDecade - 2 && track.releaseYear <= eraDecade + 11) {
-            hits += 1;
+            eScore = 1;
           } else if (Math.abs(track.releaseYear - (eraDecade + 5)) <= 16) {
-            hits += 0.35;
+            eScore = 0.35;
           }
         }
+        hits += eScore;
+        eraMatch = Number(eScore.toFixed(4));
       }
       culturalScore = checks > 0 ? hits / checks : null;
     }
@@ -204,13 +261,17 @@ export function rankCandidates(opts: {
     results.push({
       track,
       score: finalScore,
+      initialRank,
       breakdown: {
         emotional: Number(emotional.toFixed(4)),
         musical: Number(musical.toFixed(4)),
         genre: genreSim !== null ? Number(genreSim.toFixed(4)) : null,
+        languageRegionMatch,
+        eraMatch,
         lyrical: lyrical !== null ? Number(lyrical.toFixed(4)) : null,
         discovery: Number(discovery.toFixed(4)),
         constraintPenalty: Number(constraintPenalty.toFixed(4)),
+        missingFeatureCount,
       },
       matchReason: isRefTrack
         ? 'Reference anchor recording for this listening sequence.'
@@ -218,7 +279,20 @@ export function rankCandidates(opts: {
     });
   }
 
-  return results.sort((a, b) => b.score - a.score);
+  return {
+    ranked: results.sort((a, b) => b.score - a.score),
+    rejected,
+  };
+}
+
+export function rankCandidates(opts: {
+  candidates: CandidateTrack[];
+  preferences: PreferenceVectors;
+  referenceTrackId?: string | null;
+  referenceArtistId?: string | null;
+  weights?: Partial<ScoringWeights>;
+}): ScoredCandidate[] {
+  return rankCandidatesWithTrace(opts).ranked;
 }
 
 /**

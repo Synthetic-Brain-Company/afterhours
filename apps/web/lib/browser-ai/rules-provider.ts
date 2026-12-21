@@ -1,7 +1,16 @@
 import { GEMS_DIMENSIONS } from '@afterhours/shared';
 import { parseMusicText } from './parse';
-import type { ModelLoadProgress, MusicUnderstandingProvider } from './provider';
-import { MusicPreferencesSchema, type MusicPreferences } from './schemas';
+import type {
+  ModelLoadProgress,
+  MusicUnderstandingProvider,
+  MusicUnderstandingWithDiagnostics,
+} from './provider';
+import {
+  BrowserAIDiagnosticSchema,
+  type BrowserAIDiagnostic,
+  MusicPreferencesSchema,
+  type MusicPreferences,
+} from './schemas';
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, Number(value.toFixed(4))));
@@ -16,17 +25,26 @@ export class RuleBasedMusicUnderstandingProvider implements MusicUnderstandingPr
   readonly id = 'deterministic-rules';
   readonly modelId = null;
   readonly backend = 'rules' as const;
+  private initTimeMs = 0;
 
   async initialise(onProgress?: (progress: ModelLoadProgress) => void): Promise<void> {
+    const t0 = Date.now();
     onProgress?.({
       status: 'fallback',
       progress: 100,
       backend: 'rules',
       message: 'Using lightweight on-device rules.',
     });
+    this.initTimeMs = Math.max(0, Date.now() - t0);
   }
 
   async analyse(text: string): Promise<MusicPreferences> {
+    const { preferences } = await this.analyseWithDiagnostics(text);
+    return preferences;
+  }
+
+  async analyseWithDiagnostics(text: string): Promise<MusicUnderstandingWithDiagnostics> {
+    const startedAt = Date.now();
     const trimmed = text.trim();
     if (!trimmed) {
       throw new Error('Describe a song, artist, or mood before analysing.');
@@ -34,14 +52,14 @@ export class RuleBasedMusicUnderstandingProvider implements MusicUnderstandingPr
 
     const parsed = parseMusicText(trimmed);
 
-    // Unmentioned emotions stay at a genuinely neutral baseline (0.28),
-    // while explicitly expressed ones jump clearly to 0.74–0.95.
     const scores: Record<string, number> = {};
+    const keywordScores: Record<string, number> = {};
     for (const dim of GEMS_DIMENSIONS) {
-      scores[dim] = parsed.emotionKeywords[dim] ?? 0.28;
+      const kw = parsed.emotionKeywords[dim];
+      if (kw !== undefined) keywordScores[dim] = clamp01(kw);
+      scores[dim] = kw ?? 0.28;
     }
 
-    // Derive Russell (1980) valence & arousal carefully without acoustic bias.
     const hasPos = (parsed.emotionKeywords.joyful_activation ?? 0) > 0 || (parsed.emotionKeywords.tenderness ?? 0) > 0;
     const hasSad = (parsed.emotionKeywords.sadness ?? 0) > 0;
     const hasPower = (parsed.emotionKeywords.power ?? 0) > 0;
@@ -105,6 +123,20 @@ export class RuleBasedMusicUnderstandingProvider implements MusicUnderstandingPr
       experienceParts.push(`without ${parsed.avoidEmotionLabels.slice(0, 2).join(' or ')}`);
     }
 
+    const emotionScores = {
+      wonder: clamp01(scores.wonder),
+      transcendence: clamp01(scores.transcendence),
+      tenderness: clamp01(scores.tenderness),
+      nostalgia: clamp01(scores.nostalgia),
+      peacefulness: clamp01(scores.peacefulness),
+      power: clamp01(scores.power),
+      joyful_activation: clamp01(scores.joyful_activation),
+      tension: clamp01(scores.tension),
+      sadness: clamp01(scores.sadness),
+      valence: clamp01(valence),
+      arousal: clamp01(arousal),
+    };
+
     const candidate: MusicPreferences = {
       reference_song: parsed.referenceSong,
       reference_artists: parsed.referenceArtists,
@@ -116,19 +148,7 @@ export class RuleBasedMusicUnderstandingProvider implements MusicUnderstandingPr
       avoid_emotions: parsed.avoidEmotionLabels,
       energy: parsed.energyHint ?? (arousal < 0.38 ? 'low' : arousal > 0.65 ? 'high' : 'medium'),
       desired_experience: experienceParts.join(' ').slice(0, 220),
-      emotion_scores: {
-        wonder: clamp01(scores.wonder),
-        transcendence: clamp01(scores.transcendence),
-        tenderness: clamp01(scores.tenderness),
-        nostalgia: clamp01(scores.nostalgia),
-        peacefulness: clamp01(scores.peacefulness),
-        power: clamp01(scores.power),
-        joyful_activation: clamp01(scores.joyful_activation),
-        tension: clamp01(scores.tension),
-        sadness: clamp01(scores.sadness),
-        valence: clamp01(valence),
-        arousal: clamp01(arousal),
-      },
+      emotion_scores: emotionScores,
       musical_preferences: musicalPrefs,
       constraints: {
         avoid_excessive_sadness: parsed.avoidExcessiveSadness,
@@ -142,6 +162,56 @@ export class RuleBasedMusicUnderstandingProvider implements MusicUnderstandingPr
       is_estimate: true,
     };
 
-    return MusicPreferencesSchema.parse(candidate);
+    const preferences = MusicPreferencesSchema.parse(candidate);
+    const diagnostic: BrowserAIDiagnostic = BrowserAIDiagnosticSchema.parse({
+      trace_schema_version: '1.0',
+      model_provider: 'deterministic-rules',
+      model_name: null,
+      model_version: 'rules-v1',
+      inference_backend: 'rules',
+      init_time_ms: this.initTimeMs,
+      inference_time_ms: Math.max(0, Date.now() - startedAt),
+      parsed_clauses: {
+        has_reference_song: Boolean(parsed.referenceSong),
+        has_negation: Boolean(parsed.negativeText),
+        positive_token_count: parsed.positiveText.split(/\s+/).filter(Boolean).length,
+        negative_token_count: parsed.negativeText ? parsed.negativeText.split(/\s+/).filter(Boolean).length : 0,
+        positive_text: parsed.positiveText.slice(0, 500),
+        negative_text: parsed.negativeText ? parsed.negativeText.slice(0, 500) : undefined,
+      },
+      extracted_emotions: emotionScores,
+      extracted_musical_preferences: musicalPrefs,
+      genre_detection: parsed.genreHints,
+      language_country_detection: {
+        languages: parsed.languageHints,
+        countries: parsed.countryHints,
+        era_decade: parsed.eraDecade,
+      },
+      reference_extraction: {
+        title: parsed.referenceSong?.title ?? null,
+        artist: parsed.referenceSong?.artist ?? null,
+        artists_mentioned: parsed.referenceArtists,
+      },
+      negative_constraint_detection: {
+        avoid_excessive_sadness: parsed.avoidExcessiveSadness,
+        avoid_high_tempo_peaks: parsed.avoidHighTempoPeaks,
+        avoid_aggressive_vocals: parsed.avoidAggressiveVocals,
+        instrumental_friendly: parsed.instrumentalFriendly,
+        negation_scores: {},
+      },
+      confidence_values: {
+        keyword_signal_ratio: clamp01(
+          Object.keys(keywordScores).length > 0 ? Math.min(1, Object.keys(keywordScores).length / 4) : 0.35
+        ),
+      },
+      semantic_scores: {},
+      keyword_scores: keywordScores,
+      blended_scores: emotionScores,
+      fallback_status: { triggered: false, reason: null },
+      parsing_errors: [],
+      model_errors: [],
+    });
+
+    return { preferences, diagnostic };
   }
 }
