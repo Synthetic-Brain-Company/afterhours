@@ -11,6 +11,7 @@ export interface ResolvedCandidate {
   versionTag: VersionTag;
   isrc?: string;
   durationMs?: number;
+  tags?: string[];
   confidence: number;
 }
 
@@ -161,6 +162,7 @@ export async function resolveReferenceTrack(opts: {
     versionTag: row.versionTag,
     isrc: row.isrc,
     durationMs: row.durationMs,
+    tags: row.tags,
     confidence: scoreCandidate(opts.title, opts.artist, row),
   }));
 

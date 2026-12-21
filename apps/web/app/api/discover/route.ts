@@ -69,16 +69,23 @@ export async function POST(request: Request) {
   let spotify = null;
 
   if (databaseUrl) {
+    const engineOpts = {
+      databaseUrl,
+      prompt: parsedInput.data.prompt ?? '',
+      moodTags: parsedInput.data.moodTags,
+      regulationMode: parsedInput.data.regulationMode,
+      constraints: parsedInput.data.constraints,
+      profile,
+      targetCount: 8,
+    };
+
     try {
-      recommendations = await runHybridRecommendationEngine({
-        databaseUrl,
-        prompt: parsedInput.data.prompt ?? '',
-        moodTags: parsedInput.data.moodTags,
-        regulationMode: parsedInput.data.regulationMode,
-        constraints: parsedInput.data.constraints,
-        profile,
-        targetCount: 8,
-      });
+      try {
+        recommendations = await runHybridRecommendationEngine(engineOpts);
+      } catch {
+        // Retry once transparently for Neon scale-to-zero cold-start hiccups.
+        recommendations = await runHybridRecommendationEngine(engineOpts);
+      }
 
       spotify = await deliverSpotifyPlaylistOrFallback({
         playlistName: recommendations.referenceTrack
@@ -104,7 +111,11 @@ export async function POST(request: Request) {
       }).catch(() => {
         // Non-fatal telemetry write failure must not break visitor responses.
       });
-    } catch {
+    } catch (err) {
+      console.error(
+        '[discover] recommendation engine failed:',
+        err instanceof Error ? err.message : String(err)
+      );
       recommendations = null;
     }
   }

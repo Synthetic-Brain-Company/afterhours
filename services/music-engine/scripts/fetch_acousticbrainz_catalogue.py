@@ -59,7 +59,7 @@ SEED_QUERIES: list[tuple[str, str]] = [
 ]
 
 EXCLUDED_TITLE_RE = re.compile(
-    r"\b(live|remix|karaoke|commentary|interview|rehearsal|outtake|medley|snippet|skit|sped up|slowed)\b",
+    r"\b(live|remix|karaoke|commentary|interview|rehearsal|outtake|medley|snippet|skit|sped up|slowed|a cappella|acappella|radio edit|instrumental version)\b",
     re.IGNORECASE,
 )
 
@@ -143,6 +143,10 @@ def map_acousticbrainz_record(
         + 0.20 * clamp(onset_rate / 7.5)
         + 0.18 * (1.0 - p_relaxed)
     )
+    # Normalize Essentia double-time octave errors on slow rubato/acoustic/ambient tracks
+    # without halving legitimately fast metal, punk, or energetic electronic tempos.
+    if tempo_bpm >= 152.0 and energy < 0.38 and p_aggressive < 0.20 and p_party < 0.22:
+        tempo_bpm = round(tempo_bpm / 2.0, 2)
     vocal_intimacy = r4((1.0 - p_instrumental) * (0.58 * p_acoustic + 0.42 * p_relaxed))
 
     # Russell (1980) valence/arousal projection from CC0 AcousticBrainz classifiers.
@@ -235,20 +239,36 @@ def map_acousticbrainz_record(
         val = str(ros["value"])
         mapped = ros_map.get(val)
         p_val = clamp(float(ros.get("probability", 0.5)))
-        if mapped and p_val >= 0.45 and mapped != meta.get("seed_genre"):
+        acoustic_or_rock_seed = meta.get("seed_genre") in {
+            "classical",
+            "modern classical",
+            "folk",
+            "indie folk",
+            "ambient",
+            "post-rock",
+            "alt-country",
+            "metal",
+            "heavy metal",
+            "punk",
+            "acoustic",
+            "singer-songwriter",
+        }
+        contradictory = acoustic_or_rock_seed and mapped in {"r&b", "hip hop", "dance"}
+        threshold = 0.85 if contradictory else 0.72
+        if mapped and p_val >= threshold and mapped != meta.get("seed_genre"):
             tags.append({"tag": mapped, "category": "genre", "weight": round(p_val, 3)})
 
     mood_pairs = [
-        ("acoustic", p_acoustic),
-        ("relaxed", p_relaxed),
-        ("happy", p_happy),
-        ("sad", p_sad),
-        ("energetic", p_party),
-        ("electronic", p_electronic),
-        ("instrumental", p_instrumental),
+        ("acoustic", p_acoustic, 0.65),
+        ("relaxed", p_relaxed, 0.65),
+        ("happy", p_happy, 0.68),
+        ("sad", p_sad, 0.65),
+        ("energetic", p_party, 0.65),
+        ("electronic", p_electronic if p_acoustic < 0.45 else 0.0, 0.72),
+        ("instrumental", p_instrumental, 0.68),
     ]
-    for m_name, m_prob in sorted(mood_pairs, key=lambda x: x[1], reverse=True):
-        if m_prob >= 0.65:
+    for m_name, m_prob, m_thresh in sorted(mood_pairs, key=lambda x: x[1], reverse=True):
+        if m_prob >= m_thresh:
             tags.append({"tag": m_name, "category": "mood", "weight": round(m_prob, 3)})
         if len(tags) >= 5:
             break
@@ -309,27 +329,35 @@ def fetch_candidates(
     existing_keys: set[tuple[str, str]],
     existing_mbids: set[str],
     max_candidates: int = 2400,
+    only_genres: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     seen_keys = set(existing_keys)
     seen_mbids = set(existing_mbids)
     candidates: list[dict[str, Any]] = []
 
-    for query, seed_genre in SEED_QUERIES:
+    queries = [
+        (q, g)
+        for q, g in SEED_QUERIES
+        if not only_genres or g.lower() in only_genres
+    ]
+
+    for query, seed_genre in queries:
         if len(candidates) >= max_candidates:
             break
         recordings = []
-        for attempt in range(2):
-            time.sleep(1.15 if attempt == 0 else 2.2)
+        backoff = [1.4, 2.8, 5.2, 8.5]
+        for wait_s in backoff:
+            time.sleep(wait_s)
             try:
                 r = client.get(
                     MB_BASE,
                     params={"query": query, "fmt": "json", "limit": 100},
-                    timeout=15.0,
+                    timeout=18.0,
                 )
                 if r.status_code == 200:
                     recordings = r.json().get("recordings") or []
                     break
-                if r.status_code != 503:
+                if r.status_code not in (429, 503):
                     print(f"[MB] {seed_genre}: HTTP {r.status_code}")
                     break
             except Exception as exc:
@@ -403,7 +431,8 @@ def enrich_with_acousticbrainz(
     client: httpx.Client,
     candidates: list[dict[str, Any]],
     target: int,
-    batch_size: int = 25,
+    batch_size: int = 12,
+    on_batch: Any = None,
 ) -> list[dict[str, Any]]:
     meta_by_id = {c["mbid"]: c for c in candidates}
     mbids = [c["mbid"] for c in candidates]
@@ -415,25 +444,25 @@ def enrich_with_acousticbrainz(
         batch = mbids[start : start + batch_size]
         ids_param = ";".join(batch)
         try:
-            hl_res = client.get(f"{AB_BASE}/high-level", params={"recording_ids": ids_param}, timeout=20.0)
+            hl_res = client.get(f"{AB_BASE}/high-level", params={"recording_ids": ids_param}, timeout=8.0)
             if hl_res.status_code != 200:
-                time.sleep(0.6)
+                time.sleep(0.4)
                 continue
             hl_data = hl_res.json()
             present = [m for m in batch if isinstance(hl_data.get(m), dict) and "0" in hl_data[m]]
             if not present:
-                time.sleep(0.25)
+                time.sleep(0.2)
                 continue
 
-            time.sleep(0.25)
-            ll_res = client.get(f"{AB_BASE}/low-level", params={"recording_ids": ";".join(present)}, timeout=25.0)
+            time.sleep(0.2)
+            ll_res = client.get(f"{AB_BASE}/low-level", params={"recording_ids": ";".join(present)}, timeout=8.0)
             if ll_res.status_code != 200:
-                time.sleep(0.6)
+                time.sleep(0.4)
                 continue
             ll_data = ll_res.json()
         except Exception as exc:
-            print(f"[AB] batch {start}: error {exc}")
-            time.sleep(0.8)
+            print(f"[AB] batch {start}: error {exc}", flush=True)
+            time.sleep(0.5)
             continue
 
         batch_added = 0
@@ -448,8 +477,10 @@ def enrich_with_acousticbrainz(
             if len(results) >= target:
                 break
 
-        print(f"[AB] batch {start:4d}-{start+len(batch):4d}: +{batch_added} matched (total={len(results)}/{target})")
-        time.sleep(0.25)
+        print(f"[AB] batch {start:4d}-{start+len(batch):4d}: +{batch_added} matched (total={len(results)}/{target})", flush=True)
+        if batch_added > 0 and callable(on_batch):
+            on_batch(results)
+        time.sleep(0.2)
 
     return results
 
@@ -458,6 +489,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--target", type=int, default=400)
     parser.add_argument("--append", action="store_true")
+    parser.add_argument("--genres", nargs="*", default=None, help="Optional subset of seed genres to fetch")
     parser.add_argument(
         "--out",
         type=Path,
@@ -475,13 +507,29 @@ def main() -> None:
             existing_keys.add((normalize_text(r["artist"]), normalize_text(r["title"])))
         print(f"Loaded {len(existing)} existing tracks for incremental expansion.")
 
-    headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
-    with httpx.Client(headers=headers, follow_redirects=True) as client:
-        candidates = fetch_candidates(client, existing_keys, existing_mbids, max_candidates=2400)
-        records = enrich_with_acousticbrainz(client, candidates, target=args.target)
+    only_genres = {g.lower().strip() for g in args.genres} if args.genres else None
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json", "Connection": "close"}
+    timeout_cfg = httpx.Timeout(8.0, connect=5.0)
+    limits_cfg = httpx.Limits(max_keepalive_connections=0)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+
+    def flush_partial(partial: list[dict[str, Any]]) -> None:
+        args.out.write_text(
+            json.dumps(existing + partial, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
+    with httpx.Client(headers=headers, timeout=timeout_cfg, limits=limits_cfg, follow_redirects=True) as client:
+        candidates = fetch_candidates(
+            client,
+            existing_keys,
+            existing_mbids,
+            max_candidates=2400,
+            only_genres=only_genres,
+        )
+        records = enrich_with_acousticbrainz(client, candidates, target=args.target, on_batch=flush_partial)
 
     combined = existing + records
-    args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(combined, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Wrote {len(combined)} total CC0 AcousticBrainz tracks (+{len(records)} new) -> {args.out}")
 

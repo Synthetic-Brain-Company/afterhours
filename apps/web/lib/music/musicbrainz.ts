@@ -11,6 +11,7 @@ export interface MusicBrainzCandidate {
   releaseYear?: number;
   durationMs?: number;
   isrc?: string;
+  tags?: string[];
   mbScore: number;
 }
 
@@ -21,9 +22,10 @@ interface MBRecording {
   length?: number;
   disambiguation?: string;
   isrcs?: string[];
+  tags?: Array<{ count?: number; name?: string }>;
   'artist-credit'?: Array<{
     name?: string;
-    artist?: { id?: string; name?: string };
+    artist?: { id?: string; name?: string; tags?: Array<{ count?: number; name?: string }> };
   }>;
   releases?: Array<{
     title?: string;
@@ -88,17 +90,27 @@ export class MusicBrainzClient {
 
     await this.throttle();
 
-    const response = await this.fetchImpl(url.toString(), {
-      method: 'GET',
-      headers: {
-        'User-Agent': this.userAgent,
-        Accept: 'application/json',
-      },
-      signal: AbortSignal.timeout(8_000),
-    });
+    const waitMs = [0, 850, 1_750];
+    let response: Response | null = null;
+    for (let attempt = 0; attempt < waitMs.length; attempt++) {
+      if (waitMs[attempt] > 0) {
+        await new Promise((resolve) => setTimeout(resolve, waitMs[attempt]));
+      }
+      response = await this.fetchImpl(url.toString(), {
+        method: 'GET',
+        headers: {
+          'User-Agent': this.userAgent,
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(5_000),
+      });
+      if (response.status !== 503 && response.status !== 429) {
+        break;
+      }
+    }
 
-    if (!response.ok) {
-      throw new Error(`MusicBrainz search failed with HTTP ${response.status}`);
+    if (!response || !response.ok) {
+      throw new Error(`MusicBrainz search failed with HTTP ${response?.status ?? 'unknown'}`);
     }
 
     const data = (await response.json()) as MBSearchResponse;
@@ -109,6 +121,14 @@ export class MusicBrainzClient {
       const firstCredit = rec['artist-credit']?.[0];
       const firstRelease = rec.releases?.[0];
       const yearMatch = firstRelease?.date?.match(/^(\d{4})/);
+
+      const rawTags = [
+        ...(rec.tags ?? []),
+        ...(firstCredit?.artist?.tags ?? []),
+      ]
+        .filter((t): t is { count?: number; name: string } => Boolean(t?.name?.trim()))
+        .sort((a, b) => (b.count ?? 0) - (a.count ?? 0));
+      const tags = [...new Set(rawTags.map((t) => t.name.trim().toLowerCase()))].slice(0, 6);
 
       return {
         recordingId: rec.id,
@@ -121,6 +141,7 @@ export class MusicBrainzClient {
         releaseYear: yearMatch ? Number(yearMatch[1]) : undefined,
         durationMs: typeof rec.length === 'number' ? rec.length : undefined,
         isrc: rec.isrcs?.[0],
+        tags,
         mbScore: typeof rec.score === 'number' ? rec.score / 100 : 0,
       };
     });

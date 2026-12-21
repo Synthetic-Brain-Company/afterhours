@@ -169,11 +169,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.979
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.714
       }
     ]
   },
@@ -349,11 +344,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.502
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.985
@@ -453,11 +443,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.617
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.747
@@ -545,11 +530,6 @@
         "tag": "dream pop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.47
       },
       {
         "tag": "relaxed",
@@ -839,11 +819,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.462
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.952
@@ -972,7 +947,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 152.95,
+      "tempo_bpm": 76.47,
       "energy": 0.1386,
       "acousticness": 0.5,
       "instrumentalness": 0.0277,
@@ -1000,7 +975,7 @@
       "gems_sadness": 0.5078
     },
     "musical_vector": [
-      0.7059,
+      0.2279,
       0.1386,
       0.5,
       0.0277,
@@ -1035,11 +1010,6 @@
         "tag": "dream pop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.45
       },
       {
         "tag": "relaxed",
@@ -1230,11 +1200,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.66
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.757
@@ -1344,11 +1309,6 @@
         "weight": 0.972
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.943
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.901
@@ -1373,7 +1333,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 153.85,
+      "tempo_bpm": 76.92,
       "energy": 0.1099,
       "acousticness": 0.0923,
       "instrumentalness": 0.5766,
@@ -1401,7 +1361,7 @@
       "gems_sadness": 0.5478
     },
     "musical_vector": [
-      0.7116,
+      0.2308,
       0.1099,
       0.0923,
       0.5766,
@@ -1527,19 +1487,9 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.517
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.98
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.67
       }
     ]
   },
@@ -1754,7 +1704,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 163.99,
+      "tempo_bpm": 82.0,
       "energy": 0.0678,
       "acousticness": 0.3867,
       "instrumentalness": 0.5651,
@@ -1782,7 +1732,7 @@
       "gems_sadness": 0.7072
     },
     "musical_vector": [
-      0.7749,
+      0.2625,
       0.0678,
       0.3867,
       0.5651,
@@ -2000,11 +1950,6 @@
         "tag": "dream pop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.505
       }
     ]
   },
@@ -2190,11 +2135,6 @@
         "weight": 0.88
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.908
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.866
@@ -2287,11 +2227,6 @@
         "tag": "dream pop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.521
       },
       {
         "tag": "electronic",
@@ -2586,11 +2521,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.588
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.938
@@ -2784,11 +2714,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.663
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.944
@@ -2876,11 +2801,6 @@
         "tag": "dream pop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.491
       }
     ]
   },
@@ -2965,11 +2885,6 @@
         "tag": "dream pop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.453
       },
       {
         "tag": "relaxed",
@@ -3257,11 +3172,6 @@
         "tag": "dream pop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.536
       },
       {
         "tag": "relaxed",
@@ -3645,11 +3555,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.627
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.997
@@ -3747,11 +3652,6 @@
         "tag": "dream pop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.631
       }
     ]
   },
@@ -3867,7 +3767,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 156.21,
+      "tempo_bpm": 78.11,
       "energy": 0.139,
       "acousticness": 0.3746,
       "instrumentalness": 0.8353,
@@ -3895,7 +3795,7 @@
       "gems_sadness": 0.439
     },
     "musical_vector": [
-      0.7263,
+      0.2382,
       0.139,
       0.3746,
       0.8353,
@@ -3945,11 +3845,6 @@
         "tag": "happy",
         "category": "mood",
         "weight": 0.835
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.679
       }
     ]
   },
@@ -4135,11 +4030,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.58
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.785
@@ -4239,11 +4129,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.574
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.997
@@ -4278,7 +4163,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 184.57,
+      "tempo_bpm": 92.28,
       "energy": 0.1467,
       "acousticness": 0.8133,
       "instrumentalness": 0.2486,
@@ -4306,7 +4191,7 @@
       "gems_sadness": 0.794
     },
     "musical_vector": [
-      0.9036,
+      0.3267,
       0.1467,
       0.8133,
       0.2486,
@@ -4341,11 +4226,6 @@
         "tag": "singer-songwriter",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.794
       },
       {
         "tag": "relaxed",
@@ -4645,11 +4525,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.654
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.965
@@ -4848,11 +4723,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.598
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.678
@@ -4940,11 +4810,6 @@
         "tag": "singer-songwriter",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.691
       },
       {
         "tag": "relaxed",
@@ -5442,11 +5307,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.801
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.866
@@ -5654,7 +5514,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.8,
+      "tempo_bpm": 82.4,
       "energy": 0.1194,
       "acousticness": 0.9912,
       "instrumentalness": 0.8244,
@@ -5682,7 +5542,7 @@
       "gems_sadness": 0.5909
     },
     "musical_vector": [
-      0.78,
+      0.265,
       0.1194,
       0.9912,
       0.8244,
@@ -5717,11 +5577,6 @@
         "tag": "singer-songwriter",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.625
       },
       {
         "tag": "acoustic",
@@ -5823,11 +5678,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.499
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.962
@@ -5927,11 +5777,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.505
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.944
@@ -6026,11 +5871,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.763
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.901
@@ -6060,7 +5900,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 154.73,
+      "tempo_bpm": 77.36,
       "energy": 0.2956,
       "acousticness": 0.6687,
       "instrumentalness": 0.2187,
@@ -6088,7 +5928,7 @@
       "gems_sadness": 0.3986
     },
     "musical_vector": [
-      0.7171,
+      0.2335,
       0.2956,
       0.6687,
       0.2187,
@@ -6123,11 +5963,6 @@
         "tag": "singer-songwriter",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.504
       },
       {
         "tag": "acoustic",
@@ -6253,7 +6088,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 161.54,
+      "tempo_bpm": 80.77,
       "energy": 0.1656,
       "acousticness": 0.5383,
       "instrumentalness": 0.9398,
@@ -6281,7 +6116,7 @@
       "gems_sadness": 0.4709
     },
     "musical_vector": [
-      0.7596,
+      0.2548,
       0.1656,
       0.5383,
       0.9398,
@@ -6316,11 +6151,6 @@
         "tag": "singer-songwriter",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.507
       },
       {
         "tag": "instrumental",
@@ -6422,11 +6252,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.496
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.941
@@ -6524,11 +6349,6 @@
         "tag": "singer-songwriter",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.529
       },
       {
         "tag": "acoustic",
@@ -6719,11 +6539,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.641
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.981
@@ -6823,11 +6638,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.582
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.754
@@ -6920,11 +6730,6 @@
         "tag": "singer-songwriter",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.616
       }
     ]
   },
@@ -7009,11 +6814,6 @@
         "tag": "singer-songwriter",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.513
       },
       {
         "tag": "electronic",
@@ -7233,7 +7033,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 163.26,
+      "tempo_bpm": 81.63,
       "energy": 0.1469,
       "acousticness": 0.9573,
       "instrumentalness": 0.0709,
@@ -7261,7 +7061,7 @@
       "gems_sadness": 0.5601
     },
     "musical_vector": [
-      0.7704,
+      0.2602,
       0.1469,
       0.9573,
       0.0709,
@@ -7426,7 +7226,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 154.55,
+      "tempo_bpm": 77.28,
       "energy": 0.1052,
       "acousticness": 0.679,
       "instrumentalness": 1.0,
@@ -7454,7 +7254,7 @@
       "gems_sadness": 0.5581
     },
     "musical_vector": [
-      0.7159,
+      0.233,
       0.1052,
       0.679,
       1.0,
@@ -7489,11 +7289,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.661
       },
       {
         "tag": "instrumental",
@@ -7902,11 +7697,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.681
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 1.0
@@ -8313,11 +8103,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.509
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.992
@@ -8415,11 +8200,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.701
       },
       {
         "tag": "acoustic",
@@ -8610,11 +8390,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.461
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.933
@@ -8649,7 +8424,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.75,
+      "tempo_bpm": 82.38,
       "energy": 0.1548,
       "acousticness": 0.8376,
       "instrumentalness": 0.0507,
@@ -8677,7 +8452,7 @@
       "gems_sadness": 0.7714
     },
     "musical_vector": [
-      0.7797,
+      0.2649,
       0.1548,
       0.8376,
       0.0507,
@@ -8748,7 +8523,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 155.8,
+      "tempo_bpm": 77.9,
       "energy": 0.2112,
       "acousticness": 0.8549,
       "instrumentalness": 0.0056,
@@ -8776,7 +8551,7 @@
       "gems_sadness": 0.7138
     },
     "musical_vector": [
-      0.7238,
+      0.2369,
       0.2112,
       0.8549,
       0.0056,
@@ -8811,11 +8586,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.575
       },
       {
         "tag": "relaxed",
@@ -9021,11 +8791,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.663
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.985
@@ -9123,11 +8888,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.455
       },
       {
         "tag": "instrumental",
@@ -9362,7 +9122,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.34,
+      "tempo_bpm": 82.17,
       "energy": 0.0866,
       "acousticness": 0.999,
       "instrumentalness": 0.9726,
@@ -9390,7 +9150,7 @@
       "gems_sadness": 0.9361
     },
     "musical_vector": [
-      0.7771,
+      0.2636,
       0.0866,
       0.999,
       0.9726,
@@ -9425,11 +9185,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.658
       },
       {
         "tag": "acoustic",
@@ -9531,11 +9286,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.684
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.974
@@ -9635,11 +9385,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.661
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.992
@@ -9732,11 +9477,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.705
       },
       {
         "tag": "relaxed",
@@ -9851,11 +9591,6 @@
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.935
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.838
       }
     ]
   },
@@ -9940,11 +9675,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.452
       },
       {
         "tag": "instrumental",
@@ -10150,11 +9880,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.668
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.758
@@ -10351,11 +10076,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.576
       },
       {
         "tag": "acoustic",
@@ -10769,11 +10489,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.695
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.971
@@ -10972,11 +10687,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.673
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 1.0
@@ -11011,7 +10721,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 178.21,
+      "tempo_bpm": 89.11,
       "energy": 0.2265,
       "acousticness": 0.9778,
       "instrumentalness": 0.982,
@@ -11039,7 +10749,7 @@
       "gems_sadness": 0.7602
     },
     "musical_vector": [
-      0.8638,
+      0.3069,
       0.2265,
       0.9778,
       0.982,
@@ -11074,11 +10784,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.502
       },
       {
         "tag": "instrumental",
@@ -11178,11 +10883,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.548
       },
       {
         "tag": "instrumental",
@@ -11388,11 +11088,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.714
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.732
@@ -11482,19 +11177,9 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.561
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.969
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.938
       }
     ]
   },
@@ -11579,11 +11264,6 @@
         "tag": "downtempo",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.639
       },
       {
         "tag": "electronic",
@@ -11698,11 +11378,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.838
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.668
       }
     ]
   },
@@ -11787,11 +11462,6 @@
         "tag": "downtempo",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.478
       },
       {
         "tag": "instrumental",
@@ -11995,11 +11665,6 @@
         "tag": "downtempo",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.688
       },
       {
         "tag": "sad",
@@ -12383,11 +12048,6 @@
         "weight": 0.988
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.864
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.761
@@ -12584,11 +12244,6 @@
         "tag": "happy",
         "category": "mood",
         "weight": 0.908
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.682
       }
     ]
   },
@@ -12673,11 +12328,6 @@
         "tag": "downtempo",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.709
       },
       {
         "tag": "instrumental",
@@ -12873,11 +12523,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.692
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.802
@@ -13071,19 +12716,9 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.592
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.717
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.653
       }
     ]
   },
@@ -13170,19 +12805,9 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.711
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.804
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.698
       }
     ]
   },
@@ -13267,11 +12892,6 @@
         "tag": "downtempo",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.496
       },
       {
         "tag": "electronic",
@@ -13670,16 +13290,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.505
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.963
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.895
@@ -13878,11 +13488,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.573
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.699
@@ -14069,11 +13674,6 @@
         "tag": "downtempo",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.709
       }
     ]
   },
@@ -14095,7 +13695,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 156.25,
+      "tempo_bpm": 78.12,
       "energy": 0.1079,
       "acousticness": 0.3044,
       "instrumentalness": 0.9973,
@@ -14123,7 +13723,7 @@
       "gems_sadness": 0.5773
     },
     "musical_vector": [
-      0.7266,
+      0.2383,
       0.1079,
       0.3044,
       0.9973,
@@ -14158,11 +13758,6 @@
         "tag": "downtempo",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.477
       },
       {
         "tag": "instrumental",
@@ -14452,11 +14047,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.66
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.996
@@ -14554,11 +14144,6 @@
         "tag": "downtempo",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.548
       },
       {
         "tag": "electronic",
@@ -14749,11 +14334,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.566
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.993
@@ -14851,11 +14431,6 @@
         "tag": "downtempo",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.704
       },
       {
         "tag": "instrumental",
@@ -15041,11 +14616,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.521
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.853
@@ -15145,11 +14715,6 @@
         "weight": 0.955
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.887
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.696
@@ -15174,7 +14739,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 161.7,
+      "tempo_bpm": 80.85,
       "energy": 0.1041,
       "acousticness": 0.2403,
       "instrumentalness": 0.911,
@@ -15202,7 +14767,7 @@
       "gems_sadness": 0.7227
     },
     "musical_vector": [
-      0.7606,
+      0.2553,
       0.1041,
       0.2403,
       0.911,
@@ -15336,16 +14901,6 @@
         "tag": "downtempo",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.492
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.811
       },
       {
         "tag": "relaxed",
@@ -15541,11 +15096,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.532
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -15679,7 +15229,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 161.6,
+      "tempo_bpm": 80.8,
       "energy": 0.1712,
       "acousticness": 0.2042,
       "instrumentalness": 0.9824,
@@ -15707,7 +15257,7 @@
       "gems_sadness": 0.5662
     },
     "musical_vector": [
-      0.76,
+      0.255,
       0.1712,
       0.2042,
       0.9824,
@@ -15778,7 +15328,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 155.66,
+      "tempo_bpm": 77.83,
       "energy": 0.2251,
       "acousticness": 0.7132,
       "instrumentalness": 0.0183,
@@ -15806,7 +15356,7 @@
       "gems_sadness": 0.6748
     },
     "musical_vector": [
-      0.7229,
+      0.2364,
       0.2251,
       0.7132,
       0.0183,
@@ -15841,11 +15391,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.486
       },
       {
         "tag": "relaxed",
@@ -15940,11 +15485,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.656
       },
       {
         "tag": "relaxed",
@@ -16046,11 +15586,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.705
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.986
@@ -16148,11 +15683,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.466
       },
       {
         "tag": "acoustic",
@@ -16351,11 +15881,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.454
       },
       {
         "tag": "instrumental",
@@ -16653,11 +16178,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.591
       },
       {
         "tag": "relaxed",
@@ -16962,11 +16482,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.489
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.943
@@ -17105,7 +16620,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.0987,
       "acousticness": 0.9971,
       "instrumentalness": 0.0838,
@@ -17133,7 +16648,7 @@
       "gems_sadness": 0.7723
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.0987,
       0.9971,
       0.0838,
@@ -17209,7 +16724,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.25,
+      "tempo_bpm": 82.12,
       "energy": 0.2112,
       "acousticness": 0.511,
       "instrumentalness": 0.1044,
@@ -17237,7 +16752,7 @@
       "gems_sadness": 0.3799
     },
     "musical_vector": [
-      0.7766,
+      0.2633,
       0.2112,
       0.511,
       0.1044,
@@ -17272,11 +16787,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.619
       }
     ]
   },
@@ -17462,11 +16972,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.542
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -17501,7 +17006,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.1543,
       "acousticness": 0.9416,
       "instrumentalness": 0.0089,
@@ -17529,7 +17034,7 @@
       "gems_sadness": 0.8533
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.1543,
       0.9416,
       0.0089,
@@ -17566,11 +17071,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.71
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.942
@@ -17605,7 +17105,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 155.42,
+      "tempo_bpm": 77.71,
       "energy": 0.1255,
       "acousticness": 0.9993,
       "instrumentalness": 0.0145,
@@ -17633,7 +17133,7 @@
       "gems_sadness": 0.799
     },
     "musical_vector": [
-      0.7214,
+      0.2357,
       0.1255,
       0.9993,
       0.0145,
@@ -17668,11 +17168,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.494
       },
       {
         "tag": "acoustic",
@@ -17977,11 +17472,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.68
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.958
@@ -18081,11 +17571,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.562
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.974
@@ -18120,7 +17605,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 154.66,
+      "tempo_bpm": 77.33,
       "energy": 0.1037,
       "acousticness": 0.0956,
       "instrumentalness": 1.0,
@@ -18148,7 +17633,7 @@
       "gems_sadness": 0.4607
     },
     "musical_vector": [
-      0.7166,
+      0.2333,
       0.1037,
       0.0956,
       1.0,
@@ -18183,11 +17668,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.804
       },
       {
         "tag": "instrumental",
@@ -18287,11 +17767,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.603
       },
       {
         "tag": "acoustic",
@@ -18492,11 +17967,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.55
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.983
@@ -18596,11 +18066,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.574
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.921
@@ -18698,11 +18163,6 @@
         "tag": "pop",
         "category": "genre",
         "weight": 0.756
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.689
       },
       {
         "tag": "relaxed",
@@ -18893,11 +18353,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.478
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.694
@@ -19076,11 +18531,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.707
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.986
@@ -19180,11 +18630,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.518
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.918
@@ -19277,11 +18722,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.614
       },
       {
         "tag": "relaxed",
@@ -19383,11 +18823,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.596
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.793
@@ -19475,11 +18910,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.692
       },
       {
         "tag": "relaxed",
@@ -19581,11 +19011,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.588
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.979
@@ -19678,11 +19103,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.675
       },
       {
         "tag": "relaxed",
@@ -19881,11 +19301,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.548
       },
       {
         "tag": "instrumental",
@@ -20091,11 +19506,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.698
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.987
@@ -20195,11 +19605,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.625
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.979
@@ -20229,7 +19634,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 178.21,
+      "tempo_bpm": 89.11,
       "energy": 0.1362,
       "acousticness": 0.9887,
       "instrumentalness": 0.0305,
@@ -20257,7 +19662,7 @@
       "gems_sadness": 0.7751
     },
     "musical_vector": [
-      0.8638,
+      0.3069,
       0.1362,
       0.9887,
       0.0305,
@@ -20391,11 +19796,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.452
       },
       {
         "tag": "acoustic",
@@ -20982,11 +20382,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.624
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.973
@@ -21289,11 +20684,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.819
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.992
@@ -21386,11 +20776,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.619
       },
       {
         "tag": "relaxed",
@@ -21492,11 +20877,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.487
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.993
@@ -21526,7 +20906,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 154.93,
+      "tempo_bpm": 77.47,
       "energy": 0.3724,
       "acousticness": 0.808,
       "instrumentalness": 0.0078,
@@ -21554,7 +20934,7 @@
       "gems_sadness": 0.4149
     },
     "musical_vector": [
-      0.7183,
+      0.2342,
       0.3724,
       0.808,
       0.0078,
@@ -21620,7 +21000,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 163.52,
+      "tempo_bpm": 81.76,
       "energy": 0.2443,
       "acousticness": 0.7641,
       "instrumentalness": 0.028,
@@ -21648,7 +21028,7 @@
       "gems_sadness": 0.5068
     },
     "musical_vector": [
-      0.772,
+      0.261,
       0.2443,
       0.7641,
       0.028,
@@ -21685,11 +21065,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.577
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.817
@@ -21724,7 +21099,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 184.57,
+      "tempo_bpm": 92.28,
       "energy": 0.1195,
       "acousticness": 0.989,
       "instrumentalness": 0.0058,
@@ -21752,7 +21127,7 @@
       "gems_sadness": 0.668
     },
     "musical_vector": [
-      0.9036,
+      0.3267,
       0.1195,
       0.989,
       0.0058,
@@ -21787,11 +21162,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.544
       },
       {
         "tag": "acoustic",
@@ -21891,11 +21261,6 @@
         "tag": "folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.59
       },
       {
         "tag": "relaxed",
@@ -22031,7 +21396,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 155.79,
+      "tempo_bpm": 77.89,
       "energy": 0.2676,
       "acousticness": 0.4264,
       "instrumentalness": 0.0159,
@@ -22059,7 +21424,7 @@
       "gems_sadness": 0.3859
     },
     "musical_vector": [
-      0.7237,
+      0.2368,
       0.2676,
       0.4264,
       0.0159,
@@ -22284,11 +21649,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.481
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.992
@@ -22323,7 +21683,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 163.33,
+      "tempo_bpm": 81.67,
       "energy": 0.104,
       "acousticness": 0.9688,
       "instrumentalness": 0.866,
@@ -22351,7 +21711,7 @@
       "gems_sadness": 0.5617
     },
     "musical_vector": [
-      0.7708,
+      0.2604,
       0.104,
       0.9688,
       0.866,
@@ -22695,11 +22055,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.481
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.96
@@ -22794,11 +22149,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.527
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.791
@@ -22891,11 +22241,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.709
       }
     ]
   },
@@ -22980,11 +22325,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.712
       },
       {
         "tag": "happy",
@@ -23267,11 +22607,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.54
       },
       {
         "tag": "happy",
@@ -24046,11 +23381,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.647
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.988
@@ -24085,7 +23415,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 161.63,
+      "tempo_bpm": 80.81,
       "energy": 0.2779,
       "acousticness": 0.1424,
       "instrumentalness": 0.5297,
@@ -24113,7 +23443,7 @@
       "gems_sadness": 0.2503
     },
     "musical_vector": [
-      0.7602,
+      0.2551,
       0.2779,
       0.1424,
       0.5297,
@@ -24148,11 +23478,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.514
       },
       {
         "tag": "happy",
@@ -24343,11 +23668,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.623
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -24447,16 +23767,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.475
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.98
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.968
@@ -24549,11 +23859,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.614
       },
       {
         "tag": "acoustic",
@@ -24759,11 +24064,6 @@
         "weight": 0.995
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.927
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.809
@@ -24853,11 +24153,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.474
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.914
@@ -24945,11 +24240,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.564
       },
       {
         "tag": "instrumental",
@@ -25049,11 +24339,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.635
       }
     ]
   },
@@ -25699,11 +24984,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.629
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.965
@@ -25738,7 +25018,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 155.42,
+      "tempo_bpm": 77.71,
       "energy": 0.1314,
       "acousticness": 0.85,
       "instrumentalness": 0.9804,
@@ -25766,7 +25046,7 @@
       "gems_sadness": 0.5174
     },
     "musical_vector": [
-      0.7214,
+      0.2357,
       0.1314,
       0.85,
       0.9804,
@@ -25905,11 +25185,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.605
       }
     ]
   },
@@ -26088,11 +25363,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.498
       },
       {
         "tag": "instrumental",
@@ -26281,11 +25551,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.534
       }
     ]
   },
@@ -26748,11 +26013,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.665
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.986
@@ -26850,11 +26110,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.701
       }
     ]
   },
@@ -26876,7 +26131,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.3236,
       "acousticness": 0.5189,
       "instrumentalness": 0.0232,
@@ -26904,7 +26159,7 @@
       "gems_sadness": 0.3012
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.3236,
       0.5189,
       0.0232,
@@ -26939,11 +26194,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.601
       },
       {
         "tag": "happy",
@@ -27035,19 +26285,9 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.574
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.809
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.66
       }
     ]
   },
@@ -27132,11 +26372,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.678
       },
       {
         "tag": "instrumental",
@@ -27238,11 +26473,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.546
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.713
@@ -27330,11 +26560,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.474
       }
     ]
   },
@@ -27513,11 +26738,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.609
       },
       {
         "tag": "instrumental",
@@ -27815,16 +27035,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.454
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.707
       }
     ]
   },
@@ -28411,11 +27621,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.691
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.947
@@ -28812,11 +28017,6 @@
         "weight": 0.991
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.922
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.903
@@ -28924,11 +28124,6 @@
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.851
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.8
       }
     ]
   },
@@ -29013,11 +28208,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.461
       },
       {
         "tag": "instrumental",
@@ -29247,7 +28437,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 162.98,
+      "tempo_bpm": 81.49,
       "energy": 0.1037,
       "acousticness": 0.6672,
       "instrumentalness": 0.8501,
@@ -29275,7 +28465,7 @@
       "gems_sadness": 0.7008
     },
     "musical_vector": [
-      0.7686,
+      0.2593,
       0.1037,
       0.6672,
       0.8501,
@@ -29416,11 +28606,6 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.588
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.898
@@ -29429,11 +28614,6 @@
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.764
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.658
       }
     ]
   },
@@ -29518,11 +28698,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.507
       },
       {
         "tag": "instrumental",
@@ -29622,11 +28797,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.487
       },
       {
         "tag": "instrumental",
@@ -29733,11 +28903,6 @@
         "weight": 0.921
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.977
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.976
@@ -29825,11 +28990,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.519
       },
       {
         "tag": "instrumental",
@@ -30030,11 +29190,6 @@
         "weight": 0.85
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.924
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.659
@@ -30124,11 +29279,6 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.614
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.907
@@ -30216,11 +29366,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.675
       },
       {
         "tag": "electronic",
@@ -30315,11 +29460,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.666
       },
       {
         "tag": "electronic",
@@ -30721,11 +29861,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.55
       },
       {
         "tag": "relaxed",
@@ -31262,7 +30397,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 162.47,
+      "tempo_bpm": 81.23,
       "energy": 0.3448,
       "acousticness": 0.0916,
       "instrumentalness": 0.9002,
@@ -31290,7 +30425,7 @@
       "gems_sadness": 0.4886
     },
     "musical_vector": [
-      0.7654,
+      0.2577,
       0.3448,
       0.0916,
       0.9002,
@@ -31416,11 +30551,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.498
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.775
@@ -31508,11 +30638,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.684
       },
       {
         "tag": "electronic",
@@ -31609,19 +30734,9 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.491
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.931
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.769
       }
     ]
   },
@@ -31807,19 +30922,9 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.583
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.766
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.715
       },
       {
         "tag": "relaxed",
@@ -32008,11 +31113,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.459
       },
       {
         "tag": "instrumental",
@@ -32317,11 +31417,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.54
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.754
@@ -32508,11 +31603,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.626
       },
       {
         "tag": "energetic",
@@ -32726,11 +31816,6 @@
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.734
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.687
       }
     ]
   },
@@ -33340,11 +32425,6 @@
         "tag": "happy",
         "category": "mood",
         "weight": 0.96
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.901
       }
     ]
   },
@@ -33624,11 +32704,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.523
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.972
@@ -33827,19 +32902,9 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.693
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.973
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.828
       },
       {
         "tag": "happy",
@@ -34023,11 +33088,6 @@
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.985
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.972
       },
       {
         "tag": "energetic",
@@ -34221,16 +33281,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.652
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.859
       }
     ]
   },
@@ -34315,11 +33365,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.509
       },
       {
         "tag": "energetic",
@@ -34508,11 +33553,6 @@
         "tag": "electronic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.552
       },
       {
         "tag": "electronic",
@@ -34711,11 +33751,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.565
       }
     ]
   },
@@ -34800,11 +33835,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.615
       }
     ]
   },
@@ -34889,11 +33919,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.533
       },
       {
         "tag": "happy",
@@ -34993,11 +34018,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.631
       },
       {
         "tag": "relaxed",
@@ -35193,11 +34213,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.689
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.791
@@ -35290,11 +34305,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.666
       }
     ]
   },
@@ -35379,11 +34389,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.662
       },
       {
         "tag": "instrumental",
@@ -35478,11 +34483,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.643
       }
     ]
   },
@@ -35964,7 +34964,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 163.85,
+      "tempo_bpm": 81.92,
       "energy": 0.1378,
       "acousticness": 0.9658,
       "instrumentalness": 0.5521,
@@ -35992,7 +34992,7 @@
       "gems_sadness": 0.8644
     },
     "musical_vector": [
-      0.7741,
+      0.262,
       0.1378,
       0.9658,
       0.5521,
@@ -36063,7 +35063,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 166.23,
+      "tempo_bpm": 83.11,
       "energy": 0.3348,
       "acousticness": 0.6855,
       "instrumentalness": 0.0936,
@@ -36091,7 +35091,7 @@
       "gems_sadness": 0.5085
     },
     "musical_vector": [
-      0.7889,
+      0.2694,
       0.3348,
       0.6855,
       0.0936,
@@ -36309,11 +35309,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.537
       },
       {
         "tag": "acoustic",
@@ -36601,11 +35596,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.521
       }
     ]
   },
@@ -36627,7 +35617,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 162.48,
+      "tempo_bpm": 81.24,
       "energy": 0.2017,
       "acousticness": 0.5495,
       "instrumentalness": 0.2097,
@@ -36655,7 +35645,7 @@
       "gems_sadness": 0.6517
     },
     "musical_vector": [
-      0.7655,
+      0.2577,
       0.2017,
       0.5495,
       0.2097,
@@ -37152,11 +36142,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.619
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.768
@@ -37249,11 +36234,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.497
       }
     ]
   },
@@ -37447,11 +36427,6 @@
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.793
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.697
       }
     ]
   },
@@ -37536,11 +36511,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.475
       },
       {
         "tag": "relaxed",
@@ -38107,19 +37077,9 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.462
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.884
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.655
       }
     ]
   },
@@ -38300,11 +37260,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.723
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.99
@@ -38392,11 +37347,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.569
       },
       {
         "tag": "happy",
@@ -38575,11 +37525,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.666
       }
     ]
   },
@@ -38664,11 +37609,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.472
       },
       {
         "tag": "instrumental",
@@ -38768,11 +37708,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.542
       },
       {
         "tag": "instrumental",
@@ -39062,11 +37997,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.479
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.946
@@ -39075,11 +38005,6 @@
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.862
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.719
       }
     ]
   },
@@ -39265,11 +38190,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.536
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.997
@@ -39362,11 +38282,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.495
       },
       {
         "tag": "relaxed",
@@ -39466,11 +38381,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.534
       },
       {
         "tag": "relaxed",
@@ -39659,11 +38569,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.464
       },
       {
         "tag": "relaxed",
@@ -40032,11 +38937,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.462
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.94
@@ -40134,11 +39034,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.675
       },
       {
         "tag": "instrumental",
@@ -40334,11 +39229,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.53
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -40436,11 +39326,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.632
       },
       {
         "tag": "relaxed",
@@ -40571,7 +39456,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.1086,
       "acousticness": 0.0238,
       "instrumentalness": 1.0,
@@ -40599,7 +39484,7 @@
       "gems_sadness": 0.5525
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.1086,
       0.0238,
       1.0,
@@ -40634,11 +39519,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.655
       },
       {
         "tag": "instrumental",
@@ -41050,11 +39930,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.917
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.871
       }
     ]
   },
@@ -41139,11 +40014,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.461
       },
       {
         "tag": "relaxed",
@@ -41339,11 +40209,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.464
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.732
@@ -41436,11 +40301,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.831
       },
       {
         "tag": "instrumental",
@@ -41540,11 +40400,6 @@
         "tag": "alt-country",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.459
       },
       {
         "tag": "relaxed",
@@ -41659,11 +40514,6 @@
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.839
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.768
       }
     ]
   },
@@ -41953,11 +40803,6 @@
         "weight": 0.926
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.989
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.974
@@ -42050,11 +40895,6 @@
         "tag": "trip hop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.61
       },
       {
         "tag": "relaxed",
@@ -42255,11 +41095,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.566
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -42357,11 +41192,6 @@
         "tag": "trip hop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.703
       },
       {
         "tag": "instrumental",
@@ -42567,11 +41397,6 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.657
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.979
@@ -42676,11 +41501,6 @@
         "weight": 0.988
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.993
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.862
@@ -42768,11 +41588,6 @@
         "tag": "trip hop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.645
       },
       {
         "tag": "electronic",
@@ -43161,11 +41976,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.592
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.944
@@ -43374,11 +42184,6 @@
         "weight": 0.999
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.994
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.913
@@ -43408,7 +42213,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 165.32,
+      "tempo_bpm": 82.66,
       "energy": 0.1758,
       "acousticness": 0.0956,
       "instrumentalness": 0.97,
@@ -43436,7 +42241,7 @@
       "gems_sadness": 0.6765
     },
     "musical_vector": [
-      0.7833,
+      0.2666,
       0.1758,
       0.0956,
       0.97,
@@ -43577,19 +42382,9 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.547
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.939
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.828
       },
       {
         "tag": "acoustic",
@@ -43874,11 +42669,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.491
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.982
@@ -44082,19 +42872,9 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.69
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.975
       },
       {
         "tag": "relaxed",
@@ -44194,11 +42974,6 @@
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.924
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.872
       },
       {
         "tag": "acoustic",
@@ -44404,11 +43179,6 @@
         "weight": 0.979
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.962
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.776
@@ -44496,11 +43266,6 @@
         "tag": "trip hop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.476
       },
       {
         "tag": "electronic",
@@ -44701,11 +43466,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.627
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.968
@@ -44805,19 +43565,9 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.557
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 1.0
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.998
       },
       {
         "tag": "energetic",
@@ -45013,16 +43763,6 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.467
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.993
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.919
@@ -45115,11 +43855,6 @@
         "tag": "trip hop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.595
       },
       {
         "tag": "instrumental",
@@ -45221,11 +43956,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.647
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.929
@@ -45325,11 +44055,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.451
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -45427,11 +44152,6 @@
         "tag": "trip hop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.474
       },
       {
         "tag": "electronic",
@@ -45622,11 +44342,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.47
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -45736,11 +44451,6 @@
         "weight": 0.996
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.993
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.966
@@ -45828,11 +44538,6 @@
         "tag": "trip hop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.622
       },
       {
         "tag": "relaxed",
@@ -46038,11 +44743,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.553
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.976
@@ -46140,16 +44840,6 @@
         "tag": "trip hop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.496
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.97
       },
       {
         "tag": "relaxed",
@@ -46251,11 +44941,6 @@
         "weight": 0.957
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.833
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.718
@@ -46343,11 +45028,6 @@
         "tag": "trip hop",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.592
       },
       {
         "tag": "electronic",
@@ -46444,11 +45124,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.602
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.994
@@ -46483,7 +45158,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 161.5,
+      "tempo_bpm": 80.75,
       "energy": 0.2047,
       "acousticness": 0.762,
       "instrumentalness": 0.4595,
@@ -46511,7 +45186,7 @@
       "gems_sadness": 0.6684
     },
     "musical_vector": [
-      0.7594,
+      0.2547,
       0.2047,
       0.762,
       0.4595,
@@ -46556,11 +45231,6 @@
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.762
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.658
       }
     ]
   },
@@ -46840,19 +45510,9 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.518
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.981
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.779
       },
       {
         "tag": "instrumental",
@@ -46954,11 +45614,6 @@
         "weight": 0.989
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.847
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.766
@@ -47048,11 +45703,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.464
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.893
@@ -47082,7 +45732,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 152.18,
+      "tempo_bpm": 76.09,
       "energy": 0.0737,
       "acousticness": 1.0,
       "instrumentalness": 1.0,
@@ -47110,7 +45760,7 @@
       "gems_sadness": 0.8756
     },
     "musical_vector": [
-      0.7011,
+      0.2256,
       0.0737,
       1.0,
       1.0,
@@ -47186,7 +45836,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.0893,
       "acousticness": 0.9947,
       "instrumentalness": 1.0,
@@ -47214,7 +45864,7 @@
       "gems_sadness": 0.7106
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.0893,
       0.9947,
       1.0,
@@ -47290,7 +45940,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 178.21,
+      "tempo_bpm": 89.11,
       "energy": 0.077,
       "acousticness": 1.0,
       "instrumentalness": 0.9888,
@@ -47318,7 +45968,7 @@
       "gems_sadness": 0.8789
     },
     "musical_vector": [
-      0.8638,
+      0.3069,
       0.077,
       1.0,
       0.9888,
@@ -47563,11 +46213,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.686
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.996
@@ -47810,7 +46455,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 163.33,
+      "tempo_bpm": 81.67,
       "energy": 0.0696,
       "acousticness": 0.9907,
       "instrumentalness": 0.991,
@@ -47838,7 +46483,7 @@
       "gems_sadness": 0.6694
     },
     "musical_vector": [
-      0.7708,
+      0.2604,
       0.0696,
       0.9907,
       0.991,
@@ -48330,7 +46975,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.0794,
       "acousticness": 0.9994,
       "instrumentalness": 0.9797,
@@ -48358,7 +47003,7 @@
       "gems_sadness": 0.9455
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.0794,
       0.9994,
       0.9797,
@@ -48497,11 +47142,6 @@
         "tag": "piano",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.554
       },
       {
         "tag": "instrumental",
@@ -48954,7 +47594,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 163.99,
+      "tempo_bpm": 82.0,
       "energy": 0.0901,
       "acousticness": 0.4725,
       "instrumentalness": 1.0,
@@ -48982,7 +47622,7 @@
       "gems_sadness": 0.5504
     },
     "musical_vector": [
-      0.7749,
+      0.2625,
       0.0901,
       0.4725,
       1.0,
@@ -49157,7 +47797,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.1563,
       "acousticness": 0.6313,
       "instrumentalness": 1.0,
@@ -49185,7 +47825,7 @@
       "gems_sadness": 0.733
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.1563,
       0.6313,
       1.0,
@@ -49430,11 +48070,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.685
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -49534,11 +48169,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.563
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -49636,11 +48266,6 @@
         "tag": "piano",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.509
       },
       {
         "tag": "instrumental",
@@ -49781,7 +48406,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.0658,
       "acousticness": 0.9127,
       "instrumentalness": 0.9955,
@@ -49809,7 +48434,7 @@
       "gems_sadness": 0.681
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.0658,
       0.9127,
       0.9955,
@@ -50093,7 +48718,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 178.21,
+      "tempo_bpm": 89.11,
       "energy": 0.1005,
       "acousticness": 0.9838,
       "instrumentalness": 1.0,
@@ -50121,7 +48746,7 @@
       "gems_sadness": 0.6703
     },
     "musical_vector": [
-      0.8638,
+      0.3069,
       0.1005,
       0.9838,
       1.0,
@@ -50197,7 +48822,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 184.57,
+      "tempo_bpm": 92.28,
       "energy": 0.1059,
       "acousticness": 1.0,
       "instrumentalness": 1.0,
@@ -50225,7 +48850,7 @@
       "gems_sadness": 0.8666
     },
     "musical_vector": [
-      0.9036,
+      0.3267,
       0.1059,
       1.0,
       1.0,
@@ -50405,7 +49030,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 184.57,
+      "tempo_bpm": 92.28,
       "energy": 0.0787,
       "acousticness": 1.0,
       "instrumentalness": 1.0,
@@ -50433,7 +49058,7 @@
       "gems_sadness": 0.9152
     },
     "musical_vector": [
-      0.9036,
+      0.3267,
       0.0787,
       1.0,
       1.0,
@@ -50717,7 +49342,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 178.21,
+      "tempo_bpm": 89.11,
       "energy": 0.0819,
       "acousticness": 0.9999,
       "instrumentalness": 1.0,
@@ -50745,7 +49370,7 @@
       "gems_sadness": 0.8037
     },
     "musical_vector": [
-      0.8638,
+      0.3069,
       0.0819,
       0.9999,
       1.0,
@@ -50886,11 +49511,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.496
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.987
@@ -50990,19 +49610,9 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.462
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.98
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.953
       },
       {
         "tag": "relaxed",
@@ -51094,11 +49704,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.617
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.882
@@ -51186,11 +49791,6 @@
         "tag": "chillout",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.57
       },
       {
         "tag": "electronic",
@@ -51389,11 +49989,6 @@
         "tag": "chillout",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.556
       },
       {
         "tag": "instrumental",
@@ -51688,11 +50283,6 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.64
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.973
@@ -51899,11 +50489,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.953
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.686
       }
     ]
   },
@@ -52193,11 +50778,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.68
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.957
@@ -52206,11 +50786,6 @@
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.775
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.701
       }
     ]
   },
@@ -52336,7 +50911,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 178.21,
+      "tempo_bpm": 89.11,
       "energy": 0.2365,
       "acousticness": 0.582,
       "instrumentalness": 0.0001,
@@ -52364,7 +50939,7 @@
       "gems_sadness": 0.5209
     },
     "musical_vector": [
-      0.8638,
+      0.3069,
       0.2365,
       0.582,
       0.0001,
@@ -52490,19 +51065,9 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.604
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.995
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.913
       },
       {
         "tag": "relaxed",
@@ -52594,11 +51159,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.476
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.993
@@ -52628,7 +51188,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.2602,
       "acousticness": 0.4878,
       "instrumentalness": 0.7047,
@@ -52656,7 +51216,7 @@
       "gems_sadness": 0.4828
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.2602,
       0.4878,
       0.7047,
@@ -52691,11 +51251,6 @@
         "tag": "chillout",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.619
       },
       {
         "tag": "instrumental",
@@ -52787,19 +51342,9 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.65
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.848
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.695
       }
     ]
   },
@@ -52990,11 +51535,6 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.517
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.979
@@ -53094,11 +51634,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.511
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.992
@@ -53133,7 +51668,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 156.38,
+      "tempo_bpm": 78.19,
       "energy": 0.1207,
       "acousticness": 0.0956,
       "instrumentalness": 0.997,
@@ -53161,7 +51696,7 @@
       "gems_sadness": 0.4501
     },
     "musical_vector": [
-      0.7274,
+      0.2387,
       0.1207,
       0.0956,
       0.997,
@@ -53401,11 +51936,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.69
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.946
@@ -53617,11 +52147,6 @@
         "tag": "sad",
         "category": "mood",
         "weight": 0.728
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.71
       }
     ]
   },
@@ -53836,7 +52361,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 162.02,
+      "tempo_bpm": 81.01,
       "energy": 0.3784,
       "acousticness": 0.5,
       "instrumentalness": 0.884,
@@ -53864,7 +52389,7 @@
       "gems_sadness": 0.4605
     },
     "musical_vector": [
-      0.7626,
+      0.2563,
       0.3784,
       0.5,
       0.884,
@@ -54003,11 +52528,6 @@
         "tag": "sad",
         "category": "mood",
         "weight": 0.782
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.712
       }
     ]
   },
@@ -54029,7 +52549,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 161.5,
+      "tempo_bpm": 80.75,
       "energy": 0.1605,
       "acousticness": 0.0054,
       "instrumentalness": 0.9136,
@@ -54057,7 +52577,7 @@
       "gems_sadness": 0.5335
     },
     "musical_vector": [
-      0.7594,
+      0.2547,
       0.1605,
       0.0054,
       0.9136,
@@ -54094,11 +52614,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.457
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.914
@@ -54107,11 +52622,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.809
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.692
       }
     ]
   },
@@ -54302,11 +52812,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.554
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.954
@@ -54404,11 +52909,6 @@
         "tag": "chillout",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.623
       },
       {
         "tag": "instrumental",
@@ -54817,11 +53317,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.515
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.793
@@ -55013,11 +53508,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.487
       }
     ]
   },
@@ -55290,11 +53780,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.615
       }
     ]
   },
@@ -55389,11 +53874,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.809
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.693
       }
     ]
   },
@@ -55478,11 +53958,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.658
       }
     ]
   },
@@ -55656,11 +54131,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.521
       }
     ]
   },
@@ -55841,11 +54311,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.458
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.948
@@ -55854,11 +54319,6 @@
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.679
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.653
       }
     ]
   },
@@ -55969,7 +54429,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 178.21,
+      "tempo_bpm": 89.11,
       "energy": 0.1251,
       "acousticness": 0.56,
       "instrumentalness": 1.0,
@@ -55997,7 +54457,7 @@
       "gems_sadness": 0.8196
     },
     "musical_vector": [
-      0.8638,
+      0.3069,
       0.1251,
       0.56,
       1.0,
@@ -56514,11 +54974,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.57
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.979
@@ -56611,11 +55066,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.502
       },
       {
         "tag": "electronic",
@@ -56801,11 +55251,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.523
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.797
@@ -56984,11 +55429,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.513
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.921
@@ -57081,11 +55521,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.473
       },
       {
         "tag": "instrumental",
@@ -57269,11 +55704,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.616
       }
     ]
   },
@@ -57536,11 +55966,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.644
       }
     ]
   },
@@ -57740,7 +56165,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.77,
+      "tempo_bpm": 82.39,
       "energy": 0.1457,
       "acousticness": 0.0086,
       "instrumentalness": 0.8887,
@@ -57768,7 +56193,7 @@
       "gems_sadness": 0.2457
     },
     "musical_vector": [
-      0.7798,
+      0.2649,
       0.1457,
       0.0086,
       0.8887,
@@ -58087,11 +56512,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.529
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.688
@@ -58377,11 +56797,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.664
       }
     ]
   },
@@ -58745,11 +57160,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.535
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.82
@@ -58844,11 +57254,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.587
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.979
@@ -58941,11 +57346,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.545
       },
       {
         "tag": "electronic",
@@ -59324,19 +57724,9 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.496
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.726
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.684
       }
     ]
   },
@@ -59606,19 +57996,9 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.563
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.913
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.791
       },
       {
         "tag": "happy",
@@ -59708,11 +58088,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.624
       }
     ]
   },
@@ -59734,7 +58109,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 152.47,
+      "tempo_bpm": 76.23,
       "energy": 0.1998,
       "acousticness": 0.0387,
       "instrumentalness": 0.9706,
@@ -59762,7 +58137,7 @@
       "gems_sadness": 0.5218
     },
     "musical_vector": [
-      0.7029,
+      0.2264,
       0.1998,
       0.0387,
       0.9706,
@@ -59797,11 +58172,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.515
       },
       {
         "tag": "instrumental",
@@ -60002,11 +58372,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.528
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.954
@@ -60106,19 +58471,9 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.573
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.906
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.713
       }
     ]
   },
@@ -60203,11 +58558,6 @@
         "tag": "hard rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.608
       }
     ]
   },
@@ -60292,11 +58642,6 @@
         "tag": "punk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.53
       },
       {
         "tag": "relaxed",
@@ -61338,11 +59683,6 @@
         "weight": 0.805
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.842
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.793
@@ -61430,11 +59770,6 @@
         "tag": "punk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.455
       },
       {
         "tag": "sad",
@@ -61536,11 +59871,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.632
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.712
@@ -61628,11 +59958,6 @@
         "tag": "punk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.534
       },
       {
         "tag": "energetic",
@@ -61907,11 +60232,6 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.602
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.845
@@ -61999,11 +60319,6 @@
         "tag": "indie folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.507
       },
       {
         "tag": "happy",
@@ -62098,11 +60413,6 @@
         "tag": "indie folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.495
       },
       {
         "tag": "acoustic",
@@ -62281,11 +60591,6 @@
         "tag": "indie folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.487
       },
       {
         "tag": "relaxed",
@@ -62479,11 +60784,6 @@
         "tag": "indie folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.475
       }
     ]
   },
@@ -62505,7 +60805,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.05,
+      "tempo_bpm": 82.03,
       "energy": 0.2174,
       "acousticness": 0.0536,
       "instrumentalness": 0.7134,
@@ -62533,7 +60833,7 @@
       "gems_sadness": 0.4312
     },
     "musical_vector": [
-      0.7753,
+      0.2627,
       0.2174,
       0.0536,
       0.7134,
@@ -62787,7 +61087,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.0975,
       "acousticness": 0.9797,
       "instrumentalness": 0.3288,
@@ -62815,7 +61115,7 @@
       "gems_sadness": 0.7249
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.0975,
       0.9797,
       0.3288,
@@ -62850,11 +61150,6 @@
         "tag": "indie folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.69
       },
       {
         "tag": "relaxed",
@@ -62956,11 +61251,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.599
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.98
@@ -63060,11 +61350,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.808
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.982
@@ -63154,11 +61439,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.542
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.778
@@ -63246,11 +61526,6 @@
         "tag": "indie folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.695
       },
       {
         "tag": "relaxed",
@@ -63639,11 +61914,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.711
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.991
@@ -63678,7 +61948,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 178.21,
+      "tempo_bpm": 89.11,
       "energy": 0.1464,
       "acousticness": 0.2975,
       "instrumentalness": 0.6873,
@@ -63706,7 +61976,7 @@
       "gems_sadness": 0.5341
     },
     "musical_vector": [
-      0.8638,
+      0.3069,
       0.1464,
       0.2975,
       0.6873,
@@ -63866,7 +62136,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 161.99,
+      "tempo_bpm": 81.0,
       "energy": 0.0936,
       "acousticness": 0.954,
       "instrumentalness": 0.0279,
@@ -63894,7 +62164,7 @@
       "gems_sadness": 0.8197
     },
     "musical_vector": [
-      0.7624,
+      0.2562,
       0.0936,
       0.954,
       0.0279,
@@ -63931,11 +62201,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.565
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.99
@@ -63970,7 +62235,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 156.26,
+      "tempo_bpm": 78.13,
       "energy": 0.105,
       "acousticness": 0.9283,
       "instrumentalness": 0.4714,
@@ -63998,7 +62263,7 @@
       "gems_sadness": 0.814
     },
     "musical_vector": [
-      0.7266,
+      0.2383,
       0.105,
       0.9283,
       0.4714,
@@ -64033,11 +62298,6 @@
         "tag": "indie folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.653
       },
       {
         "tag": "relaxed",
@@ -64335,11 +62595,6 @@
         "tag": "indie folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.657
       }
     ]
   },
@@ -64426,19 +62681,9 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.771
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.984
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.747
       }
     ]
   },
@@ -64721,11 +62966,6 @@
         "tag": "indie folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.574
       },
       {
         "tag": "relaxed",
@@ -65015,11 +63255,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.793
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.997
@@ -65213,11 +63448,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.481
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 1.0
@@ -65252,7 +63482,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 156.24,
+      "tempo_bpm": 78.12,
       "energy": 0.2224,
       "acousticness": 0.2319,
       "instrumentalness": 0.7203,
@@ -65280,7 +63510,7 @@
       "gems_sadness": 0.4996
     },
     "musical_vector": [
-      0.7265,
+      0.2383,
       0.2224,
       0.2319,
       0.7203,
@@ -65416,11 +63646,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.545
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.988
@@ -65508,11 +63733,6 @@
         "tag": "indie folk",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.707
       },
       {
         "tag": "relaxed",
@@ -65612,11 +63832,6 @@
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.954
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.691
       }
     ]
   },
@@ -65638,7 +63853,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 178.21,
+      "tempo_bpm": 89.11,
       "energy": 0.0164,
       "acousticness": 0.9916,
       "instrumentalness": 1.0,
@@ -65666,7 +63881,7 @@
       "gems_sadness": 0.7894
     },
     "musical_vector": [
-      0.8638,
+      0.3069,
       0.0164,
       0.9916,
       1.0,
@@ -65701,11 +63916,6 @@
         "tag": "ambient",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.47
       },
       {
         "tag": "instrumental",
@@ -65911,11 +64121,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.523
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.993
@@ -65924,11 +64129,6 @@
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.99
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.842
       }
     ]
   },
@@ -66028,11 +64228,6 @@
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.949
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.713
       }
     ]
   },
@@ -66119,11 +64314,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.549
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -66158,7 +64348,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 152.19,
+      "tempo_bpm": 76.09,
       "energy": 0.0185,
       "acousticness": 0.9074,
       "instrumentalness": 1.0,
@@ -66186,7 +64376,7 @@
       "gems_sadness": 0.6412
     },
     "musical_vector": [
-      0.7012,
+      0.2256,
       0.0185,
       0.9074,
       1.0,
@@ -66340,11 +64530,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.99
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.77
       }
     ]
   },
@@ -66548,11 +64733,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.991
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.913
       }
     ]
   },
@@ -66678,7 +64858,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 163.16,
+      "tempo_bpm": 81.58,
       "energy": 0.0256,
       "acousticness": 0.7929,
       "instrumentalness": 1.0,
@@ -66706,7 +64886,7 @@
       "gems_sadness": 0.7007
     },
     "musical_vector": [
-      0.7697,
+      0.2599,
       0.0256,
       0.7929,
       1.0,
@@ -66743,11 +64923,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.612
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -66756,11 +64931,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.99
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.858
       }
     ]
   },
@@ -66845,11 +65015,6 @@
         "tag": "ambient",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.477
       },
       {
         "tag": "relaxed",
@@ -66954,11 +65119,6 @@
         "tag": "happy",
         "category": "mood",
         "weight": 0.661
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.655
       }
     ]
   },
@@ -67253,11 +65413,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.706
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -67355,11 +65510,6 @@
         "tag": "ambient",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.462
       },
       {
         "tag": "instrumental",
@@ -67461,19 +65611,9 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.572
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.998
       },
       {
         "tag": "relaxed",
@@ -67575,11 +65715,6 @@
         "weight": 1.0
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.997
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.807
@@ -67667,11 +65802,6 @@
         "tag": "ambient",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.644
       },
       {
         "tag": "electronic",
@@ -67872,11 +66002,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.57
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -67969,11 +66094,6 @@
         "tag": "ambient",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.593
       },
       {
         "tag": "relaxed",
@@ -68174,11 +66294,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.5
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -68187,11 +66302,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.978
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.665
       }
     ]
   },
@@ -68276,11 +66386,6 @@
         "tag": "ambient",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.491
       },
       {
         "tag": "relaxed",
@@ -68377,19 +66482,9 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.526
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.992
       },
       {
         "tag": "relaxed",
@@ -68489,11 +66584,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.99
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.98
       }
     ]
   },
@@ -68580,19 +66670,9 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.566
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.996
       },
       {
         "tag": "relaxed",
@@ -68697,11 +66777,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.843
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.705
       }
     ]
   },
@@ -68723,7 +66798,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 155.5,
+      "tempo_bpm": 77.75,
       "energy": 0.0895,
       "acousticness": 0.9926,
       "instrumentalness": 1.0,
@@ -68751,7 +66826,7 @@
       "gems_sadness": 0.7017
     },
     "musical_vector": [
-      0.7219,
+      0.2359,
       0.0895,
       0.9926,
       1.0,
@@ -68786,11 +66861,6 @@
         "tag": "ambient",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.515
       },
       {
         "tag": "instrumental",
@@ -68996,11 +67066,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.669
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -69100,11 +67165,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.652
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.97
@@ -69202,11 +67262,6 @@
         "tag": "ambient",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.679
       },
       {
         "tag": "instrumental",
@@ -69506,11 +67561,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.645
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.997
@@ -69603,11 +67653,6 @@
         "tag": "acoustic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.626
       },
       {
         "tag": "instrumental",
@@ -69842,7 +67887,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.46,
+      "tempo_bpm": 82.23,
       "energy": 0.1387,
       "acousticness": 0.9858,
       "instrumentalness": 0.0485,
@@ -69870,7 +67915,7 @@
       "gems_sadness": 0.6344
     },
     "musical_vector": [
-      0.7779,
+      0.2639,
       0.1387,
       0.9858,
       0.0485,
@@ -69905,11 +67950,6 @@
         "tag": "acoustic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.7
       },
       {
         "tag": "acoustic",
@@ -70110,11 +68150,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.603
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -70214,11 +68249,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.461
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -70316,11 +68346,6 @@
         "tag": "acoustic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.515
       },
       {
         "tag": "acoustic",
@@ -70446,7 +68471,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.66,
+      "tempo_bpm": 82.33,
       "energy": 0.1169,
       "acousticness": 0.9775,
       "instrumentalness": 0.9951,
@@ -70474,7 +68499,7 @@
       "gems_sadness": 0.7153
     },
     "musical_vector": [
-      0.7791,
+      0.2646,
       0.1169,
       0.9775,
       0.9951,
@@ -70818,11 +68843,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.663
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.997
@@ -70922,11 +68942,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.507
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.964
@@ -71014,11 +69029,6 @@
         "tag": "acoustic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.62
       },
       {
         "tag": "instrumental",
@@ -71118,11 +69128,6 @@
         "tag": "acoustic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.526
       },
       {
         "tag": "electronic",
@@ -71306,11 +69311,6 @@
         "tag": "acoustic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.501
       },
       {
         "tag": "happy",
@@ -71803,11 +69803,6 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.739
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.996
@@ -71907,11 +69902,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.57
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.99
@@ -72006,11 +69996,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.492
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.989
@@ -72045,7 +70030,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.45,
+      "tempo_bpm": 82.22,
       "energy": 0.1768,
       "acousticness": 0.9923,
       "instrumentalness": 0.2758,
@@ -72073,7 +70058,7 @@
       "gems_sadness": 0.6538
     },
     "musical_vector": [
-      0.7778,
+      0.2639,
       0.1768,
       0.9923,
       0.2758,
@@ -72397,11 +70382,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.467
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.951
@@ -72501,11 +70481,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.704
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.929
@@ -72603,11 +70578,6 @@
         "tag": "acoustic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.601
       },
       {
         "tag": "acoustic",
@@ -72798,11 +70768,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.505
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.892
@@ -72895,11 +70860,6 @@
         "tag": "acoustic",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.461
       },
       {
         "tag": "acoustic",
@@ -73199,11 +71159,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.697
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.994
@@ -73441,7 +71396,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 154.58,
+      "tempo_bpm": 77.29,
       "energy": 0.1407,
       "acousticness": 0.9158,
       "instrumentalness": 0.6786,
@@ -73469,7 +71424,7 @@
       "gems_sadness": 0.6784
     },
     "musical_vector": [
-      0.7161,
+      0.2331,
       0.1407,
       0.9158,
       0.6786,
@@ -73917,11 +71872,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.585
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.995
@@ -73956,7 +71906,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.1497,
       "acousticness": 0.8385,
       "instrumentalness": 0.9669,
@@ -73984,7 +71934,7 @@
       "gems_sadness": 0.5296
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.1497,
       0.8385,
       0.9669,
@@ -74019,11 +71969,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.535
       },
       {
         "tag": "relaxed",
@@ -74229,11 +72174,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.702
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.935
@@ -74437,11 +72377,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.485
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.943
@@ -74539,11 +72474,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.594
       },
       {
         "tag": "acoustic",
@@ -74645,11 +72575,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.686
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.998
@@ -74749,11 +72674,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.53
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.982
@@ -74851,11 +72771,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.674
       },
       {
         "tag": "sad",
@@ -75054,11 +72969,6 @@
         "tag": "bossa nova",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.533
       }
     ]
   },
@@ -75179,7 +73089,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 161.65,
+      "tempo_bpm": 80.83,
       "energy": 0.1269,
       "acousticness": 0.0956,
       "instrumentalness": 1.0,
@@ -75207,7 +73117,7 @@
       "gems_sadness": 0.4393
     },
     "musical_vector": [
-      0.7603,
+      0.2552,
       0.1269,
       0.0956,
       1.0,
@@ -75343,11 +73253,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.516
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -75447,11 +73352,6 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.485
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -75549,11 +73449,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.621
       },
       {
         "tag": "instrumental",
@@ -75754,11 +73649,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.589
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -75955,11 +73845,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.475
       },
       {
         "tag": "instrumental",
@@ -76457,11 +74342,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.662
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -76496,7 +74376,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 154.62,
+      "tempo_bpm": 77.31,
       "energy": 0.2422,
       "acousticness": 0.0857,
       "instrumentalness": 0.3575,
@@ -76524,7 +74404,7 @@
       "gems_sadness": 0.5185
     },
     "musical_vector": [
-      0.7164,
+      0.2332,
       0.2422,
       0.0857,
       0.3575,
@@ -76689,7 +74569,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.1011,
       "acousticness": 0.0956,
       "instrumentalness": 1.0,
@@ -76717,7 +74597,7 @@
       "gems_sadness": 0.3742
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.1011,
       0.0956,
       1.0,
@@ -76752,11 +74632,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.612
       },
       {
         "tag": "instrumental",
@@ -76887,7 +74762,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.1174,
       "acousticness": 0.0956,
       "instrumentalness": 1.0,
@@ -76915,7 +74790,7 @@
       "gems_sadness": 0.4651
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.1174,
       0.0956,
       1.0,
@@ -76950,11 +74825,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.82
       },
       {
         "tag": "instrumental",
@@ -77054,11 +74924,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.484
       },
       {
         "tag": "instrumental",
@@ -77259,11 +75124,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.497
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -77457,11 +75317,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.524
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -77496,7 +75351,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 163.45,
+      "tempo_bpm": 81.72,
       "energy": 0.1142,
       "acousticness": 0.0956,
       "instrumentalness": 1.0,
@@ -77524,7 +75379,7 @@
       "gems_sadness": 0.4609
     },
     "musical_vector": [
-      0.7716,
+      0.2607,
       0.1142,
       0.0956,
       1.0,
@@ -77660,11 +75515,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.715
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -77764,11 +75614,6 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.465
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -77866,11 +75711,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.614
       },
       {
         "tag": "instrumental",
@@ -78069,11 +75909,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.472
       },
       {
         "tag": "instrumental",
@@ -78477,11 +76312,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.509
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -78685,11 +76515,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.525
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.994
@@ -78787,11 +76612,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.716
       },
       {
         "tag": "instrumental",
@@ -78893,11 +76713,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.617
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.783
@@ -78992,11 +76807,6 @@
         "weight": 0.85
       },
       {
-        "tag": "dance",
-        "category": "genre",
-        "weight": 0.581
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.994
@@ -79005,11 +76815,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.809
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.801
       }
     ]
   },
@@ -79388,19 +77193,9 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.601
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.809
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.706
       }
     ]
   },
@@ -79422,7 +77217,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 153.73,
+      "tempo_bpm": 76.86,
       "energy": 0.1034,
       "acousticness": 0.0918,
       "instrumentalness": 1.0,
@@ -79450,7 +77245,7 @@
       "gems_sadness": 0.4954
     },
     "musical_vector": [
-      0.7108,
+      0.2304,
       0.1034,
       0.0918,
       1.0,
@@ -79584,11 +77379,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.631
       },
       {
         "tag": "instrumental",
@@ -79873,11 +77663,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.701
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.993
@@ -79886,11 +77671,6 @@
         "tag": "happy",
         "category": "mood",
         "weight": 0.989
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.962
       }
     ]
   },
@@ -80198,11 +77978,6 @@
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.871
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.753
       }
     ]
   },
@@ -80287,11 +78062,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.472
       },
       {
         "tag": "relaxed",
@@ -80591,11 +78361,6 @@
         "weight": 0.85
       },
       {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.657
-      },
-      {
         "tag": "happy",
         "category": "mood",
         "weight": 0.871
@@ -80799,11 +78564,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.602
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -80906,11 +78666,6 @@
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.682
       }
     ]
   },
@@ -81096,11 +78851,6 @@
         "weight": 0.914
       },
       {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.815
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.809
@@ -81234,7 +78984,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.0651,
       "acousticness": 0.7723,
       "instrumentalness": 1.0,
@@ -81262,7 +79012,7 @@
       "gems_sadness": 0.5983
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.0651,
       0.7723,
       1.0,
@@ -81338,7 +79088,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 153.59,
+      "tempo_bpm": 76.8,
       "energy": 0.337,
       "acousticness": 0.0078,
       "instrumentalness": 0.9086,
@@ -81366,7 +79116,7 @@
       "gems_sadness": 0.4809
     },
     "musical_vector": [
-      0.7099,
+      0.23,
       0.337,
       0.0078,
       0.9086,
@@ -81401,11 +79151,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.477
       },
       {
         "tag": "instrumental",
@@ -81510,11 +79255,6 @@
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.958
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.703
       },
       {
         "tag": "energetic",
@@ -81708,11 +79448,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.681
       },
       {
         "tag": "instrumental",
@@ -81911,11 +79646,6 @@
         "tag": "post-rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.589
       },
       {
         "tag": "instrumental",
@@ -82358,7 +80088,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 154.39,
+      "tempo_bpm": 77.19,
       "energy": 0.0419,
       "acousticness": 0.9705,
       "instrumentalness": 0.9751,
@@ -82386,7 +80116,7 @@
       "gems_sadness": 0.7605
     },
     "musical_vector": [
-      0.7149,
+      0.2324,
       0.0419,
       0.9705,
       0.9751,
@@ -82462,7 +80192,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 162.61,
+      "tempo_bpm": 81.31,
       "energy": 0.0273,
       "acousticness": 0.9903,
       "instrumentalness": 0.9973,
@@ -82490,7 +80220,7 @@
       "gems_sadness": 0.7702
     },
     "musical_vector": [
-      0.7663,
+      0.2582,
       0.0273,
       0.9903,
       0.9973,
@@ -83471,11 +81201,6 @@
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.979
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.685
       }
     ]
   },
@@ -84116,7 +81841,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 152.35,
+      "tempo_bpm": 76.17,
       "energy": 0.0418,
       "acousticness": 0.9826,
       "instrumentalness": 0.977,
@@ -84144,7 +81869,7 @@
       "gems_sadness": 0.9689
     },
     "musical_vector": [
-      0.7022,
+      0.2261,
       0.0418,
       0.9826,
       0.977,
@@ -84522,7 +82247,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.64,
+      "tempo_bpm": 82.32,
       "energy": 0.0681,
       "acousticness": 0.9768,
       "instrumentalness": 0.9882,
@@ -84550,7 +82275,7 @@
       "gems_sadness": 0.7172
     },
     "musical_vector": [
-      0.779,
+      0.2645,
       0.0681,
       0.9768,
       0.9882,
@@ -85037,7 +82762,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 152.35,
+      "tempo_bpm": 76.17,
       "energy": 0.0851,
       "acousticness": 0.4076,
       "instrumentalness": 0.9715,
@@ -85065,7 +82790,7 @@
       "gems_sadness": 0.4836
     },
     "musical_vector": [
-      0.7022,
+      0.2261,
       0.0851,
       0.4076,
       0.9715,
@@ -85448,7 +83173,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 155.37,
+      "tempo_bpm": 77.69,
       "energy": 0.1036,
       "acousticness": 0.1039,
       "instrumentalness": 1.0,
@@ -85476,7 +83201,7 @@
       "gems_sadness": 0.6771
     },
     "musical_vector": [
-      0.7211,
+      0.2356,
       0.1036,
       0.1039,
       1.0,
@@ -85552,7 +83277,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 161.5,
+      "tempo_bpm": 80.75,
       "energy": 0.1717,
       "acousticness": 0.8695,
       "instrumentalness": 1.0,
@@ -85580,7 +83305,7 @@
       "gems_sadness": 0.6543
     },
     "musical_vector": [
-      0.7594,
+      0.2547,
       0.1717,
       0.8695,
       1.0,
@@ -85620,11 +83345,6 @@
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.884
       },
       {
         "tag": "acoustic",
@@ -86229,11 +83949,6 @@
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.928
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.815
       }
     ]
   },
@@ -86255,7 +83970,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.22,
+      "tempo_bpm": 82.11,
       "energy": 0.0563,
       "acousticness": 0.9998,
       "instrumentalness": 1.0,
@@ -86283,7 +83998,7 @@
       "gems_sadness": 0.7257
     },
     "musical_vector": [
-      0.7764,
+      0.2632,
       0.0563,
       0.9998,
       1.0,
@@ -86354,7 +84069,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.07,
+      "tempo_bpm": 82.03,
       "energy": 0.0553,
       "acousticness": 0.9962,
       "instrumentalness": 0.9913,
@@ -86382,7 +84097,7 @@
       "gems_sadness": 0.9042
     },
     "musical_vector": [
-      0.7754,
+      0.2627,
       0.0553,
       0.9962,
       0.9913,
@@ -86825,11 +84540,6 @@
         "weight": 0.85
       },
       {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.604
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -86927,11 +84637,6 @@
         "tag": "classical",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.606
       },
       {
         "tag": "instrumental",
@@ -87067,7 +84772,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 178.21,
+      "tempo_bpm": 89.11,
       "energy": 0.0944,
       "acousticness": 0.8493,
       "instrumentalness": 1.0,
@@ -87095,7 +84800,7 @@
       "gems_sadness": 0.765
     },
     "musical_vector": [
-      0.8638,
+      0.3069,
       0.0944,
       0.8493,
       1.0,
@@ -87275,7 +84980,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 152.78,
+      "tempo_bpm": 76.39,
       "energy": 0.2395,
       "acousticness": 0.7771,
       "instrumentalness": 0.9816,
@@ -87303,7 +85008,7 @@
       "gems_sadness": 0.6591
     },
     "musical_vector": [
-      0.7049,
+      0.2274,
       0.2395,
       0.7771,
       0.9816,
@@ -87543,11 +85248,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.523
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 1.0
@@ -87582,7 +85282,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 162.87,
+      "tempo_bpm": 81.44,
       "energy": 0.1355,
       "acousticness": 0.7405,
       "instrumentalness": 1.0,
@@ -87610,7 +85310,7 @@
       "gems_sadness": 0.694
     },
     "musical_vector": [
-      0.7679,
+      0.259,
       0.1355,
       0.7405,
       1.0,
@@ -87988,7 +85688,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 152.06,
+      "tempo_bpm": 76.03,
       "energy": 0.106,
       "acousticness": 0.9868,
       "instrumentalness": 1.0,
@@ -88016,7 +85716,7 @@
       "gems_sadness": 0.8273
     },
     "musical_vector": [
-      0.7004,
+      0.2252,
       0.106,
       0.9868,
       1.0,
@@ -88300,7 +86000,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 164.05,
+      "tempo_bpm": 82.03,
       "energy": 0.0647,
       "acousticness": 0.9995,
       "instrumentalness": 0.9781,
@@ -88328,7 +86028,7 @@
       "gems_sadness": 0.9379
     },
     "musical_vector": [
-      0.7753,
+      0.2627,
       0.0647,
       0.9995,
       0.9781,
@@ -88612,7 +86312,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 163.01,
+      "tempo_bpm": 81.5,
       "energy": 0.1124,
       "acousticness": 0.8964,
       "instrumentalness": 0.8489,
@@ -88640,7 +86340,7 @@
       "gems_sadness": 0.731
     },
     "musical_vector": [
-      0.7688,
+      0.2594,
       0.1124,
       0.8964,
       0.8489,
@@ -88781,11 +86481,6 @@
         "weight": 0.85
       },
       {
-        "tag": "jazz",
-        "category": "genre",
-        "weight": 0.507
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.994
@@ -88820,7 +86515,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 178.21,
+      "tempo_bpm": 89.11,
       "energy": 0.023,
       "acousticness": 1.0,
       "instrumentalness": 0.9639,
@@ -88848,7 +86543,7 @@
       "gems_sadness": 0.9377
     },
     "musical_vector": [
-      0.8638,
+      0.3069,
       0.023,
       1.0,
       0.9639,
@@ -89538,7 +87233,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 152.53,
+      "tempo_bpm": 76.27,
       "energy": 0.0919,
       "acousticness": 0.2286,
       "instrumentalness": 1.0,
@@ -89566,7 +87261,7 @@
       "gems_sadness": 0.8095
     },
     "musical_vector": [
-      0.7033,
+      0.2267,
       0.0919,
       0.2286,
       1.0,
@@ -89707,11 +87402,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.604
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.77
@@ -89804,11 +87494,6 @@
         "tag": "modern classical",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.588
       },
       {
         "tag": "relaxed",
@@ -90014,11 +87699,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.602
-      },
-      {
         "tag": "instrumental",
         "category": "mood",
         "weight": 0.924
@@ -90212,11 +87892,6 @@
         "weight": 0.85
       },
       {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.588
-      },
-      {
         "tag": "acoustic",
         "category": "mood",
         "weight": 0.999
@@ -90403,11 +88078,6 @@
         "tag": "modern classical",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.464
       },
       {
         "tag": "relaxed",
@@ -90608,11 +88278,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.58
-      },
-      {
         "tag": "relaxed",
         "category": "mood",
         "weight": 0.926
@@ -90705,11 +88370,6 @@
         "tag": "modern classical",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.517
       }
     ]
   },
@@ -90924,7 +88584,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 152.13,
+      "tempo_bpm": 76.06,
       "energy": 0.0723,
       "acousticness": 0.8805,
       "instrumentalness": 0.0059,
@@ -90952,7 +88612,7 @@
       "gems_sadness": 0.7129
     },
     "musical_vector": [
-      0.7008,
+      0.2254,
       0.0723,
       0.8805,
       0.0059,
@@ -91086,11 +88746,6 @@
         "tag": "modern classical",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.636
       },
       {
         "tag": "acoustic",
@@ -91294,11 +88949,6 @@
         "tag": "modern classical",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.532
       },
       {
         "tag": "relaxed",
@@ -91598,11 +89248,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.715
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.979
@@ -91700,11 +89345,6 @@
         "tag": "modern classical",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "classical",
-        "category": "genre",
-        "weight": 0.505
       },
       {
         "tag": "acoustic",
@@ -91806,19 +89446,9 @@
         "weight": 0.85
       },
       {
-        "tag": "hip hop",
-        "category": "genre",
-        "weight": 0.573
-      },
-      {
         "tag": "energetic",
         "category": "mood",
         "weight": 0.967
-      },
-      {
-        "tag": "electronic",
-        "category": "mood",
-        "weight": 0.73
       }
     ]
   },
@@ -91903,11 +89533,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.681
       },
       {
         "tag": "happy",
@@ -92002,11 +89627,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.488
       },
       {
         "tag": "happy",
@@ -92132,7 +89752,7 @@
     "model_version": "1.0.0",
     "license_scope": "commercial_ok",
     "features": {
-      "tempo_bpm": 172.27,
+      "tempo_bpm": 86.14,
       "energy": 0.3034,
       "acousticness": 0.9384,
       "instrumentalness": 0.0303,
@@ -92160,7 +89780,7 @@
       "gems_sadness": 0.7221
     },
     "musical_vector": [
-      0.8267,
+      0.2884,
       0.3034,
       0.9384,
       0.0303,
@@ -92195,11 +89815,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "r&b",
-        "category": "genre",
-        "weight": 0.469
       },
       {
         "tag": "acoustic",
@@ -92395,11 +90010,6 @@
         "weight": 0.85
       },
       {
-        "tag": "pop",
-        "category": "genre",
-        "weight": 0.542
-      },
-      {
         "tag": "electronic",
         "category": "mood",
         "weight": 0.979
@@ -92497,11 +90107,6 @@
         "tag": "indie rock",
         "category": "genre",
         "weight": 0.85
-      },
-      {
-        "tag": "rock",
-        "category": "genre",
-        "weight": 0.682
       },
       {
         "tag": "instrumental",
@@ -92606,6 +90211,837 @@
         "tag": "energetic",
         "category": "mood",
         "weight": 0.776
+      }
+    ]
+  },
+  {
+    "mbid": "d14353e5-65e4-45be-af1c-2759839b1604",
+    "title": "At the Club",
+    "artist": "Jacquees",
+    "artist_mbid": "1def2cdc-a6ec-4972-8614-204e13301650",
+    "album": "Fuck a Friend Zone",
+    "release_year": 2017,
+    "duration_ms": 174000,
+    "isrc": "USQY51773169",
+    "version_tag": "original",
+    "data_license": "cc0-metadata-acousticbrainz",
+    "source": "acousticbrainz",
+    "label_status": "machine",
+    "confidence": 0.62,
+    "model_name": "acousticbrainz-ab-v1",
+    "model_version": "1.0.0",
+    "license_scope": "commercial_ok",
+    "features": {
+      "tempo_bpm": 91.96,
+      "energy": 0.3711,
+      "acousticness": 0.3231,
+      "instrumentalness": 0.8236,
+      "danceability": 0.8824,
+      "loudness_db": -5.88,
+      "rhythmic_regularity": 0.966,
+      "musical_complexity": 0.7807,
+      "vocal_intimacy": 0.0988,
+      "timbre_brightness": 0.2648,
+      "music_mellow": 0.7075,
+      "music_unpretentious": 0.2446,
+      "music_sophisticated": 0.702,
+      "music_intense": 0.1286,
+      "music_contemporary": 0.8166,
+      "valence": 0.3476,
+      "arousal": 0.3088,
+      "gems_wonder": 0.7325,
+      "gems_transcendence": 0.7018,
+      "gems_tenderness": 0.6585,
+      "gems_nostalgia": 0.5984,
+      "gems_peacefulness": 0.6837,
+      "gems_power": 0.2524,
+      "gems_joyful_activation": 0.4905,
+      "gems_tension": 0.1997,
+      "gems_sadness": 0.7779
+    },
+    "musical_vector": [
+      0.3247,
+      0.3711,
+      0.3231,
+      0.8236,
+      0.8824,
+      0.804,
+      0.966,
+      0.7807,
+      0.0988,
+      0.2648,
+      0.7075,
+      0.2446,
+      0.702,
+      0.1286,
+      0.8166,
+      0.8375
+    ],
+    "emotion_vector": [
+      0.3476,
+      0.3088,
+      0.7325,
+      0.7018,
+      0.6585,
+      0.5984,
+      0.6837,
+      0.2524,
+      0.4905,
+      0.1997,
+      0.7779
+    ],
+    "tags": [
+      {
+        "tag": "soul",
+        "category": "genre",
+        "weight": 0.85
+      },
+      {
+        "tag": "r&b",
+        "category": "genre",
+        "weight": 0.722
+      },
+      {
+        "tag": "electronic",
+        "category": "mood",
+        "weight": 0.914
+      },
+      {
+        "tag": "relaxed",
+        "category": "mood",
+        "weight": 0.887
+      },
+      {
+        "tag": "instrumental",
+        "category": "mood",
+        "weight": 0.824
+      }
+    ]
+  },
+  {
+    "mbid": "87d72f2d-f59c-4a41-ad19-33069895ec6c",
+    "title": "I’ve Come a Long Way",
+    "artist": "Wilson Pickett",
+    "artist_mbid": "fc6214b3-6d82-4803-be74-01ece1723e42",
+    "album": "The Definitive Wilson Pickett",
+    "release_year": 2006,
+    "duration_ms": 190987,
+    "isrc": "USAT21600810",
+    "version_tag": "original",
+    "data_license": "cc0-metadata-acousticbrainz",
+    "source": "acousticbrainz",
+    "label_status": "machine",
+    "confidence": 0.62,
+    "model_name": "acousticbrainz-ab-v1",
+    "model_version": "1.0.0",
+    "license_scope": "commercial_ok",
+    "features": {
+      "tempo_bpm": 81.67,
+      "energy": 0.1365,
+      "acousticness": 0.8124,
+      "instrumentalness": 0.0464,
+      "danceability": 0.1318,
+      "loudness_db": -9.23,
+      "rhythmic_regularity": 0.9192,
+      "musical_complexity": 0.7626,
+      "vocal_intimacy": 0.7995,
+      "timbre_brightness": 0.2041,
+      "music_mellow": 0.8645,
+      "music_unpretentious": 0.6645,
+      "music_sophisticated": 0.5577,
+      "music_intense": 0.0957,
+      "music_contemporary": 0.0798,
+      "valence": 0.3734,
+      "arousal": 0.0924,
+      "gems_wonder": 0.8543,
+      "gems_transcendence": 0.5552,
+      "gems_tenderness": 0.8602,
+      "gems_nostalgia": 0.8651,
+      "gems_peacefulness": 0.8558,
+      "gems_power": 0.0895,
+      "gems_joyful_activation": 0.2298,
+      "gems_tension": 0.2173,
+      "gems_sadness": 0.846
+    },
+    "musical_vector": [
+      0.2604,
+      0.1365,
+      0.8124,
+      0.0464,
+      0.1318,
+      0.6923,
+      0.9192,
+      0.7626,
+      0.7995,
+      0.2041,
+      0.8645,
+      0.6645,
+      0.5577,
+      0.0957,
+      0.0798,
+      0.7
+    ],
+    "emotion_vector": [
+      0.3734,
+      0.0924,
+      0.8543,
+      0.5552,
+      0.8602,
+      0.8651,
+      0.8558,
+      0.0895,
+      0.2298,
+      0.2173,
+      0.846
+    ],
+    "tags": [
+      {
+        "tag": "soul",
+        "category": "genre",
+        "weight": 0.85
+      },
+      {
+        "tag": "sad",
+        "category": "mood",
+        "weight": 0.903
+      },
+      {
+        "tag": "relaxed",
+        "category": "mood",
+        "weight": 0.874
+      },
+      {
+        "tag": "acoustic",
+        "category": "mood",
+        "weight": 0.812
+      }
+    ]
+  },
+  {
+    "mbid": "d0a15de9-62a1-4777-a948-2b92696f18ac",
+    "title": "Treat Her Like a Lady",
+    "artist": "Cornelius Brothers & Sister Rose",
+    "artist_mbid": "61dd1d74-e79b-4ea4-9f25-6062683be561",
+    "album": "Soulsugar, Volume 1",
+    "release_year": 2004,
+    "duration_ms": 159920,
+    "isrc": null,
+    "version_tag": "original",
+    "data_license": "cc0-metadata-acousticbrainz",
+    "source": "acousticbrainz",
+    "label_status": "machine",
+    "confidence": 0.62,
+    "model_name": "acousticbrainz-ab-v1",
+    "model_version": "1.0.0",
+    "license_scope": "commercial_ok",
+    "features": {
+      "tempo_bpm": 130.71,
+      "energy": 0.3536,
+      "acousticness": 0.9199,
+      "instrumentalness": 0.0081,
+      "danceability": 0.281,
+      "loudness_db": -7.25,
+      "rhythmic_regularity": 0.3448,
+      "musical_complexity": 0.7486,
+      "vocal_intimacy": 0.6429,
+      "timbre_brightness": 0.2639,
+      "music_mellow": 0.6165,
+      "music_unpretentious": 0.7257,
+      "music_sophisticated": 0.5607,
+      "music_intense": 0.3116,
+      "music_contemporary": 0.1358,
+      "valence": 0.3914,
+      "arousal": 0.304,
+      "gems_wonder": 0.6166,
+      "gems_transcendence": 0.3538,
+      "gems_tenderness": 0.6865,
+      "gems_nostalgia": 0.6765,
+      "gems_peacefulness": 0.5233,
+      "gems_power": 0.218,
+      "gems_joyful_activation": 0.2672,
+      "gems_tension": 0.4175,
+      "gems_sadness": 0.6343
+    },
+    "musical_vector": [
+      0.5669,
+      0.3536,
+      0.9199,
+      0.0081,
+      0.281,
+      0.7583,
+      0.3448,
+      0.7486,
+      0.6429,
+      0.2639,
+      0.6165,
+      0.7257,
+      0.5607,
+      0.3116,
+      0.1358,
+      0.675
+    ],
+    "emotion_vector": [
+      0.3914,
+      0.304,
+      0.6166,
+      0.3538,
+      0.6865,
+      0.6765,
+      0.5233,
+      0.218,
+      0.2672,
+      0.4175,
+      0.6343
+    ],
+    "tags": [
+      {
+        "tag": "soul",
+        "category": "genre",
+        "weight": 0.85
+      },
+      {
+        "tag": "acoustic",
+        "category": "mood",
+        "weight": 0.92
+      }
+    ]
+  },
+  {
+    "mbid": "84bc465c-763d-45b4-aea6-67924562eadc",
+    "title": "This Heart of Mine",
+    "artist": "The Artistics",
+    "artist_mbid": "9b560b25-bc89-4394-b703-0ac3cd814bed",
+    "album": "OKeh: A Northern Soul Obsession",
+    "release_year": 1996,
+    "duration_ms": 152293,
+    "isrc": null,
+    "version_tag": "original",
+    "data_license": "cc0-metadata-acousticbrainz",
+    "source": "acousticbrainz",
+    "label_status": "machine",
+    "confidence": 0.62,
+    "model_name": "acousticbrainz-ab-v1",
+    "model_version": "1.0.0",
+    "license_scope": "commercial_ok",
+    "features": {
+      "tempo_bpm": 115.34,
+      "energy": 0.4002,
+      "acousticness": 0.2731,
+      "instrumentalness": 0.7556,
+      "danceability": 0.1893,
+      "loudness_db": -10.02,
+      "rhythmic_regularity": 0.3405,
+      "musical_complexity": 0.6839,
+      "vocal_intimacy": 0.0847,
+      "timbre_brightness": 0.3447,
+      "music_mellow": 0.4666,
+      "music_unpretentious": 0.3802,
+      "music_sophisticated": 0.6232,
+      "music_intense": 0.2944,
+      "music_contemporary": 0.314,
+      "valence": 0.7487,
+      "arousal": 0.3902,
+      "gems_wonder": 0.4992,
+      "gems_transcendence": 0.5403,
+      "gems_tenderness": 0.4588,
+      "gems_nostalgia": 0.2922,
+      "gems_peacefulness": 0.4358,
+      "gems_power": 0.3002,
+      "gems_joyful_activation": 0.5062,
+      "gems_tension": 0.2882,
+      "gems_sadness": 0.231
+    },
+    "musical_vector": [
+      0.4709,
+      0.4002,
+      0.2731,
+      0.7556,
+      0.1893,
+      0.666,
+      0.3405,
+      0.6839,
+      0.0847,
+      0.3447,
+      0.4666,
+      0.3802,
+      0.6232,
+      0.2944,
+      0.314,
+      0.575
+    ],
+    "emotion_vector": [
+      0.7487,
+      0.3902,
+      0.4992,
+      0.5403,
+      0.4588,
+      0.2922,
+      0.4358,
+      0.3002,
+      0.5062,
+      0.2882,
+      0.231
+    ],
+    "tags": [
+      {
+        "tag": "soul",
+        "category": "genre",
+        "weight": 0.85
+      },
+      {
+        "tag": "instrumental",
+        "category": "mood",
+        "weight": 0.756
+      }
+    ]
+  },
+  {
+    "mbid": "5cfe728c-62a3-4e8f-b592-15a2d997cd9f",
+    "title": "Spread Your Love",
+    "artist": "Jimmy Holiday",
+    "artist_mbid": "094cadf1-7233-4d49-9b4d-7a90a022e2af",
+    "album": "Thank You Otis!",
+    "release_year": 2013,
+    "duration_ms": 157000,
+    "isrc": null,
+    "version_tag": "original",
+    "data_license": "cc0-metadata-acousticbrainz",
+    "source": "acousticbrainz",
+    "label_status": "machine",
+    "confidence": 0.62,
+    "model_name": "acousticbrainz-ab-v1",
+    "model_version": "1.0.0",
+    "license_scope": "commercial_ok",
+    "features": {
+      "tempo_bpm": 139.17,
+      "energy": 0.5215,
+      "acousticness": 0.2035,
+      "instrumentalness": 0.0006,
+      "danceability": 0.3578,
+      "loudness_db": -6.75,
+      "rhythmic_regularity": 0.3949,
+      "musical_complexity": 0.7736,
+      "vocal_intimacy": 0.2848,
+      "timbre_brightness": 0.3023,
+      "music_mellow": 0.3737,
+      "music_unpretentious": 0.2846,
+      "music_sophisticated": 0.4277,
+      "music_intense": 0.461,
+      "music_contemporary": 0.4637,
+      "valence": 0.6689,
+      "arousal": 0.5231,
+      "gems_wonder": 0.428,
+      "gems_transcendence": 0.2123,
+      "gems_tenderness": 0.3606,
+      "gems_nostalgia": 0.2791,
+      "gems_peacefulness": 0.3649,
+      "gems_power": 0.4699,
+      "gems_joyful_activation": 0.5716,
+      "gems_tension": 0.4316,
+      "gems_sadness": 0.2953
+    },
+    "musical_vector": [
+      0.6198,
+      0.5215,
+      0.2035,
+      0.0006,
+      0.3578,
+      0.775,
+      0.3949,
+      0.7736,
+      0.2848,
+      0.3023,
+      0.3737,
+      0.2846,
+      0.4277,
+      0.461,
+      0.4637,
+      0.7875
+    ],
+    "emotion_vector": [
+      0.6689,
+      0.5231,
+      0.428,
+      0.2123,
+      0.3606,
+      0.2791,
+      0.3649,
+      0.4699,
+      0.5716,
+      0.4316,
+      0.2953
+    ],
+    "tags": [
+      {
+        "tag": "soul",
+        "category": "genre",
+        "weight": 0.85
+      }
+    ]
+  },
+  {
+    "mbid": "b64f66db-ce38-474a-978e-4cbf8be5a35b",
+    "title": "Please Operator",
+    "artist": "Tony & Tyrone",
+    "artist_mbid": "52f2f803-cb93-407e-a553-34ced6acb54d",
+    "album": "Still Paying Our Dues",
+    "release_year": 1999,
+    "duration_ms": 167000,
+    "isrc": null,
+    "version_tag": "original",
+    "data_license": "cc0-metadata-acousticbrainz",
+    "source": "acousticbrainz",
+    "label_status": "machine",
+    "confidence": 0.62,
+    "model_name": "acousticbrainz-ab-v1",
+    "model_version": "1.0.0",
+    "license_scope": "commercial_ok",
+    "features": {
+      "tempo_bpm": 139.74,
+      "energy": 0.4002,
+      "acousticness": 0.037,
+      "instrumentalness": 0.3315,
+      "danceability": 0.5939,
+      "loudness_db": -5.92,
+      "rhythmic_regularity": 0.4508,
+      "musical_complexity": 0.7737,
+      "vocal_intimacy": 0.0665,
+      "timbre_brightness": 0.3746,
+      "music_mellow": 0.2741,
+      "music_unpretentious": 0.2418,
+      "music_sophisticated": 0.4937,
+      "music_intense": 0.3245,
+      "music_contemporary": 0.334,
+      "valence": 0.6913,
+      "arousal": 0.3753,
+      "gems_wonder": 0.341,
+      "gems_transcendence": 0.2706,
+      "gems_tenderness": 0.2748,
+      "gems_nostalgia": 0.1624,
+      "gems_peacefulness": 0.2381,
+      "gems_power": 0.2508,
+      "gems_joyful_activation": 0.522,
+      "gems_tension": 0.3559,
+      "gems_sadness": 0.2512
+    },
+    "musical_vector": [
+      0.6234,
+      0.4002,
+      0.037,
+      0.3315,
+      0.5939,
+      0.8027,
+      0.4508,
+      0.7737,
+      0.0665,
+      0.3746,
+      0.2741,
+      0.2418,
+      0.4937,
+      0.3245,
+      0.334,
+      0.6125
+    ],
+    "emotion_vector": [
+      0.6913,
+      0.3753,
+      0.341,
+      0.2706,
+      0.2748,
+      0.1624,
+      0.2381,
+      0.2508,
+      0.522,
+      0.3559,
+      0.2512
+    ],
+    "tags": [
+      {
+        "tag": "soul",
+        "category": "genre",
+        "weight": 0.85
+      }
+    ]
+  },
+  {
+    "mbid": "62cdbb31-3e2c-49f9-8452-89a2fde57acc",
+    "title": "The Duck",
+    "artist": "Jackie Lee",
+    "artist_mbid": "d46507e3-f5ce-43a9-8ca8-c5b10fb46989",
+    "album": "18 Northern Soul Floor Shakers",
+    "release_year": 1997,
+    "duration_ms": 140000,
+    "isrc": null,
+    "version_tag": "original",
+    "data_license": "cc0-metadata-acousticbrainz",
+    "source": "acousticbrainz",
+    "label_status": "machine",
+    "confidence": 0.62,
+    "model_name": "acousticbrainz-ab-v1",
+    "model_version": "1.0.0",
+    "license_scope": "commercial_ok",
+    "features": {
+      "tempo_bpm": 132.49,
+      "energy": 0.3678,
+      "acousticness": 0.5781,
+      "instrumentalness": 0.0748,
+      "danceability": 0.0456,
+      "loudness_db": -10.55,
+      "rhythmic_regularity": 0.3986,
+      "musical_complexity": 0.7755,
+      "vocal_intimacy": 0.5958,
+      "timbre_brightness": 0.3394,
+      "music_mellow": 0.729,
+      "music_unpretentious": 0.4751,
+      "music_sophisticated": 0.5258,
+      "music_intense": 0.1562,
+      "music_contemporary": 0.3957,
+      "valence": 0.7545,
+      "arousal": 0.3347,
+      "gems_wonder": 0.7399,
+      "gems_transcendence": 0.4143,
+      "gems_tenderness": 0.7197,
+      "gems_nostalgia": 0.5615,
+      "gems_peacefulness": 0.6716,
+      "gems_power": 0.2497,
+      "gems_joyful_activation": 0.6213,
+      "gems_tension": 0.143,
+      "gems_sadness": 0.4215
+    },
+    "musical_vector": [
+      0.5781,
+      0.3678,
+      0.5781,
+      0.0748,
+      0.0456,
+      0.6483,
+      0.3986,
+      0.7755,
+      0.5958,
+      0.3394,
+      0.729,
+      0.4751,
+      0.5258,
+      0.1562,
+      0.3957,
+      0.5875
+    ],
+    "emotion_vector": [
+      0.7545,
+      0.3347,
+      0.7399,
+      0.4143,
+      0.7197,
+      0.5615,
+      0.6716,
+      0.2497,
+      0.6213,
+      0.143,
+      0.4215
+    ],
+    "tags": [
+      {
+        "tag": "soul",
+        "category": "genre",
+        "weight": 0.85
+      },
+      {
+        "tag": "happy",
+        "category": "mood",
+        "weight": 0.928
+      },
+      {
+        "tag": "relaxed",
+        "category": "mood",
+        "weight": 0.735
+      }
+    ]
+  },
+  {
+    "mbid": "9bbf0992-de01-4486-9c8b-1bdd463c4b3e",
+    "title": "You’ll Never Find Another Love Like Mine",
+    "artist": "Lou Rawls",
+    "artist_mbid": "c8bd802a-6e4a-41a4-95fa-2c1ee33f65a5",
+    "album": "When You Hear Lou, You’ve Heard It All / Lou Rawls Live",
+    "release_year": 2005,
+    "duration_ms": 201093,
+    "isrc": null,
+    "version_tag": "original",
+    "data_license": "cc0-metadata-acousticbrainz",
+    "source": "acousticbrainz",
+    "label_status": "machine",
+    "confidence": 0.62,
+    "model_name": "acousticbrainz-ab-v1",
+    "model_version": "1.0.0",
+    "license_scope": "commercial_ok",
+    "features": {
+      "tempo_bpm": 111.41,
+      "energy": 0.3997,
+      "acousticness": 0.3474,
+      "instrumentalness": 0.0083,
+      "danceability": 0.2212,
+      "loudness_db": -9.98,
+      "rhythmic_regularity": 0.3636,
+      "musical_complexity": 0.7755,
+      "vocal_intimacy": 0.5229,
+      "timbre_brightness": 0.3191,
+      "music_mellow": 0.6537,
+      "music_unpretentious": 0.3838,
+      "music_sophisticated": 0.4597,
+      "music_intense": 0.1914,
+      "music_contemporary": 0.3802,
+      "valence": 0.6892,
+      "arousal": 0.3625,
+      "gems_wonder": 0.6808,
+      "gems_transcendence": 0.3568,
+      "gems_tenderness": 0.6179,
+      "gems_nostalgia": 0.5248,
+      "gems_peacefulness": 0.6257,
+      "gems_power": 0.2971,
+      "gems_joyful_activation": 0.6697,
+      "gems_tension": 0.1781,
+      "gems_sadness": 0.5206
+    },
+    "musical_vector": [
+      0.4463,
+      0.3997,
+      0.3474,
+      0.0083,
+      0.2212,
+      0.6673,
+      0.3636,
+      0.7755,
+      0.5229,
+      0.3191,
+      0.6537,
+      0.3838,
+      0.4597,
+      0.1914,
+      0.3802,
+      0.6875
+    ],
+    "emotion_vector": [
+      0.6892,
+      0.3625,
+      0.6808,
+      0.3568,
+      0.6179,
+      0.5248,
+      0.6257,
+      0.2971,
+      0.6697,
+      0.1781,
+      0.5206
+    ],
+    "tags": [
+      {
+        "tag": "soul",
+        "category": "genre",
+        "weight": 0.85
+      },
+      {
+        "tag": "happy",
+        "category": "mood",
+        "weight": 0.921
+      },
+      {
+        "tag": "relaxed",
+        "category": "mood",
+        "weight": 0.776
+      }
+    ]
+  },
+  {
+    "mbid": "1857ff48-6e87-4f48-a463-ab4616f4eb56",
+    "title": "I’m So Glad You’re Here",
+    "artist": "The Contours",
+    "artist_mbid": "c0f792c7-8334-46f4-822f-1c80abfc0d0d",
+    "album": "I’m a Winner: The Albuquerque Sessions 78–80",
+    "release_year": 2010,
+    "duration_ms": 172000,
+    "isrc": null,
+    "version_tag": "original",
+    "data_license": "cc0-metadata-acousticbrainz",
+    "source": "acousticbrainz",
+    "label_status": "machine",
+    "confidence": 0.62,
+    "model_name": "acousticbrainz-ab-v1",
+    "model_version": "1.0.0",
+    "license_scope": "commercial_ok",
+    "features": {
+      "tempo_bpm": 107.64,
+      "energy": 0.3273,
+      "acousticness": 0.5656,
+      "instrumentalness": 0.048,
+      "danceability": 0.1305,
+      "loudness_db": -6.28,
+      "rhythmic_regularity": 0.438,
+      "musical_complexity": 0.7502,
+      "vocal_intimacy": 0.4225,
+      "timbre_brightness": 0.2743,
+      "music_mellow": 0.5175,
+      "music_unpretentious": 0.5378,
+      "music_sophisticated": 0.5026,
+      "music_intense": 0.2389,
+      "music_contemporary": 0.1702,
+      "valence": 0.587,
+      "arousal": 0.3089,
+      "gems_wonder": 0.5401,
+      "gems_transcendence": 0.2905,
+      "gems_tenderness": 0.5577,
+      "gems_nostalgia": 0.548,
+      "gems_peacefulness": 0.4383,
+      "gems_power": 0.1782,
+      "gems_joyful_activation": 0.5091,
+      "gems_tension": 0.3126,
+      "gems_sadness": 0.5862
+    },
+    "musical_vector": [
+      0.4228,
+      0.3273,
+      0.5656,
+      0.048,
+      0.1305,
+      0.7907,
+      0.438,
+      0.7502,
+      0.4225,
+      0.2743,
+      0.5175,
+      0.5378,
+      0.5026,
+      0.2389,
+      0.1702,
+      0.75
+    ],
+    "emotion_vector": [
+      0.587,
+      0.3089,
+      0.5401,
+      0.2905,
+      0.5577,
+      0.548,
+      0.4383,
+      0.1782,
+      0.5091,
+      0.3126,
+      0.5862
+    ],
+    "tags": [
+      {
+        "tag": "soul",
+        "category": "genre",
+        "weight": 0.85
+      },
+      {
+        "tag": "happy",
+        "category": "mood",
+        "weight": 0.834
+      },
+      {
+        "tag": "sad",
+        "category": "mood",
+        "weight": 0.68
       }
     ]
   }

@@ -31,6 +31,7 @@ function friendlySourceLabel(license: string): string {
 }
 
 export function ResultsView() {
+  const [hydrated, setHydrated] = useState(false);
   const [draft, setDraft] = useState<DiscoveryRequestDraft>(FALLBACK_DRAFT);
   const [extraction, setExtraction] = useState<SessionExtractionPayload | null>(null);
   const [removedIds, setRemovedIds] = useState<Set<string>>(new Set());
@@ -68,11 +69,17 @@ export function ResultsView() {
       }
     } catch {
       // Ignore storage access issues; display default sample safely.
+    } finally {
+      setHydrated(true);
     }
 
-    // Check quietly if the signed-in visitor has linked Spotify in /account.
-    fetch('/api/spotify/status')
-      .then(async (res) => {
+    // Check quietly if the signed-in visitor has linked Spotify in /account (skip unauthenticated 401).
+    fetch('/api/auth/get-session')
+      .then(async (sessionRes) => {
+        if (!sessionRes.ok) return;
+        const session = (await sessionRes.json()) as { user?: { id?: string } } | null;
+        if (!session?.user?.id) return;
+        const res = await fetch('/api/spotify/status');
         if (!res.ok) return;
         const data = (await res.json()) as {
           connected?: boolean;
@@ -274,6 +281,16 @@ export function ResultsView() {
     }
   };
 
+  if (!hydrated) {
+    return (
+      <main id="top" className="py-12 sm:py-16">
+        <div className="ah-wrap flex min-h-[50vh] items-center justify-center">
+          <Loader2 className="h-5 w-5 animate-spin" style={{ color: 'var(--accent)' }} />
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main id="top" className="py-12 sm:py-16">
       <div className="ah-wrap flex flex-col gap-12">
@@ -322,7 +339,11 @@ export function ResultsView() {
             >
               <span>
                 {liveRec?.referenceTrack?.artist
-                  ? liveRec.referenceTrack.artist
+                  ? liveRec.referenceSource === 'musicbrainz_acousticbrainz'
+                    ? `${liveRec.referenceTrack.artist} · Acoustic anchor via MusicBrainz`
+                    : liveRec.referenceSource === 'musicbrainz'
+                    ? `${liveRec.referenceTrack.artist} · Resolved via MusicBrainz`
+                    : liveRec.referenceTrack.artist
                   : liveRec
                   ? 'Matched from the archive'
                   : 'Sample sequence (submit a prompt for live matches)'}

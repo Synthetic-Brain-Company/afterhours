@@ -2,6 +2,7 @@ import { GEMS_DIMENSIONS, type MoodRegulationMode } from '@afterhours/shared';
 import type { PreferenceProfile } from '@/lib/ai/schemas';
 import { parseTrackTitle } from '@/lib/music/normalize';
 import { diversifyCandidates } from './diversity';
+import { resolveExternalReferenceTrack } from './external-ref';
 import { rankCandidates } from './rank';
 import { findReferenceTrackInNeon, retrieveCandidatesFromNeon } from './retrieve';
 import { sequencePlaylist, type SequenceMetrics } from './sequence';
@@ -44,6 +45,7 @@ export interface EngineRecommendationOutput {
   source: 'neon_pgvector';
   algorithmVersion: string;
   referenceResolved: boolean;
+  referenceSource: 'catalogue' | 'musicbrainz_acousticbrainz' | 'musicbrainz' | null;
   referenceTrack: { title: string; artist: string } | null;
   regulationMode: MoodRegulationMode;
   targetEmotions: Array<{ label: string; key: string; value: number }>;
@@ -80,12 +82,30 @@ export async function runHybridRecommendationEngine(opts: {
     : null;
   const refArtistHint = opts.profile?.reference_track?.artist ?? null;
 
-  const refTrack = await findReferenceTrackInNeon({
+  let refTrack = await findReferenceTrackInNeon({
     databaseUrl: opts.databaseUrl,
     normalizedTitle: refTitleNorm,
     artistHint: refArtistHint,
     promptText: opts.prompt,
   });
+
+  let referenceSource: EngineRecommendationOutput['referenceSource'] = refTrack ? 'catalogue' : null;
+  if (!refTrack && opts.profile?.reference_track?.title) {
+    const extRef = await resolveExternalReferenceTrack({
+      title: opts.profile.reference_track.title,
+      artist: refArtistHint,
+      profile: opts.profile,
+    });
+    if (extRef) {
+      refTrack = extRef;
+      referenceSource =
+        extRef.source === 'musicbrainz_acousticbrainz'
+          ? 'musicbrainz_acousticbrainz'
+          : 'musicbrainz';
+    }
+  }
+
+  const isCatalogueReference = referenceSource === 'catalogue';
 
   const preferences = buildPreferenceVectors({
     moodTags: opts.moodTags,
@@ -104,28 +124,29 @@ export async function runHybridRecommendationEngine(opts: {
     limit: 120,
   });
 
-  // Always include the resolved reference track in ranking even if filters/distance exclude it.
-  if (refTrack && !candidates.some((c) => c.id === refTrack.id)) {
+  // Always include the resolved catalogue reference track in ranking even if filters/distance exclude it.
+  // External MusicBrainz anchors stay outside candidate rows so playlist items are strictly verified archive tracks.
+  if (refTrack && isCatalogueReference && !candidates.some((c) => c.id === refTrack.id)) {
     candidates.unshift(refTrack);
   }
 
   const ranked = rankCandidates({
     candidates,
     preferences,
-    referenceTrackId: refTrack?.id ?? null,
-    referenceArtistId: refTrack?.artistId ?? null,
+    referenceTrackId: isCatalogueReference ? refTrack?.id ?? null : null,
+    referenceArtistId: isCatalogueReference ? refTrack?.artistId ?? null : null,
   });
 
   const diversified = diversifyCandidates(ranked, {
     targetCount: opts.targetCount ?? 8,
     maxPerArtist: 1,
-    keepReferenceId: refTrack?.id ?? null,
+    keepReferenceId: isCatalogueReference ? refTrack?.id ?? null : null,
   });
 
   const { sequenced, metrics } = sequencePlaylist(
     diversified,
     preferences.regulationMode,
-    refTrack?.id ?? null
+    isCatalogueReference ? refTrack?.id ?? null : null
   );
 
   const constraintsActive: string[] = [];
@@ -198,6 +219,7 @@ export async function runHybridRecommendationEngine(opts: {
     source: 'neon_pgvector',
     algorithmVersion: ALGORITHM_VERSION,
     referenceResolved: Boolean(refTrack),
+    referenceSource,
     referenceTrack: refTrack ? { title: refTrack.title, artist: refTrack.artist } : null,
     regulationMode: preferences.regulationMode,
     targetEmotions,

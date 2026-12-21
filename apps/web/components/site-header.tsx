@@ -11,10 +11,10 @@ export function SiteHeader({ active }: { active?: 'home' | 'how-it-works' | 'res
         borderColor: 'var(--line)',
       }}
     >
-      <div className="ah-wrap flex h-16 items-center justify-between gap-4">
+      <div className="ah-wrap flex h-16 items-center justify-between gap-2 sm:gap-4">
         <Link
           href="/"
-          className="inline-flex items-center gap-2.5 text-[18px] font-medium tracking-[-0.025em] no-underline"
+          className="inline-flex shrink-0 items-center gap-2 text-[17px] font-medium tracking-[-0.025em] no-underline sm:gap-2.5 sm:text-[18px]"
           style={{ color: 'var(--ink)' }}
         >
           <span className="ah-eq" aria-hidden="true">
@@ -26,10 +26,10 @@ export function SiteHeader({ active }: { active?: 'home' | 'how-it-works' | 'res
           Afterhours
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-2" aria-label="Main">
+        <nav className="flex items-center gap-0.5 sm:gap-2" aria-label="Main">
           <Link
             href="/how-it-works"
-            className="whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] font-medium no-underline transition-colors"
+            className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-medium no-underline transition-colors sm:px-3 sm:text-[13.5px]"
             style={{
               color: active === 'how-it-works' ? 'var(--ink)' : 'var(--muted)',
               backgroundColor:
@@ -40,7 +40,7 @@ export function SiteHeader({ active }: { active?: 'home' | 'how-it-works' | 'res
           </Link>
           <Link
             href="/results"
-            className="whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] font-medium no-underline transition-colors"
+            className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-medium no-underline transition-colors sm:px-3 sm:text-[13.5px]"
             style={{
               color: active === 'results' ? 'var(--ink)' : 'var(--muted)',
               backgroundColor:
@@ -51,7 +51,7 @@ export function SiteHeader({ active }: { active?: 'home' | 'how-it-works' | 'res
           </Link>
           <Link
             href="/account"
-            className="whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] font-medium no-underline transition-colors"
+            className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-medium no-underline transition-colors sm:px-3 sm:text-[13.5px]"
             style={{
               color: active === 'account' ? 'var(--ink)' : 'var(--muted)',
               backgroundColor:

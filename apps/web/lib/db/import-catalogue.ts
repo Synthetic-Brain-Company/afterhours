@@ -31,7 +31,11 @@ function toVec(v: number[]): string {
 }
 
 async function main() {
-  const inputArg = process.argv[2] || '../../services/music-engine/data/catalogue_acousticbrainz.json';
+  const args = process.argv.slice(2);
+  const syncMode = args.includes('--sync');
+  const inputArg =
+    args.find((a) => !a.startsWith('--')) ||
+    '../../services/music-engine/data/catalogue_acousticbrainz.json';
   const inputPath = path.resolve(process.cwd(), inputArg);
   const databaseUrl = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (!databaseUrl) {
@@ -75,9 +79,9 @@ async function main() {
   const existingTracks = (await sql.query(
     `SELECT id, artist_id, normalized_title, version_tag FROM tracks`
   )) as Array<{ id: string; artist_id: string; normalized_title: string; version_tag: string }>;
-  const trackKeySet = new Set<string>();
+  const trackMap = new Map<string, string>();
   for (const row of existingTracks) {
-    trackKeySet.add(`${row.artist_id}::${row.normalized_title}::${row.version_tag}`);
+    trackMap.set(`${row.artist_id}::${row.normalized_title}::${row.version_tag}`, row.id);
   }
 
   const existingAlbums = (await sql.query(
@@ -87,6 +91,7 @@ async function main() {
   for (const row of existingAlbums) albumMap.set(`${row.artist_id}::${row.title}`, row.id);
 
   let inserted = 0;
+  let updated = 0;
   let skippedExisting = 0;
   let failed = 0;
 
@@ -114,8 +119,31 @@ async function main() {
       const parsed = parseTrackTitle(rec.title);
       const versionTag = rec.version_tag || parsed.versionTag || 'original';
       const tKey = `${artistId}::${parsed.normalized}::${versionTag}`;
-      if (trackKeySet.has(tKey)) {
-        skippedExisting++;
+      const existingTrackId = trackMap.get(tKey);
+      if (existingTrackId) {
+        if (syncMode && rec.features?.tempo_bpm && rec.musical_vector?.length) {
+          await sql.query(
+            `UPDATE song_features
+             SET tempo_bpm = $2, musical_vector = $3::vector
+             WHERE track_id = $1::uuid AND source = 'acousticbrainz' AND ABS(tempo_bpm - $2) > 5`,
+            [existingTrackId, rec.features.tempo_bpm, toVec(rec.musical_vector)]
+          );
+          await sql.query(
+            `DELETE FROM song_tags WHERE track_id = $1::uuid AND source = 'acousticbrainz'`,
+            [existingTrackId]
+          );
+          for (const tag of rec.tags ?? []) {
+            await sql.query(
+              `INSERT INTO song_tags (track_id, tag, category, weight, source, license_scope)
+               VALUES ($1::uuid, $2, $3, $4, 'acousticbrainz', 'commercial_ok')
+               ON CONFLICT DO NOTHING`,
+              [existingTrackId, tag.tag, tag.category, tag.weight]
+            );
+          }
+          updated++;
+        } else {
+          skippedExisting++;
+        }
         continue;
       }
 
@@ -158,7 +186,7 @@ async function main() {
         ]
       )) as Array<{ id: string }>;
       const trackId = trackRows[0].id;
-      trackKeySet.add(tKey);
+      trackMap.set(tKey, trackId);
 
       const f = rec.features;
       await sql.query(
@@ -245,7 +273,9 @@ async function main() {
     }
   }
 
-  console.log(`Import done: inserted=${inserted}, skippedExisting=${skippedExisting}, failed=${failed}`);
+  console.log(
+    `Import done: inserted=${inserted}, updated=${updated}, skippedExisting=${skippedExisting}, failed=${failed}`
+  );
 }
 
 main().catch((err) => {

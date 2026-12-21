@@ -63,7 +63,8 @@ test('AES-256-GCM encrypts/decrypts tokens and detects tampering', () => {
   assert.equal(env1.includes(plaintext), false);
   assert.equal(cryptoMod.decryptSecret(env1, TEST_KEY), plaintext);
 
-  const tampered = `${env1.slice(0, -2)}AA`;
+  const flipChar = env1.at(-5) === 'A' ? 'B' : 'A';
+  const tampered = `${env1.slice(0, -5)}${flipChar}${env1.slice(-4)}`;
   assert.throws(() => cryptoMod.decryptSecret(tampered, TEST_KEY));
   assert.throws(() => cryptoMod.resolveEncryptionKey('too-short'));
 });

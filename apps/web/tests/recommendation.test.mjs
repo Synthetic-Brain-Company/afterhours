@@ -47,6 +47,7 @@ const vectorsMod = await import(transpileToDataUrl(path.join(webRoot, 'lib/recom
 const rankMod = await import(transpileToDataUrl(path.join(webRoot, 'lib/recommendation/rank.ts'), cache));
 const diversityMod = await import(transpileToDataUrl(path.join(webRoot, 'lib/recommendation/diversity.ts'), cache));
 const sequenceMod = await import(transpileToDataUrl(path.join(webRoot, 'lib/recommendation/sequence.ts'), cache));
+const extRefMod = await import(transpileToDataUrl(path.join(webRoot, 'lib/recommendation/external-ref.ts'), cache));
 
 function makeTrack(overrides) {
   const valence = overrides.valence ?? 0.45;
@@ -393,4 +394,127 @@ test('regression 4: weighted calibrated ranker separates opposite moods without 
   const rankedMetal = rankMod.rankCandidates({ candidates: pool, preferences: metalPrefs });
   assert.equal(rankedMetal[0].track.id, 'm1', 'metal track must rank #1 for metal query');
   assert.ok(rankedMetal[0].score - rankedMetal[rankedMetal.length - 1].score > 0.35);
+});
+
+test('external fallback normalizes double-time BPM on low-energy acoustic tracks only', () => {
+  assert.equal(extRefMod.normalizeDetectedTempoBpm(184.6, 0.11, 0.05, 0.06), 92.3);
+  assert.equal(extRefMod.normalizeDetectedTempoBpm(178.2, 0.08, 0.03, 0.05), 89.1);
+  // Fast intense metal/punk must keep its true fast tempo
+  assert.equal(extRefMod.normalizeDetectedTempoBpm(168.0, 0.88, 0.91, 0.45), 168.0);
+});
+
+test('resolveExternalReferenceTrack enriches via MusicBrainz + AcousticBrainz and builds vector cleanly', async () => {
+  const mockFetch = async (url) => {
+    const u = String(url);
+    if (u.includes('musicbrainz.org')) {
+      return new Response(
+        JSON.stringify({
+          recordings: [
+            {
+              id: 'mb-1111',
+              score: 98,
+              title: 'Holocene',
+              length: 336000,
+              tags: [{ count: 10, name: 'indie folk' }, { count: 4, name: 'acoustic' }],
+              'artist-credit': [{ name: 'Bon Iver', artist: { id: 'a-bon', name: 'Bon Iver' } }],
+              releases: [{ title: 'Bon Iver', date: '2011-06-17' }],
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    if (u.includes('acousticbrainz.org/api/v1/high-level')) {
+      return new Response(
+        JSON.stringify({
+          'mb-1111': {
+            0: {
+              highlevel: {
+                mood_acoustic: { all: { acoustic: 0.91 } },
+                mood_aggressive: { all: { aggressive: 0.04 } },
+                mood_electronic: { all: { electronic: 0.12 } },
+                mood_happy: { all: { happy: 0.45 } },
+                mood_party: { all: { party: 0.08 } },
+                mood_relaxed: { all: { relaxed: 0.82 } },
+                mood_sad: { all: { sad: 0.46 } },
+                voice_instrumental: { all: { instrumental: 0.18 } },
+                danceability: { all: { danceable: 0.3 } },
+              },
+            },
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        'mb-1111': {
+          0: {
+            lowlevel: {
+              average_loudness: { mean: 0.38 },
+              dynamic_complexity: { mean: 4.5 },
+              spectral_centroid: { mean: 1200 },
+              spectral_complexity: { mean: 3.2 },
+            },
+            rhythm: {
+              bpm: 148.0,
+              onset_rate: { mean: 2.1 },
+              bpm_histogram_first_peak_spread: { mean: 0.25 },
+            },
+          },
+        },
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  };
+
+  const resolved = await extRefMod.resolveExternalReferenceTrack({
+    title: 'Holocene',
+    artist: 'Bon Iver',
+    fetchImpl: mockFetch,
+  });
+
+  assert.ok(resolved);
+  assert.equal(resolved.source, 'musicbrainz_acousticbrainz');
+  assert.equal(resolved.tempoBpm, 148);
+  assert.ok(resolved.acousticness >= 0.9);
+  assert.equal(resolved.tags[0].tag, 'indie folk');
+  assert.equal(resolved.emotionVector.length, 11);
+  assert.equal(resolved.musicalVector.length, 16);
+});
+
+test('resolveExternalReferenceTrack falls back cleanly when AcousticBrainz has no dump for MB recording', async () => {
+  const mockFetch = async (url) => {
+    const u = String(url);
+    if (u.includes('musicbrainz.org')) {
+      return new Response(
+        JSON.stringify({
+          recordings: [
+            {
+              id: 'mb-2222',
+              score: 96,
+              title: 'Blackwater Park',
+              length: 728000,
+              tags: [{ count: 12, name: 'metal' }],
+              'artist-credit': [{ name: 'Opeth', artist: { id: 'a-opeth', name: 'Opeth' } }],
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    }
+    return new Response(null, { status: 404 });
+  };
+
+  const resolved = await extRefMod.resolveExternalReferenceTrack({
+    title: 'Blackwater Park',
+    artist: 'Opeth',
+    fetchImpl: mockFetch,
+  });
+
+  assert.ok(resolved);
+  assert.equal(resolved.source, 'musicbrainz');
+  assert.equal(resolved.tags[0].tag, 'metal');
+  assert.ok(resolved.energy > 0.7);
+  assert.ok(resolved.acousticness < 0.2);
 });
