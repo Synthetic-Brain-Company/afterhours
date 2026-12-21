@@ -109,7 +109,7 @@ export default function HowItWorksPage() {
 
             <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
               <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-                {RESEARCH_MODELS.map((model) => (
+                {RESEARCH_MODELS.map((model, idx) => (
                   <article
                     key={model.title}
                     className="flex flex-col gap-2 rounded-2xl border p-5"
@@ -118,9 +118,14 @@ export default function HowItWorksPage() {
                       borderColor: 'var(--line)',
                     }}
                   >
-                    <span className="ah-mono" style={{ color: 'var(--accent)' }}>
-                      {model.citation}
-                    </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="ah-mono" style={{ color: 'var(--accent)' }}>
+                        {model.citation}
+                      </span>
+                      <span className="ah-mono text-[10.5px]" style={{ color: 'var(--muted)' }}>
+                        A{idx + 1}
+                      </span>
+                    </div>
                     <h3 className="text-[16.5px] font-medium" style={{ color: 'var(--ink)' }}>
                       {model.title}
                     </h3>
@@ -193,32 +198,42 @@ export default function HowItWorksPage() {
               </div>
 
               <div
-                className="flex flex-col gap-2.5 rounded-2xl border p-4 sm:p-5 lg:col-span-7"
+                className="relative flex flex-col gap-2.5 rounded-2xl border p-4 sm:p-5 lg:col-span-7"
                 style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--line)' }}
               >
-                {PIPELINE_STAGES.map((stage) => (
+                {/* Vertical hairline groove spine tying stages B1 -> B6 */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-10 left-[35px] top-10 hidden w-px sm:left-[39px] sm:block"
+                  style={{ backgroundColor: 'var(--line-strong)' }}
+                />
+                {PIPELINE_STAGES.map((stage, idx) => (
                   <div
                     key={stage.step}
-                    className="grid grid-cols-[36px_1fr_auto] items-center gap-3.5 rounded-xl border px-4 py-3"
+                    className="relative z-10 grid grid-cols-[36px_1fr_auto] items-center gap-3.5 rounded-xl border px-4 py-3"
                     style={{
                       backgroundColor: 'var(--surface)',
                       borderColor: 'var(--line)',
                     }}
                   >
                     <span
-                      className="ah-mono inline-flex h-8 w-8 items-center justify-center rounded-full text-[11.5px] font-medium"
+                      className="ah-mono inline-flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-medium"
                       style={{
                         backgroundColor:
                           stage.step === '01' || stage.step === '04'
                             ? 'var(--accent)'
-                            : 'rgba(244, 238, 228, 0.08)',
+                            : 'var(--bg-elevated)',
                         color:
                           stage.step === '01' || stage.step === '04'
                             ? 'var(--accent-ink)'
                             : 'var(--ink)',
+                        border:
+                          stage.step === '01' || stage.step === '04'
+                            ? '1px solid transparent'
+                            : '1px solid var(--line-strong)',
                       }}
                     >
-                      {stage.step}
+                      B{idx + 1}
                     </span>
                     <div>
                       <p className="text-[14.5px] font-medium">{stage.title}</p>

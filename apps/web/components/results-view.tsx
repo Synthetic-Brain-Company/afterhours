@@ -13,6 +13,7 @@ import {
   type SessionExtractionPayload,
 } from '@/lib/preview-catalogue';
 import { CircumplexPlot } from '@/components/circumplex-plot';
+import { EmotionalArcRibbon } from '@/components/emotional-arc-ribbon';
 import { SleeveArt } from '@/components/sleeve-art';
 
 const FALLBACK_DRAFT: DiscoveryRequestDraft = {
@@ -25,6 +26,7 @@ const FALLBACK_DRAFT: DiscoveryRequestDraft = {
 export function ResultsView() {
   const [draft, setDraft] = useState<DiscoveryRequestDraft>(FALLBACK_DRAFT);
   const [extraction, setExtraction] = useState<SessionExtractionPayload | null>(null);
+  const [activeTrackId, setActiveTrackId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [cleared, setCleared] = useState(false);
 
@@ -130,10 +132,21 @@ export function ResultsView() {
 
   const plotPoints = activeTracks.map((track, i) => ({
     label: `${i + 1}`,
+    detail: `${String(track.position).padStart(2, '0')} · ${track.title} — ${track.artist}`,
     valence: track.valence,
     arousal: track.arousal,
-    active: i === 0 || i === activeTracks.length - 1,
+    active:
+      activeTrackId === track.id ||
+      (activeTrackId === null && (i === 0 || i === activeTracks.length - 1)),
   }));
+
+  const handleSelectTrackFromArc = (trackId: string) => {
+    setActiveTrackId(trackId);
+    const el = document.getElementById(`track-${trackId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
 
   return (
     <main id="top" className="relative py-10 sm:py-14">
@@ -299,8 +312,8 @@ export function ResultsView() {
           </div>
         </section>
 
-        <section aria-labelledby="sequence-h">
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+        <section className="flex flex-col gap-5" aria-labelledby="sequence-h">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="sequence-h" className="ah-serif text-[clamp(1.75rem,3vw,2.4rem)] leading-tight">
               Listening sequence <span style={{ color: 'var(--muted)' }}>({activeTracks.length})</span>
             </h2>
@@ -312,69 +325,85 @@ export function ResultsView() {
             </p>
           </div>
 
+          <EmotionalArcRibbon
+            tracks={activeTracks}
+            activeTrackId={activeTrackId}
+            onSelectTrack={handleSelectTrackFromArc}
+          />
+
           <div className="divide-y border-y" style={{ borderColor: 'var(--line)' }}>
-            {activeTracks.map((track) => (
-              <article
-                key={track.id}
-                className="ah-track-row grid grid-cols-[56px_1fr] items-start gap-4 rounded-lg px-2 py-5 sm:grid-cols-[64px_1fr_auto] sm:px-3"
-                style={{ borderColor: 'var(--line)' }}
-              >
-                <SleeveArt
-                  position={track.position}
-                  valence={track.valence}
-                  arousal={track.arousal}
-                  acousticness={track.acousticness}
-                  tempoBpm={track.tempoBpm}
-                />
+            {activeTracks.map((track) => {
+              const isSelected = activeTrackId === track.id;
+              return (
+                <article
+                  id={`track-${track.id}`}
+                  key={track.id}
+                  onClick={() => setActiveTrackId(isSelected ? null : track.id)}
+                  className={`ah-track-row grid cursor-pointer grid-cols-[64px_1fr] items-start gap-5 rounded-lg px-2 py-5 sm:grid-cols-[72px_1fr_auto] sm:px-3 ${
+                    isSelected ? 'ah-track-row--active' : ''
+                  }`}
+                  style={{ borderColor: 'var(--line)' }}
+                >
+                  <SleeveArt
+                    position={track.position}
+                    valence={track.valence}
+                    arousal={track.arousal}
+                    acousticness={track.acousticness}
+                    tempoBpm={track.tempoBpm}
+                  />
 
-                <div className="flex flex-col gap-1">
-                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                    <h3 className="text-[17px] font-medium" style={{ color: 'var(--ink)' }}>
-                      {track.title}
-                    </h3>
-                    <span className="text-[15px]" style={{ color: 'var(--ink-soft)' }}>
-                      {track.artist}
-                    </span>
-                    <span className="ah-mono" style={{ color: 'var(--muted)' }}>
-                      {track.album}
-                      {track.releaseYear ? ` · ${track.releaseYear}` : ''} &middot;{' '}
-                      {track.durationLabel}
-                    </span>
-                  </div>
-                  <p className="text-[14px]" style={{ color: 'var(--ink-soft)' }}>
-                    {track.matchReason}
-                  </p>
-                  <p className="text-[13px]" style={{ color: 'var(--muted)' }}>
-                    {track.transitionNote}
-                  </p>
-                  <div className="ah-mono mt-1 flex flex-wrap gap-x-3.5 gap-y-1" style={{ color: 'var(--muted)' }}>
-                    {track.score !== null ? (
-                      <span style={{ color: 'var(--accent)', fontWeight: 500 }}>
-                        Match {track.score.toFixed(2)}
+                  <div className="flex flex-col gap-1">
+                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                      <h3 className="text-[17px] font-medium" style={{ color: 'var(--ink)' }}>
+                        {track.title}
+                      </h3>
+                      <span className="text-[15px]" style={{ color: 'var(--ink-soft)' }}>
+                        {track.artist}
                       </span>
-                    ) : null}
-                    <span>{track.tempoBpm} BPM</span>
-                    <span>Val {track.valence.toFixed(2)}</span>
-                    <span>Aro {track.arousal.toFixed(2)}</span>
-                    <span>Nos {track.nostalgia.toFixed(2)}</span>
-                    <span>Sad {track.sadness.toFixed(2)}</span>
-                    <span>Acoust {track.acousticness.toFixed(2)}</span>
+                      <span className="ah-mono" style={{ color: 'var(--muted)' }}>
+                        {track.album}
+                        {track.releaseYear ? ` · ${track.releaseYear}` : ''} &middot;{' '}
+                        {track.durationLabel}
+                      </span>
+                    </div>
+                    <p className="text-[14px]" style={{ color: 'var(--ink-soft)' }}>
+                      {track.matchReason}
+                    </p>
+                    <p className="text-[13px]" style={{ color: 'var(--muted)' }}>
+                      {track.transitionNote}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {track.score !== null ? (
+                        <span className="ah-meta-pill ah-meta-pill--accent">
+                          Match {track.score.toFixed(2)}
+                        </span>
+                      ) : null}
+                      <span className="ah-meta-pill">{track.tempoBpm} BPM</span>
+                      <span className="ah-meta-pill">Val {track.valence.toFixed(2)}</span>
+                      <span className="ah-meta-pill">Aro {track.arousal.toFixed(2)}</span>
+                      <span className="ah-meta-pill">Nos {track.nostalgia.toFixed(2)}</span>
+                      <span className="ah-meta-pill">Sad {track.sadness.toFixed(2)}</span>
+                      <span className="ah-meta-pill">Acoust {track.acousticness.toFixed(2)}</span>
+                    </div>
                   </div>
-                </div>
 
-                <div className="col-span-2 sm:col-span-1 sm:self-center">
-                  <a
-                    className="ah-btn-secondary w-full sm:w-auto"
-                    href={track.spotifySearchUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <div
+                    className="col-span-2 sm:col-span-1 sm:self-center"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    Spotify
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </div>
-              </article>
-            ))}
+                    <a
+                      className="ah-btn-secondary w-full sm:w-auto"
+                      href={track.spotifySearchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Spotify
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
       </div>

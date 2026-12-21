@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 interface PlotPoint {
   label: string;
   valence: number;
@@ -8,6 +10,7 @@ interface PlotPoint {
   labelDx?: number;
   labelDy?: number;
   labelAnchor?: 'start' | 'end' | 'middle';
+  detail?: string;
 }
 
 export function CircumplexPlot({
@@ -18,6 +21,7 @@ export function CircumplexPlot({
   dark?: boolean;
   ariaLabel?: string;
 }) {
+  const [hovered, setHovered] = useState<PlotPoint | null>(null);
   const stroke = 'rgba(244, 238, 228, 0.16)';
   const labelColor = '#988e81';
   const ink = '#f4eee4';
@@ -25,12 +29,22 @@ export function CircumplexPlot({
 
   return (
     <div
-      className="rounded-2xl border p-4 sm:p-5"
+      className="relative rounded-2xl border p-4 sm:p-5"
       style={{
         borderColor: 'var(--line)',
         backgroundColor: 'rgba(20, 18, 15, 0.86)',
       }}
     >
+      <div
+        className="ah-mono mb-1 flex min-h-[18px] items-center justify-between text-[11px]"
+        style={{ color: hovered ? 'var(--accent)' : 'var(--muted)' }}
+      >
+        <span>{hovered ? (hovered.detail ?? hovered.label) : 'Hover a point to inspect'}</span>
+        <span>
+          {hovered ? `Val ${hovered.valence.toFixed(2)} · Aro ${hovered.arousal.toFixed(2)}` : ''}
+        </span>
+      </div>
+
       <svg
         viewBox="0 0 380 300"
         role="img"
@@ -89,35 +103,42 @@ export function CircumplexPlot({
           const anchor = pt.labelAnchor ?? (pt.valence > 0.6 ? 'end' : 'start');
           const dx = pt.labelDx ?? (anchor === 'end' ? -10 : 10);
           const dy = pt.labelDy ?? (idx % 2 === 0 ? 4 : -6);
+          const isHov = hovered?.label === pt.label;
 
           return (
-            <g key={`${pt.label}-${idx}`}>
+            <g
+              key={`${pt.label}-${idx}`}
+              onMouseEnter={() => setHovered(pt)}
+              onMouseLeave={() => setHovered(null)}
+              style={{ cursor: 'pointer' }}
+            >
+              <circle cx={cx} cy={cy} r={14} fill="transparent" />
               <circle
                 cx={cx}
                 cy={cy}
-                r={pt.active ? 6.5 : 4.2}
-                fill={pt.active ? accent : ink}
-                fillOpacity={pt.active ? 1 : 0.72}
+                r={isHov ? 8 : pt.active ? 6.5 : 4.2}
+                fill={isHov || pt.active ? accent : ink}
+                fillOpacity={isHov || pt.active ? 1 : 0.72}
               />
-              {pt.active ? (
+              {pt.active || isHov ? (
                 <circle
                   cx={cx}
                   cy={cy}
-                  r={12}
+                  r={12.5}
                   fill="none"
                   stroke={accent}
                   strokeWidth="1.4"
-                  strokeOpacity="0.55"
+                  strokeOpacity={isHov ? '0.85' : '0.5'}
                 />
               ) : null}
               <text
                 x={cx + dx}
                 y={cy + dy}
                 textAnchor={anchor}
-                fill={pt.active ? ink : labelColor}
+                fill={isHov || pt.active ? ink : labelColor}
                 fontSize="12"
                 fontFamily="DM Sans, sans-serif"
-                fontWeight={pt.active ? '500' : '400'}
+                fontWeight={isHov || pt.active ? '500' : '400'}
               >
                 {pt.label}
               </text>

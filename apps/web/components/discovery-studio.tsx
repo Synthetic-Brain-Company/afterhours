@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type PointerEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight, Check, ChevronDown, Loader2, SlidersHorizontal } from 'lucide-react';
@@ -44,6 +44,30 @@ export function DiscoveryExperience() {
   const [loadingStage, setLoadingStage] = useState<number | null>(null);
 
   const activeMood = draft.moodTags[draft.moodTags.length - 1] ?? 'nostalgia';
+  const isTurntableActive = draft.prompt.trim().length > 0 || loadingStage !== null;
+
+  // Tie header equalizer cadence gently to selected mood.
+  useEffect(() => {
+    const slowMoods = new Set(['peacefulness', 'tenderness', 'intimate', 'sadness']);
+    const briskMoods = new Set(['joyful_activation', 'tension']);
+    const tempo = briskMoods.has(activeMood)
+      ? 'brisk'
+      : slowMoods.has(activeMood)
+      ? 'slow'
+      : 'normal';
+    document.documentElement.dataset.moodTempo = tempo;
+    return () => {
+      delete document.documentElement.dataset.moodTempo;
+    };
+  }, [activeMood]);
+
+  const handleCardPointerMove = (event: PointerEvent<HTMLFormElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    event.currentTarget.style.setProperty('--mx', `${x}px`);
+    event.currentTarget.style.setProperty('--my', `${y}px`);
+  };
 
   const toggleTag = (tagId: string) => {
     setDraft((prev) => {
@@ -136,7 +160,7 @@ export function DiscoveryExperience() {
 
   return (
     <main id="top" className="relative flex min-h-[calc(100vh-134px)] items-center py-8 sm:py-12">
-      <VinylStage activeMood={activeMood} />
+      <VinylStage activeMood={activeMood} playing={isTurntableActive} />
 
       <div className="ah-wrap-narrow relative z-10 flex flex-col gap-6">
         <div className="flex flex-col items-center text-center">
@@ -174,7 +198,12 @@ export function DiscoveryExperience() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="ah-sleeve-card p-5 sm:p-6">
+        <form
+          onSubmit={handleSubmit}
+          onPointerMove={handleCardPointerMove}
+          noValidate
+          className="ah-sleeve-card p-5 sm:p-6"
+        >
           <label htmlFor="ah-prompt-input" className="sr-only">
             Describe a song, artist, or desired mood
           </label>
@@ -206,7 +235,7 @@ export function DiscoveryExperience() {
             </p>
           ) : null}
 
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Mood tags">
+          <div className="mt-4 flex flex-wrap justify-center gap-1.5" role="group" aria-label="Mood tags">
             {MOOD_TAG_OPTIONS.map((tag) => (
               <button
                 key={tag.id}
@@ -223,7 +252,7 @@ export function DiscoveryExperience() {
 
           {showOptions ? (
             <div
-              className="mt-5 grid gap-5 border-t pt-5 sm:grid-cols-2"
+              className="ah-drawer-enter mt-5 grid gap-5 border-t pt-5 sm:grid-cols-2"
               style={{ borderColor: 'var(--line)' }}
             >
               <div>
