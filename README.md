@@ -10,7 +10,7 @@ Non-commercial research and portfolio web application that maps a listener's nat
 - **Phase 4 — Music Intelligence & Catalogue:** Complete (Neon `pgvector` schema & live migration, Drizzle ORM, dev seed, MusicBrainz 1 req/s client, ambiguity-safe resolver, offline Python `librosa` pipeline)
 - **Phase 5 — Recommendation Engine:** Complete (`apps/web/lib/recommendation/`, live `pgvector` retrieval in `POST /api/discover`, configurable `0.35 / 0.30 / 0.20 / 0.15` hybrid weights, diversity caps, mood-regulation sequencing, non-identifying `recommendation_runs` logging, genre-baseline comparison test)
 - **Phase 6 — Spotify Integration:** Complete (`apps/web/lib/spotify/` — refresh-token auth, `GET /v1/search` `limit<=10`, `POST /v1/me/playlists`, `POST /v1/playlists/{id}/items`, honest fallback to search links without Premium)
-- **Phase 7 — Testing & Deployment:** Deployed on Vercel (`afterhours-nine-omega.vercel.app`); add `DATABASE_URL` (`-pooler`) + AI keys in Vercel Dashboard to enable live AI + DB in production
+- **Phase 7 — Testing, Privacy, Cost & Deployment:** Complete (hardened security headers, automated privacy audit tests, live E2E smoke test, deployment/cost/privacy docs, deployed on Vercel)
 
 ## Project Structure
 
@@ -45,3 +45,5 @@ Open `http://localhost:3000`. Visit `/results` directly or submit a prompt from 
 - [docs/feasibility-and-licensing.md](docs/feasibility-and-licensing.md)
 - [docs/database-schema.md](docs/database-schema.md)
 - [docs/implementation-plan.md](docs/implementation-plan.md)
+- [docs/deployment.md](docs/deployment.md)
+- [docs/cost-and-privacy.md](docs/cost-and-privacy.md)
