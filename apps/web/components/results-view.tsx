@@ -14,6 +14,7 @@ import {
 } from '@/lib/preview-catalogue';
 import { CircumplexPlot } from '@/components/circumplex-plot';
 import { EmotionalArcRibbon } from '@/components/emotional-arc-ribbon';
+import { FeedbackWidget } from '@/components/feedback-widget';
 import { SleeveArt } from '@/components/sleeve-art';
 
 const FALLBACK_DRAFT: DiscoveryRequestDraft = {
@@ -747,6 +748,13 @@ export function ResultsView() {
             />
           </div>
         </section>
+
+        {extraction?.runId && extraction?.feedbackToken ? (
+          <FeedbackWidget
+            runId={extraction.runId}
+            feedbackToken={extraction.feedbackToken}
+          />
+        ) : null}
       </div>
     </main>
   );

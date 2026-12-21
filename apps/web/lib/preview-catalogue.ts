@@ -268,12 +268,14 @@ export const EPHEMERAL_EXTRACTION_KEY = 'afterhours:phase3-extraction';
 import type { EngineRecommendationOutput } from '@/lib/recommendation/engine';
 
 export interface SessionExtractionPayload {
+  runId?: string | null;
+  feedbackToken?: string | null;
   mode: 'in_browser' | 'preview';
   provider: string | null;
   model: string | null;
   fallbackTriggered: boolean;
   message: string;
-  recommendations?: EngineRecommendationOutput | null;
+  recommendations?: Omit<EngineRecommendationOutput, 'trace'> | null;
   profile: {
     reference_track?: { title: string; artist: string | null } | null;
     desired_emotions?: Record<string, number | undefined>;

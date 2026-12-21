@@ -1,18 +1,19 @@
 import { GEMS_DIMENSIONS, type MoodRegulationMode } from '@afterhours/shared';
 import type { PreferenceProfile } from '@/lib/ai/schemas';
 import { parseTrackTitle } from '@/lib/music/normalize';
-import { diversifyCandidates } from './diversity';
+import { diversifyCandidatesWithTrace } from './diversity';
 import { resolveExternalReferenceTrack } from './external-ref';
-import { rankCandidates } from './rank';
+import { rankCandidatesWithTrace } from './rank';
 import {
   findReferenceTrackInLayerA,
   findReferenceTrackInNeon,
-  retrieveCandidatesFromNeon,
+  retrieveCandidatesWithTraceFromNeon,
 } from './retrieve';
 import { sequencePlaylist, type SequenceMetrics } from './sequence';
 import { buildPreferenceVectors } from './vectors';
 
 export const ALGORITHM_VERSION = 'hybrid-v2-calibrated';
+export const CATALOGUE_VERSION = 'two-layer-v1';
 
 export interface RecommendedTrackDTO {
   id: string;
@@ -45,6 +46,102 @@ export interface RecommendedTrackDTO {
   labelStatus: string;
 }
 
+export interface TracedCandidateRecord {
+  trackId: string | null;
+  mbid: string | null;
+  title: string;
+  artist: string;
+  dataSource: string;
+  enrichmentLevel: string;
+  featureConfidence: number;
+  retrievalChannel: string;
+  retrievalRank: number;
+  initialRank: number;
+  rerankedRank: number | null;
+  finalPosition: number | null;
+  selected: boolean;
+  rejectionReason: string | null;
+  emotionalSimilarity: number | null;
+  musicalSimilarity: number | null;
+  genreSimilarity: number | null;
+  languageRegionMatch: number | null;
+  eraMatch: number | null;
+  lyricalSimilarity: number | null;
+  hardConstraintPassed: boolean;
+  softPenalty: number;
+  missingFeatureCount: number;
+  discoveryContribution: number;
+  finalScore: number | null;
+  scoringBreakdownJson: Record<string, unknown> | null;
+  diversityDecision: string | null;
+  sequencingDecision: string | null;
+  selectionReason: string | null;
+}
+
+export interface TracedResultRecord {
+  position: number;
+  trackId: string | null;
+  musicbrainzRecordingId: string | null;
+  isrc: string | null;
+  spotifyTrackId: string | null;
+  title: string;
+  artist: string;
+  album: string;
+  releaseYear: number | null;
+  tempoBpm: number;
+  score: number;
+  featureConfidence: number;
+  selectionReason: string;
+  transitionNote: string;
+  spotifySearchUrl: string;
+  dataLicense: string;
+  labelStatus: string;
+}
+
+export interface EngineTraceEvent {
+  stage: string;
+  level: 'info' | 'warn' | 'error';
+  code: string;
+  message: string;
+  details?: Record<string, unknown>;
+}
+
+export interface EngineExecutionTrace {
+  algorithmVersion: string;
+  catalogueVersion: string;
+  listeningMode: 'reference' | 'mood' | 'hybrid';
+  emotionQueryVector: number[];
+  musicalQueryVector: number[];
+  retrievalStrategy: string;
+  channelCounts: {
+    vector_knn: number;
+    facet_match: number;
+    layer_a_cf: number;
+    reference_direct: number;
+    total_unique: number;
+  };
+  referenceResolution: {
+    requestedTitle: string | null;
+    requestedArtist: string | null;
+    resolved: boolean;
+    source: string | null;
+    resolvedTrackId: string | null;
+    resolvedMbid: string | null;
+    resolvedTitle: string | null;
+    resolvedArtist: string | null;
+  };
+  missingFeatureStats: {
+    missingLanguage: number;
+    missingCountry: number;
+    missingYear: number;
+    missingIsrc: number;
+    missingLyrical: number;
+  };
+  candidates: TracedCandidateRecord[];
+  resultSnapshots: TracedResultRecord[];
+  events: EngineTraceEvent[];
+}
+
 export interface EngineRecommendationOutput {
   source: 'neon_pgvector';
   algorithmVersion: string;
@@ -58,6 +155,7 @@ export interface EngineRecommendationOutput {
   filteredCount: number;
   metrics: SequenceMetrics;
   tracks: RecommendedTrackDTO[];
+  trace: EngineExecutionTrace;
 }
 
 function formatDuration(ms: number | null): string {
@@ -81,15 +179,18 @@ export async function runHybridRecommendationEngine(opts: {
   profile?: PreferenceProfile | null;
   targetCount?: number;
 }): Promise<EngineRecommendationOutput> {
-  const refTitleNorm = opts.profile?.reference_track?.title
-    ? parseTrackTitle(opts.profile.reference_track.title).normalized
+  const events: EngineTraceEvent[] = [];
+  const requestedTitle = opts.profile?.reference_track?.title ?? null;
+  const requestedArtist = opts.profile?.reference_track?.artist ?? null;
+
+  const refTitleNorm = requestedTitle
+    ? parseTrackTitle(requestedTitle).normalized
     : null;
-  const refArtistHint = opts.profile?.reference_track?.artist ?? null;
 
   let refTrack = await findReferenceTrackInNeon({
     databaseUrl: opts.databaseUrl,
     normalizedTitle: refTitleNorm,
-    artistHint: refArtistHint,
+    artistHint: requestedArtist,
     promptText: opts.prompt,
   });
 
@@ -98,17 +199,17 @@ export async function runHybridRecommendationEngine(opts: {
     const layerARef = await findReferenceTrackInLayerA({
       databaseUrl: opts.databaseUrl,
       normalizedTitle: refTitleNorm,
-      artistHint: refArtistHint,
+      artistHint: requestedArtist,
     });
     if (layerARef) {
       refTrack = layerARef;
       referenceSource = layerARef.source === 'layer_a_global' ? 'layer_a_global' : 'catalogue';
     }
   }
-  if (!refTrack && opts.profile?.reference_track?.title) {
+  if (!refTrack && requestedTitle) {
     const extRef = await resolveExternalReferenceTrack({
-      title: opts.profile.reference_track.title,
-      artist: refArtistHint,
+      title: requestedTitle,
+      artist: requestedArtist,
       profile: opts.profile,
     });
     if (extRef) {
@@ -117,10 +218,24 @@ export async function runHybridRecommendationEngine(opts: {
         extRef.source === 'musicbrainz_acousticbrainz'
           ? 'musicbrainz_acousticbrainz'
           : 'musicbrainz';
+    } else {
+      events.push({
+        stage: 'reference_resolution',
+        level: 'warn',
+        code: 'REFERENCE_UNRESOLVED',
+        message: 'Requested reference recording did not resolve cleanly in local or external indexes.',
+        details: { requestedTitle, requestedArtist },
+      });
     }
   }
 
   const isCatalogueReference = referenceSource === 'catalogue';
+  const listeningMode: 'reference' | 'mood' | 'hybrid' =
+    requestedTitle && (opts.moodTags.length > 0 || (opts.profile?.genre_hints.length ?? 0) > 0)
+      ? 'hybrid'
+      : requestedTitle
+      ? 'reference'
+      : 'mood';
 
   const preferences = buildPreferenceVectors({
     moodTags: opts.moodTags,
@@ -130,7 +245,7 @@ export async function runHybridRecommendationEngine(opts: {
     referenceTrack: refTrack,
   });
 
-  const candidates = await retrieveCandidatesFromNeon({
+  const retrieval = await retrieveCandidatesWithTraceFromNeon({
     databaseUrl: opts.databaseUrl,
     emotionVector: preferences.emotionVector,
     musicalVector: preferences.musicalVector,
@@ -144,20 +259,46 @@ export async function runHybridRecommendationEngine(opts: {
     limit: 120,
   });
 
+  const candidates = [...retrieval.candidates];
+  let directRefAdded = 0;
+
   // Always include the resolved catalogue reference track in ranking even if filters/distance exclude it.
-  // External MusicBrainz anchors stay outside candidate rows so playlist items are strictly verified archive tracks.
   if (refTrack && isCatalogueReference && !candidates.some((c) => c.id === refTrack.id)) {
     candidates.unshift(refTrack);
+    retrieval.channelById.set(refTrack.id, {
+      retrievalChannel: 'reference_direct',
+      retrievalRank: 0,
+    });
+    directRefAdded = 1;
   }
 
-  const ranked = rankCandidates({
+  if (candidates.length === 0) {
+    events.push({
+      stage: 'candidate_retrieval',
+      level: 'warn',
+      code: 'NO_CANDIDATES',
+      message: 'Retrieval returned zero candidates matching constraints.',
+    });
+  }
+
+  const { ranked, rejected } = rankCandidatesWithTrace({
     candidates,
     preferences,
     referenceTrackId: isCatalogueReference ? refTrack?.id ?? null : null,
     referenceArtistId: isCatalogueReference ? refTrack?.artistId ?? null : null,
   });
 
-  const diversified = diversifyCandidates(ranked, {
+  if (candidates.length > 0 && ranked.length === 0) {
+    events.push({
+      stage: 'ranking',
+      level: 'warn',
+      code: 'ALL_REJECTED_BY_CONSTRAINTS',
+      message: 'All retrieved candidates failed active hard constraints.',
+      details: { retrievedCount: candidates.length, rejectedCount: rejected.length },
+    });
+  }
+
+  const { selected: diversified, decisions: diversityDecisions } = diversifyCandidatesWithTrace(ranked, {
     targetCount: opts.targetCount ?? 8,
     maxPerArtist: 1,
     keepReferenceId: isCatalogueReference ? refTrack?.id ?? null : null,
@@ -168,6 +309,113 @@ export async function runHybridRecommendationEngine(opts: {
     preferences.regulationMode,
     isCatalogueReference ? refTrack?.id ?? null : null
   );
+
+  const sequencedById = new Map(sequenced.map((s) => [s.track.id, s]));
+  const rerankedRankById = new Map(ranked.map((r, i) => [r.track.id, i + 1]));
+
+  const missingStats = {
+    missingLanguage: 0,
+    missingCountry: 0,
+    missingYear: 0,
+    missingIsrc: 0,
+    missingLyrical: 0,
+  };
+  for (const c of candidates) {
+    if (!c.language) missingStats.missingLanguage++;
+    if (!c.artistCountry) missingStats.missingCountry++;
+    if (c.releaseYear === null) missingStats.missingYear++;
+    if (!c.isrc) missingStats.missingIsrc++;
+    if (c.lyricalVector === null) missingStats.missingLyrical++;
+  }
+
+  const tracedCandidates: TracedCandidateRecord[] = [];
+  for (const r of ranked) {
+    const t = r.track;
+    const ch = retrieval.channelById.get(t.id) ?? {
+      retrievalChannel: 'vector_knn' as const,
+      retrievalRank: r.initialRank,
+    };
+    const seq = sequencedById.get(t.id);
+    const divDecision = diversityDecisions.get(t.id) ?? null;
+    tracedCandidates.push({
+      trackId: t.id,
+      mbid: t.musicbrainzRecordingId ?? null,
+      title: t.title,
+      artist: t.artist,
+      dataSource: t.source,
+      enrichmentLevel:
+        t.dataLicense.includes('acousticbrainz') || t.source.includes('acousticbrainz')
+          ? 'layer_b_acoustic'
+          : t.source === 'dev_seed'
+          ? 'studio_anchor'
+          : 'metadata',
+      featureConfidence: t.confidence,
+      retrievalChannel: ch.retrievalChannel,
+      retrievalRank: ch.retrievalRank,
+      initialRank: r.initialRank,
+      rerankedRank: rerankedRankById.get(t.id) ?? null,
+      finalPosition: seq ? seq.position : null,
+      selected: Boolean(seq),
+      rejectionReason: seq ? null : divDecision,
+      emotionalSimilarity: r.breakdown.emotional,
+      musicalSimilarity: r.breakdown.musical,
+      genreSimilarity: r.breakdown.genre,
+      languageRegionMatch: r.breakdown.languageRegionMatch,
+      eraMatch: r.breakdown.eraMatch,
+      lyricalSimilarity: r.breakdown.lyrical,
+      hardConstraintPassed: true,
+      softPenalty: r.breakdown.constraintPenalty,
+      missingFeatureCount: r.breakdown.missingFeatureCount,
+      discoveryContribution: r.breakdown.discovery,
+      finalScore: r.score,
+      scoringBreakdownJson: r.breakdown,
+      diversityDecision: divDecision,
+      sequencingDecision: seq ? seq.sequencingDecision : null,
+      selectionReason: seq ? r.matchReason : null,
+    });
+  }
+
+  for (const rej of rejected) {
+    const t = rej.track;
+    const ch = retrieval.channelById.get(t.id) ?? {
+      retrievalChannel: 'vector_knn' as const,
+      retrievalRank: rej.initialRank,
+    };
+    tracedCandidates.push({
+      trackId: t.id,
+      mbid: t.musicbrainzRecordingId ?? null,
+      title: t.title,
+      artist: t.artist,
+      dataSource: t.source,
+      enrichmentLevel:
+        t.dataLicense.includes('acousticbrainz') || t.source.includes('acousticbrainz')
+          ? 'layer_b_acoustic'
+          : 'metadata',
+      featureConfidence: t.confidence,
+      retrievalChannel: ch.retrievalChannel,
+      retrievalRank: ch.retrievalRank,
+      initialRank: rej.initialRank,
+      rerankedRank: null,
+      finalPosition: null,
+      selected: false,
+      rejectionReason: rej.rejectionReason,
+      emotionalSimilarity: null,
+      musicalSimilarity: null,
+      genreSimilarity: null,
+      languageRegionMatch: null,
+      eraMatch: null,
+      lyricalSimilarity: null,
+      hardConstraintPassed: false,
+      softPenalty: 0,
+      missingFeatureCount: rej.missingFeatureCount,
+      discoveryContribution: 0,
+      finalScore: null,
+      scoringBreakdownJson: null,
+      diversityDecision: 'rejected_hard_constraint',
+      sequencingDecision: null,
+      selectionReason: null,
+    });
+  }
 
   const constraintsActive: string[] = [];
   if (preferences.constraints.maxSadness !== null) {
@@ -202,38 +450,63 @@ export async function runHybridRecommendationEngine(opts: {
     }
   );
 
-  const tracks: RecommendedTrackDTO[] = sequenced.map((item) => ({
-    id: item.track.id,
-    position: item.position,
-    title: item.track.title,
-    artist: item.track.artist,
-    album: item.track.album,
-    releaseYear: item.track.releaseYear,
-    durationLabel: formatDuration(item.track.durationMs),
-    tempoBpm: Math.round(item.track.tempoBpm),
-    valence: Number(item.track.valence.toFixed(2)),
-    arousal: Number(item.track.arousal.toFixed(2)),
-    nostalgia: Number(item.track.gems.nostalgia.toFixed(2)),
-    tenderness: Number(item.track.gems.tenderness.toFixed(2)),
-    peacefulness: Number(item.track.gems.peacefulness.toFixed(2)),
-    sadness: Number(item.track.gems.sadness.toFixed(2)),
-    acousticness: Number(item.track.acousticness.toFixed(2)),
-    score: item.score,
-    breakdown: {
-      emotional: item.breakdown.emotional,
-      musical: item.breakdown.musical,
-      genre: item.breakdown.genre,
-      lyrical: item.breakdown.lyrical,
-      discovery: item.breakdown.discovery,
-    },
-    matchReason: item.matchReason,
-    transitionNote: item.transitionNote,
-    spotifySearchUrl: `https://open.spotify.com/search/${encodeURIComponent(
+  const tracks: RecommendedTrackDTO[] = [];
+  const resultSnapshots: TracedResultRecord[] = [];
+  for (const item of sequenced) {
+    const searchUrl = `https://open.spotify.com/search/${encodeURIComponent(
       `${item.track.title} ${item.track.artist}`
-    )}`,
-    dataLicense: item.track.dataLicense,
-    labelStatus: item.track.labelStatus,
-  }));
+    )}`;
+    tracks.push({
+      id: item.track.id,
+      position: item.position,
+      title: item.track.title,
+      artist: item.track.artist,
+      album: item.track.album,
+      releaseYear: item.track.releaseYear,
+      durationLabel: formatDuration(item.track.durationMs),
+      tempoBpm: Math.round(item.track.tempoBpm),
+      valence: Number(item.track.valence.toFixed(2)),
+      arousal: Number(item.track.arousal.toFixed(2)),
+      nostalgia: Number(item.track.gems.nostalgia.toFixed(2)),
+      tenderness: Number(item.track.gems.tenderness.toFixed(2)),
+      peacefulness: Number(item.track.gems.peacefulness.toFixed(2)),
+      sadness: Number(item.track.gems.sadness.toFixed(2)),
+      acousticness: Number(item.track.acousticness.toFixed(2)),
+      score: item.score,
+      breakdown: {
+        emotional: item.breakdown.emotional,
+        musical: item.breakdown.musical,
+        genre: item.breakdown.genre,
+        lyrical: item.breakdown.lyrical,
+        discovery: item.breakdown.discovery,
+      },
+      matchReason: item.matchReason,
+      transitionNote: item.transitionNote,
+      spotifySearchUrl: searchUrl,
+      dataLicense: item.track.dataLicense,
+      labelStatus: item.track.labelStatus,
+    });
+
+    resultSnapshots.push({
+      position: item.position,
+      trackId: item.track.id,
+      musicbrainzRecordingId: item.track.musicbrainzRecordingId ?? null,
+      isrc: item.track.isrc ?? null,
+      spotifyTrackId: item.track.spotifyTrackId ?? null,
+      title: item.track.title,
+      artist: item.track.artist,
+      album: item.track.album,
+      releaseYear: item.track.releaseYear,
+      tempoBpm: Number(item.track.tempoBpm.toFixed(1)),
+      score: item.score,
+      featureConfidence: item.track.confidence,
+      selectionReason: item.matchReason,
+      transitionNote: item.transitionNote,
+      spotifySearchUrl: searchUrl,
+      dataLicense: item.track.dataLicense,
+      labelStatus: item.track.labelStatus,
+    });
+  }
 
   return {
     source: 'neon_pgvector',
@@ -248,5 +521,31 @@ export async function runHybridRecommendationEngine(opts: {
     filteredCount: ranked.length,
     metrics,
     tracks,
+    trace: {
+      algorithmVersion: ALGORITHM_VERSION,
+      catalogueVersion: CATALOGUE_VERSION,
+      listeningMode,
+      emotionQueryVector: preferences.emotionVector,
+      musicalQueryVector: preferences.musicalVector,
+      retrievalStrategy: retrieval.retrievalStrategy,
+      channelCounts: {
+        ...retrieval.channelCounts,
+        reference_direct: directRefAdded,
+      },
+      referenceResolution: {
+        requestedTitle,
+        requestedArtist,
+        resolved: Boolean(refTrack),
+        source: referenceSource,
+        resolvedTrackId: isCatalogueReference ? refTrack?.id ?? null : null,
+        resolvedMbid: refTrack?.musicbrainzRecordingId ?? null,
+        resolvedTitle: refTrack?.title ?? null,
+        resolvedArtist: refTrack?.artist ?? null,
+      },
+      missingFeatureStats: missingStats,
+      candidates: tracedCandidates,
+      resultSnapshots,
+      events,
+    },
   };
 }

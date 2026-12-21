@@ -3,6 +3,7 @@ import {
   MAX_PROMPT_LENGTH,
   MOOD_REGULATION_MODES,
 } from '@afterhours/shared';
+import { BrowserAIDiagnosticSchema } from '@/lib/browser-ai/schemas';
 
 const UnitScore = z.number().finite().min(0).max(1);
 
@@ -93,6 +94,8 @@ export const DiscoverRequestSchema = z
         instrumentalFriendly: false,
       }),
     profile: PreferenceProfileSchema.nullable().optional(),
+    diagnostic: BrowserAIDiagnosticSchema.nullable().optional(),
+    promptStorageConsent: z.boolean().default(false),
     engineUsed: z
       .enum(['transformers-webgpu', 'transformers-wasm', 'deterministic-rules'])
       .optional(),

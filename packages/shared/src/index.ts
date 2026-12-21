@@ -55,6 +55,7 @@ export interface DiscoveryRequestDraft {
     avoidHighTempoPeaks: boolean;
     instrumentalFriendly: boolean;
   };
+  promptStorageConsent?: boolean;
 }
 
 export interface PreviewTrack {

@@ -18,14 +18,15 @@ function walkFiles(dir) {
   return out;
 }
 
-test('recommendation_runs schema stores zero PII or raw visitor prompt columns', () => {
+test('recommendation_runs schema stores zero PII, network, or unconsented raw prompt columns', () => {
   const schema = readFileSync(path.join(webRoot, 'lib/db/schema.ts'), 'utf8');
-  const match = schema.match(/export const recommendationRuns = pgTable\([\s\S]*?\}\);/);
+  const match = schema.match(/export const recommendationRuns = pgTable\([\s\S]*?\n\);/);
   assert.ok(match, 'recommendationRuns table must exist');
   const tableDef = match[0];
 
   for (const forbidden of [
-    'prompt',
+    'raw_prompt',
+    'rawPrompt',
     'email',
     'phone',
     'ip_address',
@@ -43,6 +44,7 @@ test('recommendation_runs schema stores zero PII or raw visitor prompt columns',
       `recommendation_runs must not store "${forbidden}"`
     );
   }
+  assert.equal(tableDef.includes('promptConsented'), true, 'recommendation_runs must track explicit promptConsented flag');
 });
 
 test('client components never reference server secrets or third-party trackers', () => {

@@ -149,7 +149,24 @@ async function fetchTagsForTracks(
   return tagsByTrack;
 }
 
-export async function retrieveCandidatesFromNeon(opts: {
+export interface RetrievalChannelMeta {
+  retrievalChannel: 'vector_knn' | 'facet_match' | 'layer_a_cf' | 'reference_direct';
+  retrievalRank: number;
+}
+
+export interface RetrievalWithTraceResult {
+  candidates: CandidateTrack[];
+  channelById: Map<string, RetrievalChannelMeta>;
+  channelCounts: {
+    vector_knn: number;
+    facet_match: number;
+    layer_a_cf: number;
+    total_unique: number;
+  };
+  retrievalStrategy: string;
+}
+
+export async function retrieveCandidatesWithTraceFromNeon(opts: {
   databaseUrl: string;
   emotionVector: number[];
   musicalVector: number[];
@@ -161,7 +178,7 @@ export async function retrieveCandidatesFromNeon(opts: {
   limit?: number;
   maxSadness?: number | null;
   maxTempoBpm?: number | null;
-}): Promise<CandidateTrack[]> {
+}): Promise<RetrievalWithTraceResult> {
   const sql = neon(opts.databaseUrl);
   const limit = Math.min(Math.max(opts.limit ?? 120, 1), 250);
   const emoLit = toVectorLiteral(opts.emotionVector);
@@ -199,8 +216,12 @@ export async function retrieveCandidatesFromNeon(opts: {
     LIMIT $${vecParams.length}
   `;
 
-  const queries: Array<Promise<Array<Record<string, unknown>>>> = [
-    sql.query(vecQuery, vecParams) as Promise<Array<Record<string, unknown>>>,
+  type TaggedQuery = { channel: 'vector_knn' | 'facet_match' | 'layer_a_cf'; promise: Promise<Array<Record<string, unknown>>> };
+  const queries: TaggedQuery[] = [
+    {
+      channel: 'vector_knn',
+      promise: sql.query(vecQuery, vecParams) as Promise<Array<Record<string, unknown>>>,
+    },
   ];
 
   // Channel 2: Metadata / Genre / Language / Country / Era Facet Retrieval.
@@ -246,7 +267,10 @@ export async function retrieveCandidatesFromNeon(opts: {
       ) ASC
       LIMIT $${facetParams.length}
     `;
-    queries.push(sql.query(facetQuery, facetParams) as Promise<Array<Record<string, unknown>>>);
+    queries.push({
+      channel: 'facet_match',
+      promise: sql.query(facetQuery, facetParams) as Promise<Array<Record<string, unknown>>>,
+    });
   }
 
   // Channel 3: Layer A ListenBrainz similarity graph -> Layer B tracks.
@@ -265,19 +289,36 @@ export async function retrieveCandidatesFromNeon(opts: {
       ORDER BY gsr.similarity DESC
       LIMIT 40
     `;
-    queries.push(
-      (sql.query(cfQuery, cfParams) as Promise<Array<Record<string, unknown>>>).catch(() => [])
-    );
+    queries.push({
+      channel: 'layer_a_cf',
+      promise: (sql.query(cfQuery, cfParams) as Promise<Array<Record<string, unknown>>>).catch(() => []),
+    });
   }
 
-  const results = await Promise.all(queries);
+  const results = await Promise.all(queries.map((q) => q.promise));
   const byId = new Map<string, Record<string, unknown>>();
-  for (const list of results) {
-    for (const row of list) {
+  const channelById = new Map<string, RetrievalChannelMeta>();
+  const channelCounts = {
+    vector_knn: 0,
+    facet_match: 0,
+    layer_a_cf: 0,
+    total_unique: 0,
+  };
+
+  for (let qIdx = 0; qIdx < queries.length; qIdx++) {
+    const ch = queries[qIdx].channel;
+    const list = results[qIdx];
+    channelCounts[ch] = list.length;
+    for (let rIdx = 0; rIdx < list.length; rIdx++) {
+      const row = list[rIdx];
       const id = String(row.id);
-      if (!byId.has(id)) byId.set(id, row);
+      if (!byId.has(id)) {
+        byId.set(id, row);
+        channelById.set(id, { retrievalChannel: ch, retrievalRank: rIdx + 1 });
+      }
     }
   }
+  channelCounts.total_unique = byId.size;
 
   // Non-blocking background queue: record popular un-enriched Layer A matches for future expansion (zero PII).
   if (hasFacets) {
@@ -287,13 +328,45 @@ export async function retrieveCandidatesFromNeon(opts: {
   }
 
   const mergedRows = [...byId.values()];
-  if (mergedRows.length === 0) return [];
+  const retrievalStrategy = hasFacets && opts.referenceMbid
+    ? 'hnsw_l2+facets+layer_a_cf'
+    : hasFacets
+    ? 'hnsw_l2+facets'
+    : opts.referenceMbid
+    ? 'hnsw_l2+layer_a_cf'
+    : 'hnsw_l2';
+
+  if (mergedRows.length === 0) {
+    return { candidates: [], channelById, channelCounts, retrievalStrategy };
+  }
 
   const tagsByTrack = await fetchTagsForTracks(
     sql,
     mergedRows.map((r) => String(r.id))
   );
-  return mergedRows.map((r) => mapTrackRow(r, tagsByTrack));
+  return {
+    candidates: mergedRows.map((r) => mapTrackRow(r, tagsByTrack)),
+    channelById,
+    channelCounts,
+    retrievalStrategy,
+  };
+}
+
+export async function retrieveCandidatesFromNeon(opts: {
+  databaseUrl: string;
+  emotionVector: number[];
+  musicalVector: number[];
+  genrePreferences?: string[];
+  languagePreferences?: string[];
+  countryPreferences?: string[];
+  eraDecade?: number | null;
+  referenceMbid?: string | null;
+  limit?: number;
+  maxSadness?: number | null;
+  maxTempoBpm?: number | null;
+}): Promise<CandidateTrack[]> {
+  const { candidates } = await retrieveCandidatesWithTraceFromNeon(opts);
+  return candidates;
 }
 
 async function queueMissingLayerAGaps(

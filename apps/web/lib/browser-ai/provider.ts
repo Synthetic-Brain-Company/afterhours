@@ -1,4 +1,4 @@
-import type { MusicPreferences } from './schemas';
+import type { BrowserAIDiagnostic, MusicPreferences } from './schemas';
 
 export type InferenceBackend = 'webgpu' | 'wasm' | 'rules';
 
@@ -10,12 +10,18 @@ export interface ModelLoadProgress {
   message?: string;
 }
 
+export interface MusicUnderstandingWithDiagnostics {
+  preferences: MusicPreferences;
+  diagnostic: BrowserAIDiagnostic;
+}
+
 export interface MusicUnderstandingProvider {
   readonly id: string;
   readonly modelId: string | null;
   readonly backend: InferenceBackend;
   initialise(onProgress?: (progress: ModelLoadProgress) => void): Promise<void>;
   analyse(text: string): Promise<MusicPreferences>;
+  analyseWithDiagnostics?(text: string): Promise<MusicUnderstandingWithDiagnostics>;
   embedTexts?(texts: string[]): Promise<number[][]>;
   dispose?(): Promise<void>;
 }

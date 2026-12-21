@@ -4,6 +4,7 @@ import type { ScoredCandidate } from './rank';
 export interface SequencedItem extends ScoredCandidate {
   position: number;
   transitionNote: string;
+  sequencingDecision: string;
 }
 
 export interface SequenceMetrics {
@@ -103,10 +104,15 @@ export function sequencePlaylist(
     );
   }
 
-  const ordered: ScoredCandidate[] = [remaining.splice(startIndex, 1)[0]];
+  const ordered: Array<{ candidate: ScoredCandidate; decision: string }> = [
+    {
+      candidate: remaining.splice(startIndex, 1)[0],
+      decision: anchorTrackId ? `open_anchor:${mode}` : `open_lowest_start:${mode}`,
+    },
+  ];
 
   while (remaining.length > 0) {
-    const prev = ordered[ordered.length - 1];
+    const prev = ordered[ordered.length - 1].candidate;
     const stepRatio = ordered.length / Math.max(items.length - 1, 1);
     let bestIdx = 0;
     let bestCost = Number.POSITIVE_INFINITY;
@@ -119,15 +125,19 @@ export function sequencePlaylist(
       }
     }
 
-    ordered.push(remaining.splice(bestIdx, 1)[0]);
+    ordered.push({
+      candidate: remaining.splice(bestIdx, 1)[0],
+      decision: `greedy_min_transition:cost=${bestCost.toFixed(3)}`,
+    });
   }
 
-  const sequenced: SequencedItem[] = ordered.map((item, idx) => ({
-    ...item,
+  const sequenced: SequencedItem[] = ordered.map((entry, idx) => ({
+    ...entry.candidate,
     position: idx + 1,
+    sequencingDecision: entry.decision,
     transitionNote: describeTransition(
-      idx > 0 ? ordered[idx - 1] : null,
-      item,
+      idx > 0 ? ordered[idx - 1].candidate : null,
+      entry.candidate,
       idx === ordered.length - 1
     ),
   }));

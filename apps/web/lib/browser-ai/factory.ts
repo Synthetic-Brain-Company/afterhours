@@ -5,7 +5,11 @@ import {
 } from './explain';
 import type { ModelLoadProgress, MusicUnderstandingProvider } from './provider';
 import { RuleBasedMusicUnderstandingProvider } from './rules-provider';
-import { MusicPreferencesSchema, type MusicPreferences } from './schemas';
+import {
+  type BrowserAIDiagnostic,
+  MusicPreferencesSchema,
+  type MusicPreferences,
+} from './schemas';
 import {
   TransformersMusicUnderstandingProvider,
   type TransformersProviderOptions,
@@ -44,34 +48,116 @@ export async function getBrowserMusicProvider(opts?: {
   }
 }
 
+function buildSyntheticDiagnostic(
+  prefs: MusicPreferences,
+  opts?: { reason?: string | null; modelError?: string | null }
+): BrowserAIDiagnostic {
+  return {
+    trace_schema_version: '1.0',
+    model_provider: prefs.engine_used === 'deterministic-rules' ? 'deterministic-rules' : 'transformers-js',
+    model_name: prefs.model_id ?? null,
+    model_version: prefs.engine_used === 'deterministic-rules' ? 'rules-v1' : 'q8-v1',
+    inference_backend:
+      prefs.engine_used === 'transformers-webgpu'
+        ? 'webgpu'
+        : prefs.engine_used === 'transformers-wasm'
+        ? 'wasm'
+        : 'rules',
+    init_time_ms: 0,
+    inference_time_ms: 0,
+    parsed_clauses: {
+      has_reference_song: Boolean(prefs.reference_song),
+      has_negation: prefs.avoid_emotions.length > 0,
+      positive_token_count: 0,
+      negative_token_count: 0,
+    },
+    extracted_emotions: prefs.emotion_scores,
+    extracted_musical_preferences: prefs.musical_preferences as Record<string, number>,
+    genre_detection: prefs.genre_hints,
+    language_country_detection: {
+      languages: prefs.language_hints,
+      countries: prefs.country_hints,
+      era_decade: prefs.era_decade,
+    },
+    reference_extraction: {
+      title: prefs.reference_song?.title ?? null,
+      artist: prefs.reference_song?.artist ?? null,
+      artists_mentioned: prefs.reference_artists,
+    },
+    negative_constraint_detection: {
+      ...prefs.constraints,
+      negation_scores: {},
+    },
+    confidence_values: {},
+    semantic_scores: {},
+    keyword_scores: {},
+    blended_scores: prefs.emotion_scores,
+    fallback_status: {
+      triggered: Boolean(opts?.reason),
+      reason: opts?.reason ?? null,
+    },
+    parsing_errors: [],
+    model_errors: opts?.modelError ? [opts.modelError.slice(0, 200)] : [],
+  };
+}
+
 /**
- * Analyses visitor text fully inside the browser, strictly validating output
- * with Zod and falling back to deterministic rules if neural inference fails.
+ * Analyses visitor text fully inside the browser, returning both validated preferences
+ * and structured diagnostics (never contacting any external AI API).
  */
-export async function analyseInBrowser(
+export async function analyseWithDiagnosticsInBrowser(
   text: string,
   opts?: {
     onProgress?: (progress: ModelLoadProgress) => void;
     provider?: MusicUnderstandingProvider;
     transformersOptions?: TransformersProviderOptions;
   }
-): Promise<{ preferences: MusicPreferences; fallbackReason: string | null }> {
+): Promise<{
+  preferences: MusicPreferences;
+  diagnostic: BrowserAIDiagnostic;
+  fallbackReason: string | null;
+}> {
   const trimmed = text.trim();
   if (!trimmed) {
     throw new Error('Describe a song, artist, or mood first.');
   }
 
+  const runProvider = async (
+    p: MusicUnderstandingProvider,
+    fbReason: string | null,
+    modelErr: string | null
+  ) => {
+    if (p.analyseWithDiagnostics) {
+      const res = await p.analyseWithDiagnostics(trimmed);
+      const preferences = MusicPreferencesSchema.parse(res.preferences);
+      const diagnostic: BrowserAIDiagnostic = {
+        ...res.diagnostic,
+        fallback_status: {
+          triggered: Boolean(fbReason) || res.diagnostic.fallback_status.triggered,
+          reason: fbReason ?? res.diagnostic.fallback_status.reason,
+        },
+        model_errors: modelErr
+          ? [...res.diagnostic.model_errors, modelErr.slice(0, 200)]
+          : res.diagnostic.model_errors,
+      };
+      return { preferences, diagnostic, fallbackReason: fbReason };
+    }
+    const preferences = MusicPreferencesSchema.parse(await p.analyse(trimmed));
+    return {
+      preferences,
+      diagnostic: buildSyntheticDiagnostic(preferences, { reason: fbReason, modelError: modelErr }),
+      fallbackReason: fbReason,
+    };
+  };
+
   if (opts?.provider) {
     try {
-      const res = await opts.provider.analyse(trimmed);
-      return { preferences: MusicPreferencesSchema.parse(res), fallbackReason: null };
+      return await runProvider(opts.provider, null, null);
     } catch (err) {
+      const reason = err instanceof Error ? err.message : 'Neural inference failed.';
       const rules = new RuleBasedMusicUnderstandingProvider();
-      const res = await rules.analyse(trimmed);
-      return {
-        preferences: MusicPreferencesSchema.parse(res),
-        fallbackReason: err instanceof Error ? err.message : 'Neural inference failed.',
-      };
+      await rules.initialise(opts?.onProgress);
+      return await runProvider(rules, reason, reason);
     }
   }
 
@@ -81,17 +167,27 @@ export async function analyseInBrowser(
   });
 
   try {
-    const res = await provider.analyse(trimmed);
-    return { preferences: MusicPreferencesSchema.parse(res), fallbackReason: initFallback };
+    return await runProvider(provider, initFallback, initFallback);
   } catch (err) {
     const rules = new RuleBasedMusicUnderstandingProvider();
     await rules.initialise(opts?.onProgress);
     singletonProvider = rules;
     const reason = err instanceof Error ? err.message : 'Browser inference failed.';
     fallbackReason = reason;
-    const res = await rules.analyse(trimmed);
-    return { preferences: MusicPreferencesSchema.parse(res), fallbackReason: reason };
+    return await runProvider(rules, reason, reason);
   }
+}
+
+export async function analyseInBrowser(
+  text: string,
+  opts?: {
+    onProgress?: (progress: ModelLoadProgress) => void;
+    provider?: MusicUnderstandingProvider;
+    transformersOptions?: TransformersProviderOptions;
+  }
+): Promise<{ preferences: MusicPreferences; fallbackReason: string | null }> {
+  const { preferences, fallbackReason: reason } = await analyseWithDiagnosticsInBrowser(text, opts);
+  return { preferences, fallbackReason: reason };
 }
 
 export function resetBrowserMusicProviderForTests(): void {
