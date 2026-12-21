@@ -208,7 +208,15 @@ export function ResultsView() {
             <Info className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} aria-hidden="true" />
             <div>
               <strong style={{ color: 'var(--ink)' }}>Playlist creation unavailable.</strong>{' '}
-              {result.spotifyMessage}
+              {result.spotifyMessage}{' '}
+              <Link
+                href="/account"
+                className="font-medium no-underline hover:underline"
+                style={{ color: 'var(--accent)' }}
+              >
+                Connect Spotify in Account
+              </Link>
+              .
             </div>
           </div>
         </header>

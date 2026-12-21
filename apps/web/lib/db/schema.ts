@@ -189,3 +189,30 @@ export const recommendationRuns = pgTable('recommendation_runs', {
   latencyMs: integer('latency_ms').default(0).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
+
+/**
+ * Application-owned connected music accounts (Spotify now; Apple Music / YouTube future).
+ * `user_id` references Neon Managed Better Auth's `neon_auth.user(id)` without modifying `neon_auth`.
+ */
+export const connectedMusicAccounts = pgTable(
+  'connected_music_accounts',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id').notNull(),
+    provider: text('provider').notNull(),
+    providerUserId: text('provider_user_id').notNull(),
+    providerDisplayName: text('provider_display_name'),
+    providerEmail: text('provider_email'),
+    accessTokenEncrypted: text('access_token_encrypted').notNull(),
+    refreshTokenEncrypted: text('refresh_token_encrypted'),
+    tokenExpiresAt: timestamp('token_expires_at', { withTimezone: true }),
+    scopes: text('scopes').array().notNull().default([]),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('uq_connected_music_provider_user').on(table.provider, table.providerUserId),
+    uniqueIndex('uq_connected_music_owner_provider').on(table.userId, table.provider),
+    index('idx_connected_music_user_id').on(table.userId),
+  ]
+);

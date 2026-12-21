@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export function SiteHeader({ active }: { active?: 'home' | 'how-it-works' | 'results' }) {
+export function SiteHeader({ active }: { active?: 'home' | 'how-it-works' | 'results' | 'account' }) {
   return (
     <header
       className="sticky top-0 z-30 border-b"
@@ -48,6 +48,17 @@ export function SiteHeader({ active }: { active?: 'home' | 'how-it-works' | 'res
             }}
           >
             Results
+          </Link>
+          <Link
+            href="/account"
+            className="whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] font-medium no-underline transition-colors"
+            style={{
+              color: active === 'account' ? 'var(--ink)' : 'var(--muted)',
+              backgroundColor:
+                active === 'account' ? 'rgba(238, 240, 236, 0.08)' : 'transparent',
+            }}
+          >
+            Account
           </Link>
         </nav>
       </div>

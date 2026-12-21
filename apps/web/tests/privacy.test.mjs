@@ -53,6 +53,8 @@ test('client components never reference server secrets or third-party trackers',
 
   const forbiddenSecrets = [
     'DATABASE_URL',
+    'NEON_AUTH_COOKIE_SECRET',
+    'TOKEN_ENCRYPTION_KEY',
     'GEMINI_API_KEY',
     'GROQ_API_KEY',
     'OPENROUTER_API_KEY',
@@ -86,14 +88,36 @@ test('client components never reference server secrets or third-party trackers',
   }
 });
 
-test('API routes explicitly disable caching and never set tracking cookies', () => {
-  const apiFiles = walkFiles(path.join(webRoot, 'app/api'));
-  assert.ok(apiFiles.length >= 2);
-  for (const file of apiFiles) {
+test('API routes explicitly disable caching and public discovery routes never set cookies', () => {
+  const publicApiFiles = [
+    path.join(webRoot, 'app/api/discover/route.ts'),
+    path.join(webRoot, 'app/api/health/route.ts'),
+  ];
+  for (const file of publicApiFiles) {
     const src = readFileSync(file, 'utf8');
     assert.match(src, /Cache-Control.*no-store/, `${path.basename(file)} must send Cache-Control: no-store`);
     assert.equal(src.includes('Set-Cookie'), false, `${path.basename(file)} must not set cookies`);
     assert.equal(src.includes('.cookies.set'), false, `${path.basename(file)} must not set cookies`);
+  }
+
+  // Ensure Spotify API routes never return token columns or decrypted tokens.
+  const spotifyApiFiles = walkFiles(path.join(webRoot, 'app/api/spotify'));
+  for (const file of spotifyApiFiles) {
+    const src = readFileSync(file, 'utf8');
+    assert.match(src, /no-store/, `${path.basename(file)} must send Cache-Control: no-store`);
+    for (const forbiddenField of [
+      'accessTokenEncrypted',
+      'refreshTokenEncrypted',
+      'access_token_encrypted',
+      'refresh_token_encrypted',
+      'refresh_token:',
+    ]) {
+      assert.equal(
+        src.includes(`return NextResponse.json(`) && src.includes(forbiddenField),
+        false,
+        `${path.basename(file)} must not leak ${forbiddenField}`
+      );
+    }
   }
 });
 
