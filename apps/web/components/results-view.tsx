@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, ChevronDown, Copy, ExternalLink, Loader2, Music2, Trash2, X } from 'lucide-react';
 import type { DiscoveryRequestDraft, MoodRegulationMode } from '@afterhours/shared';
+import { explainTrackMatchInBrowser } from '@/lib/browser-ai/factory';
 import {
   EPHEMERAL_EXTRACTION_KEY,
   EPHEMERAL_SESSION_KEY,
@@ -36,6 +37,7 @@ export function ResultsView() {
   const [extraction, setExtraction] = useState<SessionExtractionPayload | null>(null);
   const [removedIds, setRemovedIds] = useState<Set<string>>(new Set());
   const [activeTrackId, setActiveTrackId] = useState<string | null>(null);
+  const [explanations, setExplanations] = useState<Record<string, { text: string; loading: boolean }>>({});
   const [resequencing, setResequencing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [cleared, setCleared] = useState(false);
@@ -147,6 +149,75 @@ export function ResultsView() {
   const activeEmotions = liveRec ? liveRec.targetEmotions : result.targetEmotions;
   const activeConstraints = liveRec ? liveRec.constraintsActive : result.constraintsActive;
   const activeTitle = liveRec?.referenceTrack?.title ?? result.referenceTrack.title;
+
+  // Synthesize a brief plain-language writeup using the on-browser model when a user expands a track.
+  useEffect(() => {
+    if (!hydrated || !activeTrackId) return;
+    const track = activeTracks.find((t) => t.id === activeTrackId);
+    if (!track) return;
+
+    const cacheKey = `${track.id}:${draft.regulationMode}:${draft.constraints.avoidExcessiveSadness}:${draft.prompt}`;
+    if (explanations[cacheKey]) return;
+
+    let cancelled = false;
+    setExplanations((prev) => ({
+      ...prev,
+      [cacheKey]: { text: '', loading: true },
+    }));
+
+    explainTrackMatchInBrowser({
+      prompt: draft.prompt,
+      moodTags: draft.moodTags,
+      regulationMode: draft.regulationMode,
+      avoidExcessiveSadness: draft.constraints.avoidExcessiveSadness,
+      referenceTrack: liveRec?.referenceTrack ?? extraction?.profile?.reference_track ?? null,
+      track: {
+        title: track.title,
+        artist: track.artist,
+        position: track.position,
+        totalTracks: activeTracks.length,
+        tempoBpm: track.tempoBpm,
+        valence: track.valence,
+        arousal: track.arousal,
+        nostalgia: track.nostalgia,
+        sadness: track.sadness,
+        acousticness: track.acousticness,
+        matchReason: track.matchReason,
+        transitionNote: track.transitionNote,
+      },
+    })
+      .then((res) => {
+        if (!cancelled) {
+          setExplanations((prev) => ({
+            ...prev,
+            [cacheKey]: { text: res.text, loading: false },
+          }));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setExplanations((prev) => ({
+            ...prev,
+            [cacheKey]: { text: track.matchReason, loading: false },
+          }));
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    hydrated,
+    activeTrackId,
+    activeTracks,
+    draft.prompt,
+    draft.moodTags,
+    draft.regulationMode,
+    draft.constraints.avoidExcessiveSadness,
+    liveRec,
+    extraction,
+    explanations,
+  ]);
 
   const avgVal =
     activeTracks.reduce((sum, t) => sum + t.valence, 0) / Math.max(activeTracks.length, 1);
@@ -525,7 +596,7 @@ export function ResultsView() {
                         <button
                           type="button"
                           onClick={() => setActiveTrackId(isExpanded ? null : track.id)}
-                          aria-label={isExpanded ? 'Hide track features' : 'Show track features'}
+                          aria-label={isExpanded ? 'Hide match explanation' : 'Show why this track matches'}
                           className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 transition-colors hover:text-[#eef0ec]"
                           style={{ color: 'var(--muted)' }}
                         >
@@ -538,51 +609,35 @@ export function ResultsView() {
                     </div>
                   </div>
 
-                  {isExpanded ? (
-                    <div
-                      className="mt-4 grid gap-4 border-t pt-4 pl-0 text-[13px] sm:pl-[88px] sm:grid-cols-2"
-                      style={{ borderColor: 'var(--line)' }}
-                    >
-                      <div className="flex flex-col gap-1">
-                        <p style={{ color: 'var(--ink-soft)' }}>{track.transitionNote}</p>
-                        <p style={{ color: 'var(--muted)' }}>
+                  {isExpanded ? (() => {
+                    const cacheKey = `${track.id}:${draft.regulationMode}:${draft.constraints.avoidExcessiveSadness}:${draft.prompt}`;
+                    const note = explanations[cacheKey];
+                    return (
+                      <div
+                        className="mt-4 flex flex-col gap-2 border-t pt-4 pl-0 text-[14px] leading-[1.6] sm:pl-[88px]"
+                        style={{ borderColor: 'var(--line)' }}
+                      >
+                        {note?.loading ? (
+                          <p className="inline-flex items-center gap-2 text-[13.5px]" style={{ color: 'var(--muted)' }}>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: 'var(--accent)' }} />
+                            Writing match note in your browser…
+                          </p>
+                        ) : (
+                          <p style={{ color: 'var(--ink-soft)' }}>
+                            {note?.text || track.matchReason}
+                          </p>
+                        )}
+                        <p className="text-[12.5px]" style={{ color: 'var(--muted)' }}>
                           {track.album}
                           {track.releaseYear ? ` · ${track.releaseYear}` : ''}
+                          {' · '}
+                          {track.tempoBpm} BPM
                           {' · '}
                           {friendlySourceLabel(track.dataLicense)}
                         </p>
                       </div>
-                      <dl
-                        className="ah-mono grid grid-cols-3 gap-x-4 gap-y-2 tabular-nums"
-                        style={{ color: 'var(--muted)' }}
-                      >
-                        <div>
-                          <dt className="text-[11px]">Valence</dt>
-                          <dd style={{ color: 'var(--ink-soft)' }}>{track.valence.toFixed(2)}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-[11px]">Arousal</dt>
-                          <dd style={{ color: 'var(--ink-soft)' }}>{track.arousal.toFixed(2)}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-[11px]">Acoustic</dt>
-                          <dd style={{ color: 'var(--ink-soft)' }}>{track.acousticness.toFixed(2)}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-[11px]">Nostalgia</dt>
-                          <dd style={{ color: 'var(--ink-soft)' }}>{track.nostalgia.toFixed(2)}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-[11px]">Sadness</dt>
-                          <dd style={{ color: 'var(--ink-soft)' }}>{track.sadness.toFixed(2)}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-[11px]">Tempo</dt>
-                          <dd style={{ color: 'var(--ink-soft)' }}>{track.tempoBpm} bpm</dd>
-                        </div>
-                      </dl>
-                    </div>
-                  ) : null}
+                    );
+                  })() : null}
                 </article>
               );
             })}

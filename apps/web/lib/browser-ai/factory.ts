@@ -1,3 +1,8 @@
+import {
+  generateGroundedTrackExplanation,
+  type TrackExplanationInput,
+  type TrackExplanationResult,
+} from './explain';
 import type { ModelLoadProgress, MusicUnderstandingProvider } from './provider';
 import { RuleBasedMusicUnderstandingProvider } from './rules-provider';
 import { MusicPreferencesSchema, type MusicPreferences } from './schemas';
@@ -92,4 +97,39 @@ export async function analyseInBrowser(
 export function resetBrowserMusicProviderForTests(): void {
   singletonProvider = null;
   fallbackReason = null;
+}
+
+export type { TrackExplanationInput, TrackExplanationResult };
+
+/**
+ * Generates a plain-language match writeup inside the browser using the cached
+ * Transformers.js model (WebGPU/WASM) with deterministic fallback. Zero external AI calls.
+ */
+export async function explainTrackMatchInBrowser(
+  input: TrackExplanationInput,
+  opts?: {
+    provider?: MusicUnderstandingProvider;
+    transformersOptions?: TransformersProviderOptions;
+  }
+): Promise<TrackExplanationResult> {
+  if (opts?.provider) {
+    return generateGroundedTrackExplanation(
+      input,
+      opts.provider.embedTexts
+        ? (texts) => opts.provider!.embedTexts!(texts)
+        : undefined
+    );
+  }
+
+  try {
+    const { provider } = await getBrowserMusicProvider({
+      transformersOptions: opts?.transformersOptions,
+    });
+    return generateGroundedTrackExplanation(
+      input,
+      provider.embedTexts ? (texts) => provider.embedTexts!(texts) : undefined
+    );
+  } catch {
+    return generateGroundedTrackExplanation(input, undefined);
+  }
 }

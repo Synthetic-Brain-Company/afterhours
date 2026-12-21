@@ -409,6 +409,19 @@ export class TransformersMusicUnderstandingProvider implements MusicUnderstandin
     return MusicPreferencesSchema.parse(candidate);
   }
 
+  async embedTexts(texts: string[]): Promise<number[][]> {
+    if (texts.length === 0) return [];
+    if (!this.embedder) {
+      throw new Error('Browser model is not initialised.');
+    }
+    const output = await withTimeout(
+      this.embedder(texts, { pooling: 'mean', normalize: true }),
+      this.inferenceTimeoutMs,
+      'Browser model embedding timed out.'
+    );
+    return extractVectors(output, texts.length);
+  }
+
   async dispose(): Promise<void> {
     this.embedder = null;
     this.emotionVecs = null;

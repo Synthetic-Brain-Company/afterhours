@@ -16,5 +16,6 @@ export interface MusicUnderstandingProvider {
   readonly backend: InferenceBackend;
   initialise(onProgress?: (progress: ModelLoadProgress) => void): Promise<void>;
   analyse(text: string): Promise<MusicPreferences>;
+  embedTexts?(texts: string[]): Promise<number[][]>;
   dispose?(): Promise<void>;
 }

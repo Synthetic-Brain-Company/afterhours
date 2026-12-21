@@ -297,3 +297,56 @@ test('toPreferenceProfile and DiscoverRequestSchema accept privacy-first payload
   assert.equal(parsedReq.data.prompt, undefined);
   assert.equal(configMod.loadAppConfig().externalInferenceApis, false);
 });
+
+test('explainTrackMatchInBrowser produces jargon-free plain writeup using browser embeddings and falls back cleanly', async () => {
+  const sampleInput = {
+    prompt: 'Long Blue Light by Leif Vollebekk, nostalgic and dreamy without being depressing',
+    moodTags: ['nostalgia', 'dreamy'],
+    regulationMode: 'maintain',
+    avoidExcessiveSadness: true,
+    referenceTrack: { title: 'Long Blue Light', artist: 'Leif Vollebekk' },
+    track: {
+      title: 'Holocene',
+      artist: 'Bon Iver',
+      position: 2,
+      totalTracks: 8,
+      tempoBpm: 74,
+      valence: 0.46,
+      arousal: 0.39,
+      nostalgia: 0.89,
+      sadness: 0.38,
+      acousticness: 0.84,
+      matchReason: 'Matches indie folk; 84% acoustic texture.',
+      transitionNote: '-2 BPM; smooth acoustic arc.',
+    },
+  };
+
+  const neuralProvider = new transformersMod.TransformersMusicUnderstandingProvider({
+    probeCapabilities: async () => ({
+      hasWindow: true,
+      hasWebGPU: true,
+      hasWasm: true,
+      deviceMemoryGb: 8,
+      lowMemory: false,
+      recommendedBackend: 'webgpu',
+    }),
+    loadPipeline: async () => makeFakeEmbedder(384),
+  });
+  await neuralProvider.initialise();
+
+  const neuralRes = await factoryMod.explainTrackMatchInBrowser(sampleInput, {
+    provider: neuralProvider,
+  });
+  assert.equal(neuralRes.usedNeuralModel, true);
+  assert.ok(neuralRes.text.includes('Long Blue Light'));
+  assert.ok(neuralRes.text.includes('Holocene'));
+  assert.equal(/\b(valence|arousal|gems)\b/i.test(neuralRes.text), false);
+
+  const rulesProvider = new rulesMod.RuleBasedMusicUnderstandingProvider();
+  const fallbackRes = await factoryMod.explainTrackMatchInBrowser(sampleInput, {
+    provider: rulesProvider,
+  });
+  assert.equal(fallbackRes.usedNeuralModel, false);
+  assert.ok(fallbackRes.text.includes('Holocene'));
+  assert.equal(/\b(valence|arousal|gems)\b/i.test(fallbackRes.text), false);
+});
