@@ -5,7 +5,7 @@ export function SiteHeader({ active }: { active?: 'home' | 'how-it-works' | 'res
     <header
       className="sticky top-0 z-30 border-b"
       style={{
-        backgroundColor: 'rgba(12, 11, 10, 0.82)',
+        backgroundColor: 'rgba(12, 13, 12, 0.84)',
         backdropFilter: 'blur(14px)',
         WebkitBackdropFilter: 'blur(14px)',
         borderColor: 'var(--line)',
@@ -24,12 +24,6 @@ export function SiteHeader({ active }: { active?: 'home' | 'how-it-works' | 'res
             <span />
           </span>
           Afterhours
-          <span
-            className="ah-mono hidden rounded-full border px-2 py-0.5 text-[10.5px] uppercase tracking-[0.08em] sm:inline"
-            style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}
-          >
-            33⅓
-          </span>
         </Link>
 
         <nav className="flex items-center gap-1 sm:gap-2" aria-label="Main">
@@ -39,7 +33,7 @@ export function SiteHeader({ active }: { active?: 'home' | 'how-it-works' | 'res
             style={{
               color: active === 'how-it-works' ? 'var(--ink)' : 'var(--muted)',
               backgroundColor:
-                active === 'how-it-works' ? 'rgba(244, 238, 228, 0.08)' : 'transparent',
+                active === 'how-it-works' ? 'rgba(238, 240, 236, 0.08)' : 'transparent',
             }}
           >
             How it works
@@ -50,7 +44,7 @@ export function SiteHeader({ active }: { active?: 'home' | 'how-it-works' | 'res
             style={{
               color: active === 'results' ? 'var(--ink)' : 'var(--muted)',
               backgroundColor:
-                active === 'results' ? 'rgba(244, 238, 228, 0.08)' : 'transparent',
+                active === 'results' ? 'rgba(238, 240, 236, 0.08)' : 'transparent',
             }}
           >
             Results

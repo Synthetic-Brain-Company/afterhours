@@ -60,7 +60,7 @@ export default function HowItWorksPage() {
       <main id="top" className="relative">
         <div
           className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[780px] -translate-x-1/2 rounded-full blur-[120px]"
-          style={{ background: 'radial-gradient(circle, rgba(223, 160, 94, 0.16), transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(127, 184, 150, 0.13), transparent 70%)' }}
           aria-hidden="true"
         />
 
@@ -69,7 +69,7 @@ export default function HowItWorksPage() {
           <div className="ah-wrap flex flex-col gap-5">
             <Link
               href="/"
-              className="inline-flex w-fit items-center gap-1.5 text-[13.5px] font-medium no-underline transition-colors hover:text-[#f4eee4]"
+              className="inline-flex w-fit items-center gap-1.5 text-[13.5px] font-medium no-underline transition-colors hover:text-[#eef0ec]"
               style={{ color: 'var(--muted)' }}
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -78,10 +78,9 @@ export default function HowItWorksPage() {
             <h1 className="ah-serif max-w-[18ch] text-[clamp(2.5rem,5.6vw,4.3rem)] leading-[1.0] tracking-[-0.025em]">
               How Afterhours <em className="italic" style={{ color: 'var(--accent)' }}>maps and ranks</em> music.
             </h1>
-            <p className="max-w-[60ch] text-[16.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
-              LLMs parse natural-language descriptions into structured preferences and negative
-              constraints. Deterministic algorithms and precomputed vectors handle every score,
-              filter, and transition.
+            <p className="max-w-[58ch] text-[16.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
+              LLMs parse natural-language input into structured preferences. Deterministic scoring
+              and precomputed vectors handle ranking and sequencing.
             </p>
           </div>
         </section>
@@ -93,17 +92,13 @@ export default function HowItWorksPage() {
           style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--line)' }}
         >
           <div className="ah-wrap flex flex-col gap-10">
-            <div className="max-w-[62ch]">
-              <p className="ah-mono mb-2 uppercase tracking-[0.12em]" style={{ color: 'var(--accent)' }}>
-                Side A &middot; Scientific foundation
-              </p>
+            <div className="max-w-[60ch]">
               <h2 className="ah-serif text-[clamp(2rem,4vw,3.1rem)] leading-[1.06] tracking-[-0.02em]">
-                Five music psychology models behind each sequence.
+                Five music psychology models.
               </h2>
               <p className="mt-3 text-[15.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
-                Afterhours distinguishes the emotion expressed by music from the emotion experienced
-                by the listener, and never uses musical taste to diagnose personality or mental
-                health.
+                Expressed musical emotion is modeled separately from listener experience. Musical
+                taste is never used to diagnose personality or mental health.
               </p>
             </div>
 
@@ -153,26 +148,19 @@ export default function HowItWorksPage() {
         {/* Hybrid Ranking Pipeline */}
         <section id="engine" className="py-16 sm:py-24">
           <div className="ah-wrap flex flex-col gap-10">
-            <div className="max-w-[62ch]">
-              <p className="ah-mono mb-2 uppercase tracking-[0.12em]" style={{ color: 'var(--accent)' }}>
-                Side B &middot; Recommendation engine
-              </p>
+            <div className="max-w-[60ch]">
               <h2 className="ah-serif text-[clamp(2rem,4vw,3.1rem)] leading-[1.06] tracking-[-0.02em]">
-                Hybrid scoring, not LLM guesswork.
+                Hybrid scoring pipeline.
               </h2>
               <p className="mt-3 text-[15.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
-                Every feature row carries its source, confidence, model version, timestamp, and
-                human-labeled or machine-predicted status. Weights below are configurable defaults.
+                Each feature row tracks source, confidence, model version, and label status.
               </p>
             </div>
 
             <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
-                <p
-                  className="ah-mono mb-3 text-[11px] uppercase tracking-[0.12em]"
-                  style={{ color: 'var(--muted)' }}
-                >
-                  Initial scoring formula
+                <p className="mb-3 text-[13.5px] font-medium" style={{ color: 'var(--muted)' }}>
+                  Scoring weights
                 </p>
                 <div className="divide-y border-y" style={{ borderColor: 'var(--line)' }}>
                   {SCORING_ROWS.map((row) => (
@@ -259,21 +247,15 @@ export default function HowItWorksPage() {
         >
           <div className="ah-wrap flex flex-col gap-10">
             <div className="max-w-[60ch]">
-              <p className="ah-mono mb-2 uppercase tracking-[0.12em]" style={{ color: 'var(--accent)' }}>
-                Privacy &amp; limits
-              </p>
               <h2 className="ah-serif text-[clamp(2rem,4vw,3.1rem)] leading-[1.06] tracking-[-0.02em]">
-                Minimal data, explicit constraints.
+                Privacy and limits.
               </h2>
             </div>
 
             <div className="grid gap-10 lg:grid-cols-2">
               <div>
-                <p
-                  className="ah-mono mb-3 text-[11px] uppercase tracking-[0.12em]"
-                  style={{ color: 'var(--muted)' }}
-                >
-                  Never collected
+                <p className="mb-3 text-[13.5px] font-medium" style={{ color: 'var(--muted)' }}>
+                  Not collected
                 </p>
                 <div className="divide-y border-y" style={{ borderColor: 'var(--line-strong)' }}>
                   {[
@@ -298,11 +280,8 @@ export default function HowItWorksPage() {
               </div>
 
               <div>
-                <p
-                  className="ah-mono mb-3 text-[11px] uppercase tracking-[0.12em]"
-                  style={{ color: 'var(--muted)' }}
-                >
-                  Operational disclosures
+                <p className="mb-3 text-[13.5px] font-medium" style={{ color: 'var(--muted)' }}>
+                  Disclosures
                 </p>
                 <div className="divide-y border-y" style={{ borderColor: 'var(--line-strong)' }}>
                   {[

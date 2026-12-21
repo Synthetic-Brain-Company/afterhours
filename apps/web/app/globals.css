@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0c0b0a;
-  --bg-elevated: #141210;
-  --surface: #181512;
-  --surface-glass: rgba(20, 18, 15, 0.74);
-  --surface-solid: #1e1a16;
-  --ink: #f4eee4;
-  --ink-soft: #d5cdc0;
-  --muted: #988e81;
-  --line: rgba(244, 238, 228, 0.11);
-  --line-strong: rgba(244, 238, 228, 0.22);
-  --accent: #dfa05e;
-  --accent-hover: #ebb477;
-  --accent-ink: #110d09;
-  --accent-soft: rgba(223, 160, 94, 0.14);
+  --bg: #0c0d0c;
+  --bg-elevated: #121412;
+  --surface: #161816;
+  --surface-glass: rgba(18, 20, 18, 0.74);
+  --surface-solid: #1b1e1b;
+  --ink: #eef0ec;
+  --ink-soft: #cfd4cd;
+  --muted: #8c938a;
+  --line: rgba(238, 240, 236, 0.10);
+  --line-strong: rgba(238, 240, 236, 0.20);
+  --accent: #7fb896;
+  --accent-hover: #96c9ab;
+  --accent-ink: #0b140f;
+  --accent-soft: rgba(127, 184, 150, 0.13);
   --ease-vinyl: cubic-bezier(0.22, 1, 0.36, 1);
   --eq-speed: 2.8s;
   --font-serif: "Instrument Serif", Georgia, serif;
@@ -59,14 +59,14 @@ body {
   overflow-x: clip;
 }
 
-/* Tactile analog sleeve grain */
+/* Subtle analog grain */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 50;
   pointer-events: none;
-  opacity: 0.032;
+  opacity: 0.028;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
@@ -185,19 +185,7 @@ main {
   animation: ah-fade-slide 280ms var(--ease-vinyl) both;
 }
 
-/* Japanese-pressing vertical edge rails */
-.ah-rail {
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--muted);
-  opacity: 0.42;
-}
-
-/* Tactile composer card with subtle pointer-tracked amber rim sheen */
+/* Tactile composer card with subtle pointer-tracked sage rim sheen */
 .ah-sleeve-card {
   position: relative;
   border-radius: 22px;
@@ -206,8 +194,8 @@ main {
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--line-strong);
   box-shadow:
-    0 24px 80px rgba(0, 0, 0, 0.58),
-    inset 0 1px 0 rgba(255, 245, 232, 0.09);
+    0 24px 80px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(238, 240, 236, 0.08);
   overflow: hidden;
 }
 
@@ -221,7 +209,7 @@ main {
   transition: opacity 320ms var(--ease-vinyl);
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 0%),
-    rgba(223, 160, 94, 0.12),
+    rgba(127, 184, 150, 0.12),
     transparent 62%
   );
 }
@@ -249,13 +237,13 @@ main {
   cursor: pointer;
   text-decoration: none;
   transition: background-color 180ms var(--ease-vinyl), transform 140ms var(--ease-vinyl), box-shadow 180ms var(--ease-vinyl);
-  box-shadow: 0 0 0 1px rgba(255, 224, 180, 0.22), 0 8px 24px rgba(223, 160, 94, 0.22);
+  box-shadow: 0 0 0 1px rgba(190, 230, 206, 0.22), 0 8px 24px rgba(127, 184, 150, 0.20);
 }
 
 .ah-btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 0 0 1px rgba(255, 224, 180, 0.38), 0 12px 30px rgba(223, 160, 94, 0.34);
+  box-shadow: 0 0 0 1px rgba(190, 230, 206, 0.36), 0 12px 28px rgba(127, 184, 150, 0.28);
 }
 
 .ah-btn-primary:active:not(:disabled) {
@@ -275,7 +263,7 @@ main {
   height: 38px;
   padding: 0 15px;
   border-radius: 999px;
-  background: rgba(244, 238, 228, 0.04);
+  background: rgba(238, 240, 236, 0.04);
   color: var(--ink);
   font-size: 13.5px;
   font-weight: 500;
@@ -286,8 +274,8 @@ main {
 }
 
 .ah-btn-secondary:hover {
-  border-color: rgba(244, 238, 228, 0.45);
-  background: rgba(244, 238, 228, 0.09);
+  border-color: rgba(238, 240, 236, 0.42);
+  background: rgba(238, 240, 236, 0.09);
   transform: translateY(-1px);
 }
 
@@ -295,7 +283,7 @@ main {
   transform: translateY(0) scale(0.985);
 }
 
-/* Mood pills: balanced compact rhythm so desktop holds one clean row */
+/* Mood pills */
 .ah-pill {
   display: inline-flex;
   align-items: center;
@@ -305,7 +293,7 @@ main {
   padding: 0 11.5px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(244, 238, 228, 0.03);
+  background: rgba(238, 240, 236, 0.03);
   color: var(--ink-soft);
   font-size: 12.5px;
   font-weight: 500;
@@ -316,7 +304,7 @@ main {
 
 .ah-pill:hover {
   border-color: var(--line-strong);
-  background: rgba(244, 238, 228, 0.09);
+  background: rgba(238, 240, 236, 0.09);
   color: var(--ink);
 }
 
@@ -332,11 +320,11 @@ main {
 }
 
 .ah-track-row:hover {
-  background-color: rgba(244, 238, 228, 0.035);
+  background-color: rgba(238, 240, 236, 0.035);
 }
 
 .ah-track-row--active {
-  background-color: rgba(223, 160, 94, 0.075);
+  background-color: rgba(127, 184, 150, 0.075);
 }
 
 .ah-sleeve-disc {
@@ -356,7 +344,7 @@ main {
   padding: 0 8.5px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(244, 238, 228, 0.03);
+  background: rgba(238, 240, 236, 0.03);
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--muted);
@@ -364,8 +352,8 @@ main {
 }
 
 .ah-meta-pill--accent {
-  border-color: rgba(223, 160, 94, 0.34);
-  background: rgba(223, 160, 94, 0.1);
+  border-color: rgba(127, 184, 150, 0.34);
+  background: rgba(127, 184, 150, 0.11);
   color: var(--accent);
 }
 

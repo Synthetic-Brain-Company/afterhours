@@ -152,7 +152,7 @@ export function ResultsView() {
     <main id="top" className="relative py-10 sm:py-14">
       <div
         className="pointer-events-none absolute left-1/2 top-0 h-[380px] w-[720px] -translate-x-1/2 rounded-full blur-[120px]"
-        style={{ background: 'radial-gradient(circle, rgba(223, 160, 94, 0.14), transparent 72%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(127, 184, 150, 0.12), transparent 72%)' }}
         aria-hidden="true"
       />
 
@@ -160,7 +160,7 @@ export function ResultsView() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium no-underline transition-colors hover:text-[#f4eee4]"
+            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium no-underline transition-colors hover:text-[#eef0ec]"
             style={{ color: 'var(--muted)' }}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -181,19 +181,18 @@ export function ResultsView() {
 
         <header className="grid gap-6 lg:grid-cols-12 lg:items-start">
           <div className="flex flex-col gap-2 lg:col-span-7">
-            <p className="ah-mono uppercase tracking-[0.12em]" style={{ color: 'var(--accent)' }}>
-              {liveRec
-                ? `Neon pgvector · ${liveRec.algorithmVersion}${extraction?.mode === 'live_ai' ? ` · ${extraction.provider}` : ''}`
-                : extraction?.mode === 'live_ai'
-                ? `Live extraction · ${extraction.provider}`
-                : 'Preview sequence · Ephemeral session'}
-            </p>
             <h1 className="ah-serif text-[clamp(2.4rem,5.2vw,4rem)] leading-[1.02] tracking-[-0.025em]">
               {activeTitle}
             </h1>
             <p className="max-w-[58ch] text-[15.5px] leading-[1.55]" style={{ color: 'var(--muted)' }}>
               {activeSubtitle}
             </p>
+            {liveRec ? (
+              <p className="ah-mono mt-1" style={{ color: 'var(--accent)' }}>
+                Neon pgvector &middot; {liveRec.algorithmVersion}
+                {extraction?.mode === 'live_ai' ? ` · ${extraction.provider}` : ''}
+              </p>
+            ) : null}
           </div>
 
           <div
@@ -236,14 +235,14 @@ export function ResultsView() {
                   <span style={{ color: 'var(--ink-soft)' }}>{item.label}</span>
                   <div
                     className="h-1.5 overflow-hidden rounded-full"
-                    style={{ backgroundColor: 'rgba(244, 238, 228, 0.08)' }}
+                    style={{ backgroundColor: 'rgba(238, 240, 236, 0.08)' }}
                     aria-hidden="true"
                   >
                     <div
                       className="h-full rounded-full"
                       style={{
                         width: `${Math.round(item.value * 100)}%`,
-                        backgroundColor: item.key === 'sadness' ? '#7d7770' : 'var(--accent)',
+                        backgroundColor: item.key === 'sadness' ? '#687069' : 'var(--accent)',
                       }}
                     />
                   </div>
@@ -255,11 +254,8 @@ export function ResultsView() {
             </div>
 
             <div className="border-t pt-4" style={{ borderColor: 'var(--line)' }}>
-              <p
-                className="ah-mono mb-2.5 text-[11px] uppercase tracking-[0.12em]"
-                style={{ color: 'var(--muted)' }}
-              >
-                Reorder by mood direction
+              <p className="mb-2.5 text-[13px] font-medium" style={{ color: 'var(--muted)' }}>
+                Mood direction
               </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {(Object.keys(REGULATION_MODE_META) as MoodRegulationMode[]).map((mode) => {
@@ -275,7 +271,7 @@ export function ResultsView() {
                         borderColor: active ? 'var(--accent)' : 'var(--line)',
                         backgroundColor: active
                           ? 'var(--accent-soft)'
-                          : 'rgba(244, 238, 228, 0.03)',
+                          : 'rgba(238, 240, 236, 0.03)',
                         color: 'var(--ink)',
                       }}
                     >
@@ -294,7 +290,7 @@ export function ResultsView() {
                       constraints: { ...prev.constraints, avoidExcessiveSadness: e.target.checked },
                     }))
                   }
-                  className="h-4 w-4 accent-[#dfa05e]"
+                  className="h-4 w-4 accent-[#7fb896]"
                 />
                 <span>Cap sadness at 0.50</span>
               </label>
@@ -307,7 +303,7 @@ export function ResultsView() {
               ariaLabel="Sequenced tracks plotted by valence and arousal"
             />
             <p className="text-[12.5px]" style={{ color: 'var(--muted)' }}>
-              Track order across valence and arousal. Opening and closing tracks highlighted.
+              Valence and arousal coordinates.
             </p>
           </div>
         </section>

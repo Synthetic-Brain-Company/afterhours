@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type FormEvent, type PointerEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { ArrowRight, Check, ChevronDown, Loader2, SlidersHorizontal } from 'lucide-react';
 import {
   MAX_PROMPT_LENGTH,
@@ -164,24 +163,8 @@ export function DiscoveryExperience() {
 
       <div className="ah-wrap-narrow relative z-10 flex flex-col gap-6">
         <div className="flex flex-col items-center text-center">
-          <p
-            className="ah-mono mb-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.12em]"
-            style={{
-              borderColor: 'rgba(223, 160, 94, 0.28)',
-              backgroundColor: 'rgba(223, 160, 94, 0.08)',
-              color: 'var(--accent)',
-            }}
-          >
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: 'var(--accent)' }}
-              aria-hidden="true"
-            />
-            Private &middot; No account
-          </p>
-
           <h1
-            className="ah-serif text-[clamp(2.8rem,6.8vw,5.1rem)] leading-[0.98] tracking-[-0.025em]"
+            className="ah-serif text-[clamp(2.9rem,6.8vw,5.2rem)] leading-[0.98] tracking-[-0.025em]"
             style={{ color: 'var(--ink)' }}
           >
             Find music by{' '}
@@ -194,7 +177,7 @@ export function DiscoveryExperience() {
             className="mt-3 max-w-[44ch] text-[15.5px] leading-[1.55] sm:text-[17px]"
             style={{ color: 'var(--muted)' }}
           >
-            One song, artist, or mood in. A sequenced listening arc out.
+            Describe a song, artist, or mood.
           </p>
         </div>
 
@@ -220,7 +203,7 @@ export function DiscoveryExperience() {
             disabled={loadingStage !== null}
             aria-invalid={error ? 'true' : undefined}
             aria-describedby={error ? 'ah-prompt-error' : undefined}
-            className="w-full resize-none border-0 bg-transparent text-[16.5px] leading-[1.55] outline-none placeholder:text-[#7c7368] sm:text-[18px]"
+            className="w-full resize-none border-0 bg-transparent text-[16.5px] leading-[1.55] outline-none placeholder:text-[#6e756d] sm:text-[18px]"
             style={{ color: 'var(--ink)' }}
           />
 
@@ -257,7 +240,7 @@ export function DiscoveryExperience() {
             >
               <div>
                 <p
-                  className="ah-mono mb-2.5 text-[11px] uppercase tracking-[0.1em]"
+                  className="mb-2.5 text-[13px] font-medium"
                   style={{ color: 'var(--muted)' }}
                 >
                   Mood direction
@@ -277,7 +260,7 @@ export function DiscoveryExperience() {
                           borderColor: selected ? 'var(--accent)' : 'var(--line)',
                           backgroundColor: selected
                             ? 'var(--accent-soft)'
-                            : 'rgba(244, 238, 228, 0.03)',
+                            : 'rgba(238, 240, 236, 0.03)',
                           color: 'var(--ink)',
                         }}
                       >
@@ -293,7 +276,7 @@ export function DiscoveryExperience() {
 
               <div>
                 <p
-                  className="ah-mono mb-2.5 text-[11px] uppercase tracking-[0.1em]"
+                  className="mb-2.5 text-[13px] font-medium"
                   style={{ color: 'var(--muted)' }}
                 >
                   Constraints
@@ -313,7 +296,7 @@ export function DiscoveryExperience() {
                           },
                         }))
                       }
-                      className="h-4 w-4 accent-[#dfa05e]"
+                      className="h-4 w-4 accent-[#7fb896]"
                     />
                     <span>Avoid excessive sadness</span>
                   </label>
@@ -331,7 +314,7 @@ export function DiscoveryExperience() {
                           },
                         }))
                       }
-                      className="h-4 w-4 accent-[#dfa05e]"
+                      className="h-4 w-4 accent-[#7fb896]"
                     />
                     <span>No high-tempo peaks</span>
                   </label>
@@ -349,7 +332,7 @@ export function DiscoveryExperience() {
                           },
                         }))
                       }
-                      className="h-4 w-4 accent-[#dfa05e]"
+                      className="h-4 w-4 accent-[#7fb896]"
                     />
                     <span>Instrumental friendly</span>
                   </label>
@@ -401,7 +384,7 @@ export function DiscoveryExperience() {
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium transition-colors"
                 style={{
                   borderColor: showOptions ? 'var(--accent)' : 'var(--line)',
-                  backgroundColor: 'rgba(244, 238, 228, 0.03)',
+                  backgroundColor: 'rgba(238, 240, 236, 0.03)',
                   color: 'var(--ink-soft)',
                 }}
               >
@@ -441,34 +424,22 @@ export function DiscoveryExperience() {
           </div>
         </form>
 
-        <div className="flex flex-col items-center gap-3 text-center">
-          <div className="flex flex-wrap items-center justify-center gap-2 text-[13px]">
-            <span style={{ color: 'var(--muted)' }}>Try:</span>
-            {EXAMPLE_PROMPTS.map((example) => (
-              <button
-                key={example.id}
-                type="button"
-                onClick={() => applyExample(example)}
-                className="cursor-pointer rounded-full border px-3 py-1.5 font-medium transition-colors hover:border-[#dfa05e]/60 hover:text-[#f4eee4]"
-                style={{
-                  borderColor: 'var(--line)',
-                  backgroundColor: 'rgba(244, 238, 228, 0.03)',
-                  color: 'var(--ink-soft)',
-                }}
-              >
-                {example.label}
-              </button>
-            ))}
-          </div>
-
-          <Link
-            href="/how-it-works"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium no-underline transition-colors hover:text-[#f4eee4]"
-            style={{ color: 'var(--muted)' }}
-          >
-            How we map, rank, and sequence music
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+        <div className="flex flex-wrap items-center justify-center gap-2 text-[13px]">
+          {EXAMPLE_PROMPTS.map((example) => (
+            <button
+              key={example.id}
+              type="button"
+              onClick={() => applyExample(example)}
+              className="cursor-pointer rounded-full border px-3 py-1.5 font-medium transition-colors hover:border-[#7fb896]/60 hover:text-[#eef0ec]"
+              style={{
+                borderColor: 'var(--line)',
+                backgroundColor: 'rgba(238, 240, 236, 0.03)',
+                color: 'var(--ink-soft)',
+              }}
+            >
+              {example.label}
+            </button>
+          ))}
         </div>
       </div>
     </main>

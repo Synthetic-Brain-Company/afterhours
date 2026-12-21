@@ -15,14 +15,14 @@ export function SleeveArt({
   acousticness: number;
   tempoBpm: number;
 }) {
-  // Analog record-sleeve palette: midnight slate, moss, amber, terracotta, ochre, dusk teal (zero violet).
+  // Cool studio analog sleeve palette: slate, sage, pine, teal, sea-glass, charcoal (no yellow, no violet).
   const palette = [
-    { base: 204, accent: 190 },
-    { base: 162, accent: 146 },
-    { base: 26, accent: 38 },
-    { base: 14, accent: 28 },
-    { base: 38, accent: 48 },
-    { base: 186, accent: 36 },
+    { base: 152, accent: 144 },
+    { base: 196, accent: 184 },
+    { base: 168, accent: 156 },
+    { base: 208, accent: 198 },
+    { base: 140, accent: 154 },
+    { base: 180, accent: 168 },
   ];
   const pick = palette[(position - 1 + Math.round(valence * 5)) % palette.length];
   const baseHue = pick.base;
@@ -39,9 +39,9 @@ export function SleeveArt({
         className="ah-sleeve-disc absolute inset-y-[5px] right-0 h-[calc(100%-10px)] w-[calc(100%-10px)] rounded-full border"
         style={{
           background:
-            'radial-gradient(circle, #dfa05e 0 11%, #1b1713 12% 24%, #0d0c0b 25% 100%)',
-          borderColor: 'rgba(244, 238, 228, 0.24)',
-          boxShadow: 'inset 0 0 0 4px rgba(244,238,228,0.04)',
+            'radial-gradient(circle, #7fb896 0 11%, #161b18 12% 24%, #0c0d0c 25% 100%)',
+          borderColor: 'rgba(238, 240, 236, 0.22)',
+          boxShadow: 'inset 0 0 0 4px rgba(238, 240, 236, 0.04)',
         }}
       />
 
@@ -49,7 +49,7 @@ export function SleeveArt({
       <div
         className="relative z-10 h-full w-full overflow-hidden rounded-lg border"
         style={{
-          borderColor: 'rgba(244, 238, 228, 0.18)',
+          borderColor: 'rgba(238, 240, 236, 0.18)',
           background: `linear-gradient(155deg, hsl(${baseHue} ${sat}% 16%), hsl(${accentHue} ${sat + 8}% 9%))`,
           boxShadow: '0 6px 18px rgba(0, 0, 0, 0.4)',
         }}
@@ -81,18 +81,18 @@ export function SleeveArt({
                   cy="32"
                   r={r}
                   fill="none"
-                  stroke="rgba(244, 238, 228, 0.16)"
+                  stroke="rgba(238, 240, 236, 0.16)"
                   strokeWidth="0.6"
                   strokeDasharray={idx % 2 === 0 ? 'none' : '14 8'}
                 />
               );
             })}
           </g>
-          <circle cx="32" cy="32" r="2.2" fill="#f4eee4" fillOpacity="0.85" />
+          <circle cx="32" cy="32" r="2.2" fill="#eef0ec" fillOpacity="0.85" />
         </svg>
         <span
           className="ah-mono absolute bottom-1 right-1.5 text-[10px] font-medium leading-none"
-          style={{ color: 'rgba(244, 238, 228, 0.88)', textShadow: '0 1px 4px rgba(0,0,0,0.75)' }}
+          style={{ color: 'rgba(238, 240, 236, 0.88)', textShadow: '0 1px 4px rgba(0,0,0,0.75)' }}
         >
           {String(position).padStart(2, '0')}
         </span>

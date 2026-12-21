@@ -10,10 +10,6 @@ interface ArcTrackPoint {
   tempoBpm: number;
 }
 
-/**
- * Interactive horizontal listening-arc SVG plotting valence (amber curve)
- * and arousal (soft dotted line) across the sequenced track order.
- */
 export function EmotionalArcRibbon({
   tracks,
   activeTrackId,
@@ -26,9 +22,9 @@ export function EmotionalArcRibbon({
   if (tracks.length < 2) return null;
 
   const w = 860;
-  const h = 112;
+  const h = 108;
   const padX = 36;
-  const padY = 22;
+  const padY = 20;
   const usableW = w - padX * 2;
   const usableH = h - padY * 2;
 
@@ -50,13 +46,11 @@ export function EmotionalArcRibbon({
       className="rounded-2xl border p-4 sm:p-5"
       style={{
         borderColor: 'var(--line)',
-        backgroundColor: 'rgba(20, 18, 15, 0.72)',
+        backgroundColor: 'rgba(18, 20, 18, 0.72)',
       }}
     >
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="ah-mono uppercase tracking-[0.12em]" style={{ color: 'var(--muted)' }}>
-          Emotional arc &middot; Click a node to focus track
-        </span>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+        <span style={{ color: 'var(--ink-soft)' }}>Emotional arc</span>
         <div className="ah-mono flex items-center gap-4 text-[11px]" style={{ color: 'var(--muted)' }}>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-3 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
@@ -65,7 +59,7 @@ export function EmotionalArcRibbon({
           <span className="inline-flex items-center gap-1.5">
             <span
               className="h-0.5 w-3 border-t border-dashed"
-              style={{ borderColor: 'rgba(244,238,228,0.55)' }}
+              style={{ borderColor: 'rgba(238,240,236,0.5)' }}
             />
             Arousal
           </span>
@@ -80,8 +74,8 @@ export function EmotionalArcRibbon({
       >
         <defs>
           <linearGradient id="arc-fill" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="rgba(223, 160, 94, 0.22)" />
-            <stop offset="100%" stopColor="rgba(223, 160, 94, 0)" />
+            <stop offset="0%" stopColor="rgba(127, 184, 150, 0.22)" />
+            <stop offset="100%" stopColor="rgba(127, 184, 150, 0)" />
           </linearGradient>
         </defs>
 
@@ -90,7 +84,7 @@ export function EmotionalArcRibbon({
           y1={yAt(0.5)}
           x2={w - padX}
           y2={yAt(0.5)}
-          stroke="rgba(244, 238, 228, 0.08)"
+          stroke="rgba(238, 240, 236, 0.08)"
           strokeDasharray="3 5"
         />
 
@@ -98,11 +92,11 @@ export function EmotionalArcRibbon({
         <path
           d={aroPath}
           fill="none"
-          stroke="rgba(244, 238, 228, 0.42)"
+          stroke="rgba(238, 240, 236, 0.42)"
           strokeWidth="1.4"
           strokeDasharray="4 4"
         />
-        <path d={valPath} fill="none" stroke="#dfa05e" strokeWidth="2.1" strokeLinejoin="round" />
+        <path d={valPath} fill="none" stroke="#7fb896" strokeWidth="2.1" strokeLinejoin="round" />
 
         {tracks.map((t, i) => {
           const cx = xAt(i);
@@ -125,19 +119,19 @@ export function EmotionalArcRibbon({
             >
               <circle cx={cx} cy={cy} r={14} fill="transparent" />
               {isActive ? (
-                <circle cx={cx} cy={cy} r={9} fill="none" stroke="#dfa05e" strokeWidth="1.5" opacity="0.7" />
+                <circle cx={cx} cy={cy} r={9} fill="none" stroke="#7fb896" strokeWidth="1.5" opacity="0.7" />
               ) : null}
               <circle
                 cx={cx}
                 cy={cy}
                 r={isActive ? 5.2 : 3.8}
-                fill={isActive ? '#f4eee4' : '#dfa05e'}
+                fill={isActive ? '#eef0ec' : '#7fb896'}
               />
               <text
                 x={cx}
                 y={h - 1}
                 textAnchor="middle"
-                fill={isActive ? '#f4eee4' : '#988e81'}
+                fill={isActive ? '#eef0ec' : '#8c938a'}
                 fontSize="10.5"
                 fontFamily="JetBrains Mono, monospace"
               >

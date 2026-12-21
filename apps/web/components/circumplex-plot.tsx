@@ -22,24 +22,24 @@ export function CircumplexPlot({
   ariaLabel?: string;
 }) {
   const [hovered, setHovered] = useState<PlotPoint | null>(null);
-  const stroke = 'rgba(244, 238, 228, 0.16)';
-  const labelColor = '#988e81';
-  const ink = '#f4eee4';
-  const accent = '#dfa05e';
+  const stroke = 'rgba(238, 240, 236, 0.15)';
+  const labelColor = '#8c938a';
+  const ink = '#eef0ec';
+  const accent = '#7fb896';
 
   return (
     <div
       className="relative rounded-2xl border p-4 sm:p-5"
       style={{
         borderColor: 'var(--line)',
-        backgroundColor: 'rgba(20, 18, 15, 0.86)',
+        backgroundColor: 'rgba(18, 20, 18, 0.86)',
       }}
     >
       <div
         className="ah-mono mb-1 flex min-h-[18px] items-center justify-between text-[11px]"
-        style={{ color: hovered ? 'var(--accent)' : 'var(--muted)' }}
+        style={{ color: 'var(--accent)' }}
       >
-        <span>{hovered ? (hovered.detail ?? hovered.label) : 'Hover a point to inspect'}</span>
+        <span>{hovered ? (hovered.detail ?? hovered.label) : ''}</span>
         <span>
           {hovered ? `Val ${hovered.valence.toFixed(2)} · Aro ${hovered.arousal.toFixed(2)}` : ''}
         </span>
