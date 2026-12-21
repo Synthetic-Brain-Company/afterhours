@@ -146,10 +146,12 @@ function layoutPoints(points: PlotPoint[]): PlacedPoint[] {
 export function CircumplexPlot({
   points,
   ariaLabel = 'Valence and arousal circumplex map',
+  humanLabels = false,
 }: {
   points: PlotPoint[];
   dark?: boolean;
   ariaLabel?: string;
+  humanLabels?: boolean;
 }) {
   const [hovered, setHovered] = useState<PlacedPoint | null>(null);
   const placed = useMemo(() => layoutPoints(points), [points]);
@@ -166,13 +168,15 @@ export function CircumplexPlot({
         style={{ color: 'var(--accent)' }}
       >
         <span>{hovered ? (hovered.detail ?? hovered.label) : ''}</span>
-        <span>
-          {hovered ? `Val ${hovered.valence.toFixed(2)} · Aro ${hovered.arousal.toFixed(2)}` : ''}
-        </span>
+        {!humanLabels ? (
+          <span>
+            {hovered ? `Val ${hovered.valence.toFixed(2)} · Aro ${hovered.arousal.toFixed(2)}` : ''}
+          </span>
+        ) : null}
       </div>
 
       <svg
-        viewBox="0 0 380 300"
+        viewBox={`0 0 380 300`}
         role="img"
         aria-label={ariaLabel}
         style={{ width: '100%', height: 'auto', display: 'block' }}
@@ -190,7 +194,7 @@ export function CircumplexPlot({
           fontSize="11.5"
           fontFamily="JetBrains Mono, monospace"
         >
-          High arousal
+          {humanLabels ? 'High energy' : 'High arousal'}
         </text>
         <text
           x="190"
@@ -200,7 +204,7 @@ export function CircumplexPlot({
           fontSize="11.5"
           fontFamily="JetBrains Mono, monospace"
         >
-          Low arousal
+          {humanLabels ? 'Calm' : 'Low arousal'}
         </text>
         <text
           x="10"
@@ -210,7 +214,7 @@ export function CircumplexPlot({
           fontSize="11.5"
           fontFamily="JetBrains Mono, monospace"
         >
-          -Val
+          {humanLabels ? 'Dark' : '-Val'}
         </text>
         <text
           x="370"
@@ -220,7 +224,7 @@ export function CircumplexPlot({
           fontSize="11.5"
           fontFamily="JetBrains Mono, monospace"
         >
-          +Val
+          {humanLabels ? 'Bright' : '+Val'}
         </text>
 
         {placed.map((pt, idx) => {

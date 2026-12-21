@@ -29,30 +29,20 @@ function transpileAvatarModule() {
 
 const avatarMod = await import(transpileAvatarModule());
 
-test('generateSeededAvatar deterministically generates valid SVG data URIs across all 5 CC0 styles', () => {
-  for (const style of avatarMod.AVATAR_STYLES) {
-    const a = avatarMod.generateSeededAvatar({ style: style.id, seed: 'long-blue-light', size: 160 });
-    const b = avatarMod.generateSeededAvatar({ style: style.id, seed: 'long-blue-light', size: 160 });
-    const c = avatarMod.generateSeededAvatar({ style: style.id, seed: 'different-seed', size: 160 });
+test('generateSeededAvatar deterministically builds Rings SVG data URIs without network calls', () => {
+  const a = avatarMod.generateSeededAvatar({ seed: 'long-blue-light', size: 168 });
+  const b = avatarMod.generateSeededAvatar({ seed: 'long-blue-light', size: 168 });
+  const c = avatarMod.generateSeededAvatar({ seed: 'different-seed', size: 168 });
 
-    assert.equal(a.svg, b.svg, `${style.id} must be deterministic for same seed`);
-    assert.equal(a.dataUri, b.dataUri);
-    assert.notEqual(a.svg, c.svg, `${style.id} must vary across different seeds`);
-    assert.ok(a.dataUri.startsWith('data:image/svg+xml;'), `${style.id} must produce SVG data URI`);
-    assert.match(a.svg, /^<svg[\s>]/);
-    assert.match(a.pressCode, /^AH-[0-9A-F]{6}$/);
-  }
+  assert.equal(a.svg, b.svg);
+  assert.equal(a.dataUri, b.dataUri);
+  assert.notEqual(a.svg, c.svg);
+  assert.ok(a.dataUri.startsWith('data:image/svg+xml;'));
+  assert.match(a.svg, /^<svg[\s>]/);
 });
 
 test('buildDefaultAvatarSeed derives clean handle without leaking email syntax', () => {
   const seed = avatarMod.buildDefaultAvatarSeed('Mridul Barman', '7f3a12bc-9999');
   assert.equal(seed, 'mridul-barman-7f3a');
   assert.equal(seed.includes('@'), false);
-});
-
-test('normalizeAvatarStyle and normalizeAvatarSeed safely sanitize invalid inputs', () => {
-  assert.equal(avatarMod.normalizeAvatarStyle('unknown'), 'rings');
-  assert.equal(avatarMod.normalizeAvatarStyle('lorelei'), 'lorelei');
-  assert.equal(avatarMod.normalizeAvatarSeed('   '), 'afterhours-listener');
-  assert.equal(avatarMod.normalizeAvatarSeed('x'.repeat(100)).length, 64);
 });

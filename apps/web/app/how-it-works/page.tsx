@@ -17,67 +17,67 @@ const RESEARCH_MODELS = [
   {
     citation: 'Russell, 1980',
     title: 'Circumplex Model of Affect',
-    body: 'Valence and arousal coordinates keep transitions between consecutive tracks smooth instead of jarring.',
+    body: 'Plots recordings across valence and arousal so adjacent tracks shift cleanly.',
   },
   {
     citation: 'Zentner et al., 2008',
     title: 'Geneva Emotional Music Scale',
-    body: 'Nine musical emotions: wonder, transcendence, tenderness, nostalgia, peacefulness, power, joyful activation, tension, and sadness.',
+    body: 'Separates nine musical feelings: wonder, transcendence, tenderness, nostalgia, peacefulness, power, joyful activation, tension, and sadness.',
   },
   {
     citation: 'Rentfrow et al., 2011',
     title: 'MUSIC Model',
-    body: 'Separates mellow, unpretentious, sophisticated, intense, and contemporary sonic style independent of genre tags.',
+    body: 'Measures mellow, unpretentious, sophisticated, intense, and contemporary sonic style independent of genre names.',
   },
   {
     citation: 'Saarikallio, 2008',
     title: 'Music Mood Regulation',
-    body: 'Determines sequence ordering across four strategies: match, maintain, change, or process a mood.',
+    body: 'Governs sequence pacing across four listener strategies: match, maintain, change, or process.',
   },
   {
     citation: 'Barrett et al., 2010',
     title: 'Music-Evoked Nostalgia',
-    body: 'Informs nostalgia modeling by pairing acoustic warmth with release-era context rather than equating sadness with melancholy.',
+    body: 'Pairs acoustic warmth with release-era context instead of confusing melancholy with depression.',
   },
 ];
 
 const SCORING_WEIGHTS = [
-  { name: 'Emotional fit', detail: 'Weighted calibrated distance across valence, arousal, and GEMS-9', weight: '0.40' },
+  { name: 'Emotional fit', detail: 'Active-dimension distance across valence, arousal, and GEMS-9', weight: '0.40' },
   { name: 'Musical texture', detail: 'Tempo, energy, acousticness, instrumentation, and MUSIC-5 axes', weight: '0.36' },
-  { name: 'Genre alignment', detail: 'Applied only when a genre is requested or a reference track resolves', weight: '0.14' },
-  { name: 'Discovery spacing', detail: 'Rewards distinct artists and balanced novelty within the target mood', weight: '0.10' },
+  { name: 'Genre and era', detail: 'Applied when a genre, language, country, or decade is requested', weight: '0.14' },
+  { name: 'Artist diversity', detail: 'Balances familiarity with distinct artists across the arc', weight: '0.10' },
 ];
 
 const PIPELINE_STEPS = [
   {
     step: '01',
-    title: 'On-device intent parsing',
-    detail: 'Quantized Transformers.js (Xenova/all-MiniLM-L6-v2, ~23 MB, Apache-2.0) runs locally via WebGPU or WebAssembly, with a deterministic rule fallback on low-memory or offline devices.',
+    title: 'In-browser intent extraction',
+    detail: 'Quantized Transformers.js (~23 MB, Apache-2.0) runs via WebGPU or WebAssembly with a deterministic rule fallback.',
   },
   {
     step: '02',
-    title: 'Reference resolution',
-    detail: 'Matches song titles and artists directly against PostgreSQL by database ID, falling back to MusicBrainz recording search (throttled to 1 req/s). Ambiguous ties are never silently guessed.',
+    title: 'Reference lookup',
+    detail: 'Matches title and artist directly in PostgreSQL, checking our global index and MusicBrainz before falling back.',
   },
   {
     step: '03',
-    title: 'Vector retrieval',
-    detail: 'Queries 940 precomputed tracks in Neon PostgreSQL using pgvector Euclidean distance and applies only the constraints you explicitly asked for.',
+    title: 'Hybrid two-layer retrieval',
+    detail: 'Combines HNSW vector nearest neighbors, cultural/genre facets, and AcousticBrainz features across 1,156 enriched tracks and 2,092 indexed recordings.',
   },
   {
     step: '04',
     title: 'Calibrated ranking and diversity',
-    detail: 'Scores candidates with active-dimension L1/L2 weighting so unmentioned moods never skew results, then enforces artist diversity and removes live/remix duplicates.',
+    detail: 'Weights only active traits, removes duplicate covers or remixes, and spaces repeated artists.',
   },
   {
     step: '05',
     title: 'Arc sequencing',
-    detail: 'Orders tracks around the anchor recording under your chosen regulation mode so tempo, valence, and arousal move coherently from track one to the close.',
+    detail: 'Orders tracks around the anchor recording so tempo and energy evolve coherently from track one to the close.',
   },
   {
     step: '06',
-    title: 'Playlist delivery',
-    detail: 'Verified Spotify search links work without signing in. Creating playlists directly in your library requires an optional account connected to Spotify inside Account settings.',
+    title: 'Spotify delivery',
+    detail: 'Opens verified Spotify search links without login, or creates playlists inside an optional connected account.',
   },
 ];
 
@@ -99,21 +99,30 @@ export default function HowItWorksPage() {
               Composer
             </Link>
 
-            <h1 className="ah-serif mt-6 max-w-[16ch] text-[clamp(2.8rem,6vw,4.8rem)] leading-[0.98] tracking-[-0.028em]">
-              Liner notes on how music is{' '}
-              <em className="italic" style={{ color: 'var(--accent)' }}>
-                mapped and sequenced.
-              </em>
+            <h1 className="ah-serif mt-6 max-w-[16ch] text-[clamp(2.8rem,6vw,4.6rem)] leading-[0.99] tracking-[-0.028em]">
+              How Afterhours sequences music
             </h1>
 
             <p
-              className="mt-6 max-w-[56ch] text-[17px] leading-[1.65]"
+              className="mt-6 max-w-[58ch] text-[17px] leading-[1.65]"
               style={{ color: 'var(--ink-soft)' }}
             >
-              No hosted LLM runs on our servers. Descriptions stay inside your browser, while
-              deterministic algorithms and precomputed feature vectors handle search, scoring, and
-              sequencing.
+              Browser-local AI weights (~23 MB) extract preferences without sending prompts to
+              external models. Search and sequencing run across 1,156 analyzed tracks and 2,092
+              indexed recordings.
             </p>
+
+            <nav className="mt-8 flex flex-wrap items-center gap-6 text-[13.5px]" aria-label="Sections">
+              <a href="#science" className="no-underline transition-colors hover:text-[#eef0ec]" style={{ color: 'var(--muted)' }}>
+                Psychology models
+              </a>
+              <a href="#engine" className="no-underline transition-colors hover:text-[#eef0ec]" style={{ color: 'var(--muted)' }}>
+                Scoring and pipeline
+              </a>
+              <a href="#privacy" className="no-underline transition-colors hover:text-[#eef0ec]" style={{ color: 'var(--muted)' }}>
+                Privacy and limits
+              </a>
+            </nav>
           </div>
         </section>
 
@@ -125,8 +134,9 @@ export default function HowItWorksPage() {
                 Five psychology models
               </h2>
               <p className="mt-3 max-w-[54ch] text-[15px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
-                Expressed emotion in a recording is treated separately from what a listener feels.
-                Musical taste is never used to diagnose personality or mental health.
+                Musical taste is never used to diagnose personality or mental health. Acoustic folk
+                anchors sit beside tension and power coordinates on the right to illustrate
+                valence-arousal spacing.
               </p>
 
               <dl className="mt-10 divide-y border-y" style={{ borderColor: 'var(--line)' }}>
@@ -157,10 +167,6 @@ export default function HowItWorksPage() {
                 points={SCIENCE_PLOT_POINTS}
                 ariaLabel="Circumplex plot showing Long Blue Light and nearby tracks by valence and arousal"
               />
-              <p className="mt-2 border-t pt-3 text-[13px] leading-[1.55]" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>
-                Illustrative valence and arousal positions for acoustic folk tracks alongside
-                contrasting tension and power anchors.
-              </p>
             </div>
           </div>
         </section>
@@ -173,9 +179,8 @@ export default function HowItWorksPage() {
                 Calibrated weights
               </h2>
               <p className="mt-3 text-[15px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
-                Weights renormalize automatically when genre or lyrical data is absent. Active
-                dimensions carry higher weight than unmentioned traits so no single catalogue cluster
-                dominates.
+                Weights renormalize automatically when optional facets are omitted, so unmentioned
+                traits never bias results.
               </p>
 
               <dl className="mt-8 divide-y border-y" style={{ borderColor: 'var(--line)' }}>
@@ -206,7 +211,7 @@ export default function HowItWorksPage() {
 
             <div className="lg:col-span-7">
               <h2 className="ah-serif text-[clamp(2rem,3.8vw,3rem)] leading-[1.06] tracking-[-0.02em]">
-                From prompt to sequence
+                Sequence pipeline
               </h2>
 
               <ol className="mt-8 divide-y border-y" style={{ borderColor: 'var(--line)' }}>
@@ -244,9 +249,9 @@ export default function HowItWorksPage() {
               <ul className="mt-8 divide-y border-y text-[15px]" style={{ borderColor: 'var(--line)' }}>
                 {[
                   'Discovery requires no account, login, or Spotify credentials.',
-                  'Raw text prompts never leave your browser and are never logged or persisted.',
-                  'No advertising trackers, behavioral analytics, or third-party cookies.',
-                  'Optional accounts (Neon Managed Better Auth) exist solely for connecting Spotify.',
+                  'Raw text prompts stay in your browser and are never logged or stored.',
+                  'Zero advertising trackers, behavioral analytics, or third-party cookies.',
+                  'Optional accounts exist solely for saving playlists to Spotify.',
                   'Stored Spotify OAuth tokens are encrypted server-side with AES-256-GCM.',
                 ].map((line) => (
                   <li
@@ -268,19 +273,19 @@ export default function HowItWorksPage() {
                 {[
                   {
                     term: 'Catalogue',
-                    desc: '940 active tracks: 928 CC0 AcousticBrainz machine features (with Essentia high/low-level dumps) plus 12 curated dev-seed anchors. Every row tracks source, confidence, and model version.',
+                    desc: '1,156 enriched Layer B tracks (AcousticBrainz & ListenBrainz CC0 archives plus 12 studio anchors) paired with 2,092 Layer A global recordings.',
                   },
                   {
                     term: 'Browser weights',
-                    desc: 'Static quantized model files (~23 MB) download lazily from Hugging Face CDN on first submit and cache inside your browser.',
+                    desc: 'Quantized ONNX weights (~23 MB) download lazily on first submit and cache inside your browser.',
                   },
                   {
-                    term: 'Spotify API',
-                    desc: 'Automatic playlist creation requires a Spotify Premium developer app and user authorization. Without it, rows link directly to Spotify search.',
+                    term: 'Spotify playlists',
+                    desc: 'Direct playlist creation uses your connected Spotify account; otherwise tracks open in Spotify search.',
                   },
                   {
-                    term: 'Network metadata',
-                    desc: 'Vercel, Neon, and metadata hosts process standard HTTP request metadata such as IP logs.',
+                    term: 'Hosting logs',
+                    desc: 'Vercel, Neon, and metadata hosts still process standard HTTP transport metadata.',
                   },
                 ].map((item) => (
                   <div
@@ -302,7 +307,7 @@ export default function HowItWorksPage() {
 
           <div className="ah-wrap mt-14">
             <Link href="/" className="ah-btn-primary">
-              Open composer
+              Start discovery
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>

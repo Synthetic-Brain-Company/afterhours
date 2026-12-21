@@ -24,6 +24,7 @@ const FALLBACK_DRAFT: DiscoveryRequestDraft = {
 };
 
 function friendlySourceLabel(license: string): string {
+  if (license === 'cc0-metadata-listenbrainz-ab') return 'ListenBrainz & AcousticBrainz';
   if (license === 'cc0-metadata-acousticbrainz') return 'AcousticBrainz archive';
   if (license === 'dev-seed') return 'Curated studio reference';
   if (license === 'sample') return 'Sample preview';
@@ -249,11 +250,6 @@ export function ResultsView() {
     liveRec,
     extraction,
   ]);
-
-  const avgVal =
-    activeTracks.reduce((sum, t) => sum + t.valence, 0) / Math.max(activeTracks.length, 1);
-  const avgAro =
-    activeTracks.reduce((sum, t) => sum + t.arousal, 0) / Math.max(activeTracks.length, 1);
 
   // Re-run server sequence when changing mood direction or sadness cap on a live query.
   const applyLivePreferenceChange = async (nextDraft: DiscoveryRequestDraft) => {
@@ -667,52 +663,34 @@ export function ResultsView() {
           </div>
         </section>
 
-        {/* Quiet open session profile below the music */}
+        {/* Quiet listener controls + mood map below the music */}
         <section
           className="grid gap-12 border-t pt-12 lg:grid-cols-12 lg:items-start"
           style={{ borderColor: 'var(--line)' }}
-          aria-label="Session profile"
+          aria-label="Shape this sequence"
         >
-          <div className="flex flex-col gap-8 lg:col-span-7">
+          <div className="flex flex-col gap-8 lg:col-span-6">
             <div>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="ah-serif text-[clamp(1.65rem,3vw,2.2rem)] leading-tight">
-                  Session profile
-                </h2>
-                <span className="ah-mono tabular-nums" style={{ color: 'var(--muted)' }}>
-                  Avg Val {avgVal.toFixed(2)} &middot; Aro {avgAro.toFixed(2)}
-                </span>
-              </div>
-
-              <div className="mt-6 flex flex-col gap-4">
-                {activeEmotions.map((item) => (
-                  <div
-                    key={item.key}
-                    className="grid grid-cols-[108px_1fr_42px] items-center gap-4 text-[14px]"
-                  >
-                    <span style={{ color: 'var(--ink-soft)' }}>{item.label}</span>
-                    <div
-                      className="h-[2px] w-full overflow-hidden"
-                      style={{ backgroundColor: 'rgba(238, 240, 236, 0.12)' }}
-                      aria-hidden="true"
-                    >
-                      <div
-                        className="h-full"
-                        style={{
-                          width: `${Math.round(item.value * 100)}%`,
-                          backgroundColor: item.key === 'sadness' ? '#687069' : 'var(--accent)',
-                        }}
-                      />
-                    </div>
-                    <span className="ah-mono text-right tabular-nums" style={{ color: 'var(--muted)' }}>
-                      {item.value.toFixed(2)}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <h2 className="ah-serif text-[clamp(1.75rem,3.2vw,2.35rem)] leading-tight">
+                Shape this sequence
+              </h2>
+              <p className="mt-2 text-[14.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
+                {REGULATION_MODE_META[draft.regulationMode].description}
+              </p>
             </div>
 
-            <div className="flex flex-col gap-3 border-t pt-6" style={{ borderColor: 'var(--line)' }}>
+            {activeEmotions.length > 0 ? (
+              <div className="flex flex-col gap-2.5 border-t pt-6" style={{ borderColor: 'var(--line)' }}>
+                <span className="text-[13px]" style={{ color: 'var(--muted)' }}>
+                  Emotions guiding this sequence
+                </span>
+                <p className="text-[15.5px] leading-[1.6]" style={{ color: 'var(--ink)' }}>
+                  {activeEmotions.map((item) => item.label).join(' · ')}
+                </p>
+              </div>
+            ) : null}
+
+            <div className="flex flex-col gap-4 border-t pt-6" style={{ borderColor: 'var(--line)' }}>
               <div className="flex flex-wrap items-center gap-5" role="group" aria-label="Mood direction">
                 {(Object.keys(REGULATION_MODE_META) as MoodRegulationMode[]).map((mode) => {
                   const active = draft.regulationMode === mode;
@@ -725,7 +703,7 @@ export function ResultsView() {
                       onClick={() =>
                         applyLivePreferenceChange({ ...draft, regulationMode: mode })
                       }
-                      className="cursor-pointer border-0 border-b-2 bg-transparent pb-1 text-[14px] font-medium transition-colors disabled:opacity-50"
+                      className="cursor-pointer border-0 border-b-2 bg-transparent pb-1.5 text-[14.5px] font-medium transition-colors disabled:opacity-50"
                       style={{
                         borderColor: active ? 'var(--accent)' : 'transparent',
                         color: active ? 'var(--ink)' : 'var(--muted)',
@@ -740,7 +718,7 @@ export function ResultsView() {
                 ) : null}
               </div>
 
-              <label className="inline-flex w-fit cursor-pointer items-center gap-2 text-[13.5px]" style={{ color: 'var(--muted)' }}>
+              <label className="inline-flex w-fit cursor-pointer items-center gap-2.5 text-[14px]" style={{ color: 'var(--ink-soft)' }}>
                 <input
                   type="checkbox"
                   disabled={resequencing}
@@ -756,19 +734,17 @@ export function ResultsView() {
                   }
                   className="h-4 w-4 accent-[#7fb896]"
                 />
-                <span>Cap sadness at 0.50</span>
+                <span>Keep sadness gentle</span>
               </label>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-6">
             <CircumplexPlot
               points={plotPoints}
-              ariaLabel="Sequenced tracks plotted by valence and arousal"
+              humanLabels
+              ariaLabel="Sequenced tracks plotted by brightness and energy"
             />
-            <p className="mt-2 border-t pt-3 text-[13px]" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>
-              Valence and arousal coordinates for the sequence above. Hover a numbered marker to inspect.
-            </p>
           </div>
         </section>
       </div>

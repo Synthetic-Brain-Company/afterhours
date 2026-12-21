@@ -44,18 +44,18 @@ export function EmotionalArcRibbon({
   return (
     <div className="border-y py-5" style={{ borderColor: 'var(--line)' }}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
-        <span style={{ color: 'var(--muted)' }}>Emotional progression</span>
+        <span style={{ color: 'var(--muted)' }}>Sequence flow</span>
         <div className="ah-mono flex items-center gap-5 text-[11px]" style={{ color: 'var(--muted)' }}>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-[2px] w-3.5" style={{ backgroundColor: 'var(--accent)' }} />
-            Valence
+            Mood warmth
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
               className="h-0 w-3.5 border-t border-dashed"
               style={{ borderColor: 'rgba(238,240,236,0.45)' }}
             />
-            Arousal
+            Energy
           </span>
         </div>
       </div>
