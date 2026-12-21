@@ -29,7 +29,7 @@ function transpileAvatarModule() {
 
 const avatarMod = await import(transpileAvatarModule());
 
-test('generateSeededAvatar deterministically builds Rings SVG data URIs without network calls', () => {
+test('generateSeededAvatar deterministically builds Thumbs SVG data URIs without network calls', () => {
   const a = avatarMod.generateSeededAvatar({ seed: 'long-blue-light', size: 168 });
   const b = avatarMod.generateSeededAvatar({ seed: 'long-blue-light', size: 168 });
   const c = avatarMod.generateSeededAvatar({ seed: 'different-seed', size: 168 });
