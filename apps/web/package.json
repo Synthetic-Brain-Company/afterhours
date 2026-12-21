@@ -11,7 +11,8 @@
     "test": "node --test tests/ai.test.mjs tests/music.test.mjs tests/recommendation.test.mjs tests/spotify.test.mjs tests/privacy.test.mjs",
     "test:e2e": "node tests/smoke-live.mjs",
     "db:migrate": "node --env-file=.env.local ../../node_modules/tsx/dist/cli.mjs lib/db/apply-migration.ts",
-    "db:seed": "node --env-file=.env.local ../../node_modules/tsx/dist/cli.mjs lib/db/seed.ts"
+    "db:seed": "node --env-file=.env.local ../../node_modules/tsx/dist/cli.mjs lib/db/seed.ts",
+    "db:import-catalogue": "node --env-file=.env.local ../../node_modules/tsx/dist/cli.mjs lib/db/import-catalogue.ts"
   },
   "dependencies": {
     "@afterhours/shared": "*",

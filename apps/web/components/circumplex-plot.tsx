@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 interface PlotPoint {
   label: string;
@@ -13,6 +13,136 @@ interface PlotPoint {
   detail?: string;
 }
 
+interface PlacedPoint extends PlotPoint {
+  cx: number;
+  cy: number;
+  lx: number;
+  ly: number;
+  anchor: 'start' | 'end' | 'middle';
+  needsLeader: boolean;
+}
+
+interface Box {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+function boxForLabel(lx: number, ly: number, width: number, anchor: 'start' | 'end' | 'middle'): Box {
+  const height = 13;
+  if (anchor === 'end') {
+    return { x1: lx - width, y1: ly - height + 2, x2: lx, y2: ly + 2 };
+  }
+  if (anchor === 'middle') {
+    return { x1: lx - width / 2, y1: ly - height + 2, x2: lx + width / 2, y2: ly + 2 };
+  }
+  return { x1: lx, y1: ly - height + 2, x2: lx + width, y2: ly + 2 };
+}
+
+function boxesOverlap(a: Box, b: Box, pad = 3): boolean {
+  return !(
+    a.x2 + pad < b.x1 ||
+    a.x1 - pad > b.x2 ||
+    a.y2 + pad < b.y1 ||
+    a.y1 - pad > b.y2
+  );
+}
+
+function layoutPoints(points: PlotPoint[]): PlacedPoint[] {
+  const dots = points.map((pt) => ({
+    cx: 84 + pt.valence * 212,
+    cy: 256 - pt.arousal * 212,
+  }));
+
+  const placedBoxes: Box[] = [];
+  const candidateAngles = [
+    -Math.PI / 6,
+    Math.PI / 6,
+    -Math.PI / 2,
+    Math.PI / 2,
+    -(5 * Math.PI) / 6,
+    (5 * Math.PI) / 6,
+    0,
+    Math.PI,
+    -Math.PI / 3,
+    Math.PI / 3,
+    -(2 * Math.PI) / 3,
+    (2 * Math.PI) / 3,
+  ];
+  const radii = [14, 24, 36, 48];
+
+  return points.map((pt, idx) => {
+    const { cx, cy } = dots[idx];
+    const width = Math.max(11, pt.label.length * 7.2);
+
+    if (pt.labelDx !== undefined && pt.labelDy !== undefined) {
+      const anchor = pt.labelAnchor ?? (pt.valence > 0.6 ? 'end' : 'start');
+      const lx = cx + pt.labelDx;
+      const ly = cy + pt.labelDy;
+      placedBoxes.push(boxForLabel(lx, ly, width, anchor));
+      const dist = Math.hypot(pt.labelDx, pt.labelDy);
+      return { ...pt, cx, cy, lx, ly, anchor, needsLeader: dist > 20 };
+    }
+
+    let best: { lx: number; ly: number; anchor: 'start' | 'end' | 'middle'; score: number; box: Box } | null = null;
+
+    for (const r of radii) {
+      for (const angle of candidateAngles) {
+        const anchor: 'start' | 'end' | 'middle' = 'middle';
+        const lx = cx + Math.cos(angle) * r;
+        const ly = cy + Math.sin(angle) * r + 4;
+        const box = boxForLabel(lx, ly, width, anchor);
+
+        let penalty = r * 0.15;
+
+        // Keep labels inside the SVG safe area (away from axis text).
+        if (box.x1 < 36 || box.x2 > 344 || box.y1 < 22 || box.y2 > 280) {
+          penalty += 1000;
+        }
+
+        // Penalize overlap with previously placed labels.
+        for (const existing of placedBoxes) {
+          if (boxesOverlap(box, existing, 4)) {
+            penalty += 500;
+          }
+        }
+
+        // Penalize overlap with any dot center.
+        for (let d = 0; d < dots.length; d++) {
+          const dotBox: Box = {
+            x1: dots[d].cx - 8,
+            y1: dots[d].cy - 8,
+            x2: dots[d].cx + 8,
+            y2: dots[d].cy + 8,
+          };
+          if (boxesOverlap(box, dotBox, 1)) {
+            penalty += d === idx ? 900 : 350;
+          }
+        }
+
+        if (!best || penalty < best.score) {
+          best = { lx, ly, anchor, score: penalty, box };
+        }
+      }
+      if (best && best.score < 100) break;
+    }
+
+    const chosen = best!;
+    placedBoxes.push(chosen.box);
+    const dist = Math.hypot(chosen.lx - cx, chosen.ly - 4 - cy);
+    return {
+      ...pt,
+      cx,
+      cy,
+      lx: chosen.lx,
+      ly: chosen.ly,
+      anchor: chosen.anchor,
+      needsLeader: dist > 18,
+    };
+  });
+}
+
 export function CircumplexPlot({
   points,
   ariaLabel = 'Valence and arousal circumplex map',
@@ -21,7 +151,9 @@ export function CircumplexPlot({
   dark?: boolean;
   ariaLabel?: string;
 }) {
-  const [hovered, setHovered] = useState<PlotPoint | null>(null);
+  const [hovered, setHovered] = useState<PlacedPoint | null>(null);
+  const placed = useMemo(() => layoutPoints(points), [points]);
+
   const stroke = 'rgba(238, 240, 236, 0.15)';
   const labelColor = '#8c938a';
   const ink = '#eef0ec';
@@ -97,14 +229,8 @@ export function CircumplexPlot({
           +Val
         </text>
 
-        {points.map((pt, idx) => {
-          const cx = 84 + pt.valence * 212;
-          const cy = 256 - pt.arousal * 212;
-          const anchor = pt.labelAnchor ?? (pt.valence > 0.6 ? 'end' : 'start');
-          const dx = pt.labelDx ?? (anchor === 'end' ? -10 : 10);
-          const dy = pt.labelDy ?? (idx % 2 === 0 ? 4 : -6);
+        {placed.map((pt, idx) => {
           const isHov = hovered?.label === pt.label;
-
           return (
             <g
               key={`${pt.label}-${idx}`}
@@ -112,33 +238,43 @@ export function CircumplexPlot({
               onMouseLeave={() => setHovered(null)}
               style={{ cursor: 'pointer' }}
             >
-              <circle cx={cx} cy={cy} r={14} fill="transparent" />
+              {pt.needsLeader ? (
+                <line
+                  x1={pt.cx}
+                  y1={pt.cy}
+                  x2={pt.lx}
+                  y2={pt.ly - 4}
+                  stroke={isHov || pt.active ? 'rgba(127, 184, 150, 0.55)' : 'rgba(238, 240, 236, 0.2)'}
+                  strokeWidth="0.9"
+                />
+              ) : null}
+              <circle cx={pt.cx} cy={pt.cy} r={12} fill="transparent" />
               <circle
-                cx={cx}
-                cy={cy}
-                r={isHov ? 8 : pt.active ? 6.5 : 4.2}
+                cx={pt.cx}
+                cy={pt.cy}
+                r={isHov ? 7.5 : pt.active ? 6 : 4}
                 fill={isHov || pt.active ? accent : ink}
-                fillOpacity={isHov || pt.active ? 1 : 0.72}
+                fillOpacity={isHov || pt.active ? 1 : 0.78}
               />
               {pt.active || isHov ? (
                 <circle
-                  cx={cx}
-                  cy={cy}
-                  r={12.5}
+                  cx={pt.cx}
+                  cy={pt.cy}
+                  r={11.5}
                   fill="none"
                   stroke={accent}
-                  strokeWidth="1.4"
-                  strokeOpacity={isHov ? '0.85' : '0.5'}
+                  strokeWidth="1.3"
+                  strokeOpacity={isHov ? '0.85' : '0.45'}
                 />
               ) : null}
               <text
-                x={cx + dx}
-                y={cy + dy}
-                textAnchor={anchor}
+                x={pt.lx}
+                y={pt.ly}
+                textAnchor={pt.anchor}
                 fill={isHov || pt.active ? ink : labelColor}
-                fontSize="12"
+                fontSize="11.5"
                 fontFamily="DM Sans, sans-serif"
-                fontWeight={isHov || pt.active ? '500' : '400'}
+                fontWeight={isHov || pt.active ? '600' : '400'}
               >
                 {pt.label}
               </text>

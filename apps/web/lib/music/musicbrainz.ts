@@ -53,7 +53,7 @@ export class MusicBrainzClient {
     this.userAgent =
       opts?.userAgent ||
       process.env.MUSICBRAINZ_USER_AGENT ||
-      'Afterhours/0.1.0 (non-commercial research; contact@afterhours.example)';
+      'Afterhours/0.1.0 (https://github.com/Synthetic-Brain-Company/afterhours)';
     // MusicBrainz strictly enforces 1 request per second per IP.
     this.minIntervalMs = opts?.minIntervalMs ?? 1_050;
     this.fetchImpl = opts?.fetchImpl ?? fetch;
