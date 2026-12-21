@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, ChevronDown, Copy, ExternalLink, Loader2, Music2, Trash2, X } from 'lucide-react';
 import type { DiscoveryRequestDraft, MoodRegulationMode } from '@afterhours/shared';
-import { explainTrackMatchInBrowser } from '@/lib/browser-ai/factory';
 import {
   EPHEMERAL_EXTRACTION_KEY,
   EPHEMERAL_SESSION_KEY,
@@ -32,7 +31,6 @@ function friendlySourceLabel(license: string): string {
 }
 
 export function ResultsView() {
-  const [hydrated, setHydrated] = useState(false);
   const [draft, setDraft] = useState<DiscoveryRequestDraft>(FALLBACK_DRAFT);
   const [extraction, setExtraction] = useState<SessionExtractionPayload | null>(null);
   const [removedIds, setRemovedIds] = useState<Set<string>>(new Set());
@@ -57,25 +55,46 @@ export function ResultsView() {
     try {
       const saved = window.sessionStorage.getItem(EPHEMERAL_SESSION_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as DiscoveryRequestDraft;
+        const parsed = JSON.parse(saved) as Partial<DiscoveryRequestDraft> | null;
         if (parsed && typeof parsed.prompt === 'string') {
-          setDraft(parsed);
+          const validMode =
+            parsed.regulationMode && parsed.regulationMode in REGULATION_MODE_META
+              ? parsed.regulationMode
+              : FALLBACK_DRAFT.regulationMode;
+          setDraft({
+            prompt: parsed.prompt,
+            moodTags: Array.isArray(parsed.moodTags) ? parsed.moodTags : [],
+            regulationMode: validMode,
+            constraints: {
+              avoidExcessiveSadness: Boolean(parsed.constraints?.avoidExcessiveSadness),
+              avoidHighTempoPeaks: Boolean(parsed.constraints?.avoidHighTempoPeaks),
+              instrumentalFriendly: Boolean(parsed.constraints?.instrumentalFriendly),
+            },
+          });
         }
       }
       const savedExtraction = window.sessionStorage.getItem(EPHEMERAL_EXTRACTION_KEY);
       if (savedExtraction) {
-        const parsedExtraction = JSON.parse(savedExtraction) as SessionExtractionPayload;
+        const parsedExtraction = JSON.parse(savedExtraction) as SessionExtractionPayload | null;
+        const recs = parsedExtraction?.recommendations;
+        const hasValidRecs =
+          !recs ||
+          (Array.isArray(recs.tracks) &&
+            Array.isArray(recs.targetEmotions) &&
+            Array.isArray(recs.constraintsActive) &&
+            typeof recs.metrics?.coherenceScore === 'number');
         if (
           parsedExtraction &&
-          (parsedExtraction.mode === 'in_browser' || parsedExtraction.mode === 'preview')
+          (parsedExtraction.mode === 'in_browser' || parsedExtraction.mode === 'preview') &&
+          hasValidRecs
         ) {
           setExtraction(parsedExtraction);
+        } else {
+          window.sessionStorage.removeItem(EPHEMERAL_EXTRACTION_KEY);
         }
       }
     } catch {
-      // Ignore storage access issues; display default sample safely.
-    } finally {
-      setHydrated(true);
+      // Ignore corrupt or blocked storage; display default sample safely.
     }
 
     // Check quietly if the signed-in visitor has linked Spotify in /account (skip unauthenticated 401).
@@ -162,7 +181,7 @@ export function ResultsView() {
 
   // Synthesize a brief plain-language writeup using the on-browser model when a user expands a track.
   useEffect(() => {
-    if (!hydrated || !activeTrack || !activeExplainKey) return;
+    if (!activeTrack || !activeExplainKey) return;
     if (
       explanationsRef.current[activeExplainKey] ||
       inFlightNotesRef.current.has(activeExplainKey)
@@ -180,27 +199,30 @@ export function ResultsView() {
       [cacheKey]: { text: '', loading: true },
     }));
 
-    explainTrackMatchInBrowser({
-      prompt: draft.prompt,
-      moodTags: draft.moodTags,
-      regulationMode: draft.regulationMode,
-      avoidExcessiveSadness: draft.constraints.avoidExcessiveSadness,
-      referenceTrack: liveRec?.referenceTrack ?? extraction?.profile?.reference_track ?? null,
-      track: {
-        title: trackSnapshot.title,
-        artist: trackSnapshot.artist,
-        position: trackSnapshot.position,
-        totalTracks: totalCount,
-        tempoBpm: trackSnapshot.tempoBpm,
-        valence: trackSnapshot.valence,
-        arousal: trackSnapshot.arousal,
-        nostalgia: trackSnapshot.nostalgia,
-        sadness: trackSnapshot.sadness,
-        acousticness: trackSnapshot.acousticness,
-        matchReason: trackSnapshot.matchReason,
-        transitionNote: trackSnapshot.transitionNote,
-      },
-    })
+    import('@/lib/browser-ai/factory')
+      .then(({ explainTrackMatchInBrowser }) =>
+        explainTrackMatchInBrowser({
+          prompt: draft.prompt,
+          moodTags: draft.moodTags,
+          regulationMode: draft.regulationMode,
+          avoidExcessiveSadness: draft.constraints.avoidExcessiveSadness,
+          referenceTrack: liveRec?.referenceTrack ?? extraction?.profile?.reference_track ?? null,
+          track: {
+            title: trackSnapshot.title,
+            artist: trackSnapshot.artist,
+            position: trackSnapshot.position,
+            totalTracks: totalCount,
+            tempoBpm: trackSnapshot.tempoBpm,
+            valence: trackSnapshot.valence,
+            arousal: trackSnapshot.arousal,
+            nostalgia: trackSnapshot.nostalgia,
+            sadness: trackSnapshot.sadness,
+            acousticness: trackSnapshot.acousticness,
+            matchReason: trackSnapshot.matchReason,
+            transitionNote: trackSnapshot.transitionNote,
+          },
+        })
+      )
       .then((res) => {
         setExplanations((prev) => ({
           ...prev,
@@ -217,7 +239,6 @@ export function ResultsView() {
         inFlightNotesRef.current.delete(cacheKey);
       });
   }, [
-    hydrated,
     activeExplainKey,
     activeTrack,
     activeTracks.length,
@@ -361,16 +382,6 @@ export function ResultsView() {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
-
-  if (!hydrated) {
-    return (
-      <main id="top" className="py-12 sm:py-16">
-        <div className="ah-wrap flex min-h-[50vh] items-center justify-center">
-          <Loader2 className="h-5 w-5 animate-spin" style={{ color: 'var(--accent)' }} />
-        </div>
-      </main>
-    );
-  }
 
   return (
     <main id="top" className="py-12 sm:py-16">
